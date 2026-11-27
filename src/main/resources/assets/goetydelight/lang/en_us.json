@@ -200,6 +200,8 @@
     "enchantment.goetydelight.soul_healing.desc": "Allows you to use soul energy to restore your own health",
     "enchantment.goetydelight.soul_affix.desc": "Allows you to use soul energy to increase damage dealt",
     "enchantment.goetydelight.soul_drain.desc": "Allows you to drain soul energy and increase damage based on the amount of energy obtained",
+    "enchantment.goetydelight.frost_aspect": "Frost Aspect",
+    "enchantment.goetydelight.frost_aspect.desc": "Slows the target on hit and spawns frost particles",
     "entity.goetydelight.ghost_farmer": "Wraith Melon Farmer",
     "entity.goetydelight.ghost_farmer.not_night": "Now... the melon is yet to ripen... wait till night falls...",
     "entity.goetydelight.ghost_farmer.trade": "Wraith Melon Farmer",

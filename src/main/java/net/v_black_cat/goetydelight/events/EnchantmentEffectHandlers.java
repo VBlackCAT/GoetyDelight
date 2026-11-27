@@ -2,7 +2,6 @@ package net.v_black_cat.goetydelight.events;
 
 import com.Polarice3.Goety.api.entities.IOwned;
 import com.Polarice3.Goety.utils.SEHelper;
-import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,9 +37,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public class EnchantmentEffectHandlers {
     private static final Map<UUID, Map<UUID, Integer>> playerDrainTracker = new ConcurrentHashMap<>();
 
-    // 辅助方法：将 ResourceKey 转为 Holder
-    private static net.minecraft.core.Holder<Enchantment> getHolder(RegistryAccess registryAccess, ResourceKey<Enchantment> key) {
-        return registryAccess.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key);
+    /**
+     * 读取物品上指定附魔的等级。
+     *
+     * <p><b>必须是 getHolder(...).orElse(0)，不能用 getHolderOrThrow(...)。</b>
+     * 附魔在 1.21 是数据驱动注册表，附魔 JSON 缺失（或数据包尚未加载/被其它数据包顶掉）时
+     * {@code getHolderOrThrow} 会在伤害事件里抛 IllegalStateException，被 NeoForge 事件总线捕获后
+     * 打印成 "Exception caught during firing event"，并且连带把这次攻击的后续监听器（含伤害结算）全部打断。
+     * 这里退化为「0 级 = 没附魔」，语义正确且不会炸。
+     */
+    private static int enchantLevel(ItemStack stack, RegistryAccess registryAccess, ResourceKey<Enchantment> key) {
+        if (stack.isEmpty()) return 0;
+        return registryAccess.registryOrThrow(Registries.ENCHANTMENT)
+                .getHolder(key)
+                .map(stack::getEnchantmentLevel)
+                .orElse(0);
     }
 
     // === Frost Aspect ===
@@ -50,7 +61,7 @@ public class EnchantmentEffectHandlers {
         LivingEntity target = event.getEntity();
 
         RegistryAccess registryAccess = attacker.level().registryAccess();
-        int level = attacker.getMainHandItem().getEnchantmentLevel(getHolder(registryAccess, ModEnchantments.FROST_ASPECT));
+        int level = enchantLevel(attacker.getMainHandItem(), registryAccess, ModEnchantments.FROST_ASPECT);
         if (level <= 0) return;
 
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 + (level - 1) * 15, level));
@@ -104,11 +115,10 @@ public class EnchantmentEffectHandlers {
         if (!(event.getSource().getEntity() instanceof Player player)) return;
 
         RegistryAccess registryAccess = player.level().registryAccess();
-        net.minecraft.core.Holder<Enchantment> holder = getHolder(registryAccess, ModEnchantments.SOUL_AFFIX);
 
         int totalLevel = 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            totalLevel += player.getItemBySlot(slot).getEnchantmentLevel(holder);
+            totalLevel += enchantLevel(player.getItemBySlot(slot), registryAccess, ModEnchantments.SOUL_AFFIX);
         }
         if (totalLevel <= 0) return;
 
@@ -127,8 +137,7 @@ public class EnchantmentEffectHandlers {
 
         ItemStack weapon = player.getMainHandItem();
         RegistryAccess registryAccess = player.level().registryAccess();
-        Holder<Enchantment> holder = getHolder(registryAccess, ModEnchantments.SOUL_DRAIN);
-        int enchantmentLevel = weapon.getEnchantmentLevel(holder);
+        int enchantmentLevel = enchantLevel(weapon, registryAccess, ModEnchantments.SOUL_DRAIN);
 
         if (enchantmentLevel <= 0) return;
 
