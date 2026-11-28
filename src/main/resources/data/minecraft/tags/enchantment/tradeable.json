@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "goety:absorb",
+    "goety:burning",
+    "goety:duration",
+    "goety:fealty",
+    "goety:hardy",
+    "goety:homing",
+    "goety:magnet",
+    "goety:potency",
+    "goety:radius",
+    "goety:range",
+    "goety:royalty",
+    "goety:soul_eater",
+    "goety:velocity",
+    "goety:wanting",
+    "goetydelight:frost_aspect",
+    "goetydelight:soul_affix",
+    "goetydelight:soul_drain",
+    "goetydelight:soul_healing",
+    "goetydelight:soul_mending"
+  ]
+}
