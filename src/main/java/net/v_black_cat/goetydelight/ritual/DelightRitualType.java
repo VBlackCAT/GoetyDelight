@@ -7,6 +7,7 @@ import com.Polarice3.Goety.common.blocks.entities.RitualBlockEntity;
 import com.Polarice3.Goety.common.crafting.RitualRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -17,17 +18,26 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.block.ModBlocks;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import static com.Polarice3.Goety.common.items.ModItems.*;
 
 public class DelightRitualType implements IRitualType {
+
+    /** 神灵金属锅的注册名（由 goety_revelation 联动模块注册，未加载时该方块不存在）。 */
+    private static final ResourceLocation APOCALYPTIUM_POT_ID =
+            new ResourceLocation(GoetyDelight.MODID, "apocalyptium_cooking_pot");
+
     @Override
     public String getName() {
         // 唯一标识符，用于后续注册
@@ -55,15 +65,33 @@ public class DelightRitualType implements IRitualType {
         // 使用与原版相同的检测范围
         final int RANGE = 8;
 
-        // 创建方块要求映射：方块类型 -> 需要数量
-        Map<Block, Integer> blockRequirements = new HashMap<>();
-        blockRequirements.put(Blocks.SMOKER, 2);      // 需要2个烟熏炉
-        blockRequirements.put(ModBlocks.SHADE_STOVE.get(), 1);      // 需要1个阴影炉灶
-        blockRequirements.put(ModBlocks.CURSED_INGOT_POT.get(), 1);      // 需要1个诅咒金属锅
+        // 上位方块替代：暗夜炉灶可替代阴影炉灶，神灵金属锅可替代诅咒金属锅。
+        // 神灵金属锅由 goety_revelation 联动注册，这里按注册名软查找，避免主包直接引用联动类。
+        // 注意 ForgeRegistry#getValue 对不存在的键会返回默认值（方块为空气），因此必须先 containsKey。
+        Block nightStove = ModBlocks.NIGHT_STOVE.get();
+        Block apocalyptiumPot = ForgeRegistries.BLOCKS.containsKey(APOCALYPTIUM_POT_ID)
+                ? ForgeRegistries.BLOCKS.getValue(APOCALYPTIUM_POT_ID)
+                : null;
 
-        // 创建计数器映射：方块类型 -> 当前计数
+        List<Block> stoveBlocks = new ArrayList<>();
+        stoveBlocks.add(ModBlocks.SHADE_STOVE.get());
+        if (nightStove != null) {
+            stoveBlocks.add(nightStove);
+        }
+
+        List<Block> potBlocks = new ArrayList<>();
+        potBlocks.add(ModBlocks.CURSED_INGOT_POT.get());
+        if (apocalyptiumPot != null) {
+            potBlocks.add(apocalyptiumPot);
+        }
+
+        // 创建计数器映射：只统计需求方块，方块类型 -> 当前计数
         Map<Block, Integer> blockCounts = new HashMap<>();
-        for (Block block : blockRequirements.keySet()) {
+        blockCounts.put(Blocks.SMOKER, 0);
+        for (Block block : stoveBlocks) {
+            blockCounts.put(block, 0);
+        }
+        for (Block block : potBlocks) {
             blockCounts.put(block, 0);
         }
 
@@ -76,25 +104,26 @@ public class DelightRitualType implements IRitualType {
                     Block block = state.getBlock();
 
                     // 如果这个方块在我们的要求列表中，增加计数
-                    if (blockRequirements.containsKey(block)) {
+                    if (blockCounts.containsKey(block)) {
                         blockCounts.put(block, blockCounts.get(block) + 1);
                     }
                 }
             }
         }
 
-        // 检查所有要求是否满足
-        for (Map.Entry<Block, Integer> entry : blockRequirements.entrySet()) {
-            Block block = entry.getKey();
-            int requiredCount = entry.getValue();
-            int actualCount = blockCounts.get(block);
+        // 检查所有要求是否满足：2 个烟熏炉、1 个炉灶（阴影/暗夜均可）、1 个锅（诅咒/神灵均可）
+        return blockCounts.get(Blocks.SMOKER) >= 2
+                && countBlocks(blockCounts, stoveBlocks) >= 1
+                && countBlocks(blockCounts, potBlocks) >= 1;
+    }
 
-            if (actualCount < requiredCount) {
-                return false; // 有一个要求不满足就返回false
-            }
+    /** 统计同一需求下所有可接受方块的总数。 */
+    private static int countBlocks(Map<Block, Integer> blockCounts, List<Block> acceptedBlocks) {
+        int total = 0;
+        for (Block block : acceptedBlocks) {
+            total += blockCounts.getOrDefault(block, 0);
         }
-
-        return true; // 所有要求都满足
+        return total;
     }
 
     //仪式完成后发生啥事

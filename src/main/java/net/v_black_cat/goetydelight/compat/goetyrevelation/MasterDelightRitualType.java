@@ -18,6 +18,7 @@ import net.v_black_cat.goetydelight.block.ModBlocks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static com.Polarice3.Goety.common.items.ModItems.*;
@@ -48,25 +49,38 @@ public class MasterDelightRitualType implements IRitualType {
     }
 
     /**
-     * 大师烹饪仪式方块要求
+     * 大师烹饪仪式方块要求。
+     *
+     * <p>上位方块替代：暗夜炉灶可替代阴影炉灶，神灵金属锅可替代诅咒金属锅。
+     * 两种上位方块本身就是仪式必需方块，因此升级后无需再额外摆放一份下位方块。</p>
      */
     private boolean checkMasterRequirements(BlockPos pos, Level level) {
-        if (!GoetyRevelationCompat.IS_LOADED || RevelationCompatRegistry.APOCALYPTIUM_POT == null || ModBlocks.NIGHT_STOVE == null || ModBlocks.NIGHT_STOVE.get() == null) {
+        if (!GoetyRevelationCompat.IS_LOADED
+                || RevelationCompatRegistry.APOCALYPTIUM_POT == null
+                || RevelationCompatRegistry.APOCALYPTIUM_POT.get() == null
+                || ModBlocks.NIGHT_STOVE == null
+                || ModBlocks.NIGHT_STOVE.get() == null) {
             return false;
         }
 
         final int RANGE = 8;
 
-        Map<Block, Integer> blockRequirements = new HashMap<>();
-        blockRequirements.put(vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT.get(), 1);
-        blockRequirements.put(vectorwing.farmersdelight.common.registry.ModBlocks.STOVE.get(), 1);
-        blockRequirements.put(ModBlocks.SHADE_STOVE.get(), 1);
-        blockRequirements.put(ModBlocks.CURSED_INGOT_POT.get(), 1);
-        blockRequirements.put(RevelationCompatRegistry.APOCALYPTIUM_POT.get(), 1);
-        blockRequirements.put(ModBlocks.NIGHT_STOVE.get(), 1);
+        Block apocalyptiumPot = RevelationCompatRegistry.APOCALYPTIUM_POT.get();
+        Block nightStove = ModBlocks.NIGHT_STOVE.get();
+
+        // 可互相替代的方块组：下位方块 + 上位方块
+        List<Block> stoveBlocks = List.of(ModBlocks.SHADE_STOVE.get(), nightStove);
+        List<Block> potBlocks = List.of(ModBlocks.CURSED_INGOT_POT.get(), apocalyptiumPot);
 
         Map<Block, Integer> blockCounts = new HashMap<>();
-        for (Block block : blockRequirements.keySet()) {
+        blockCounts.put(vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT.get(), 0);
+        blockCounts.put(vectorwing.farmersdelight.common.registry.ModBlocks.STOVE.get(), 0);
+        blockCounts.put(nightStove, 0);
+        blockCounts.put(apocalyptiumPot, 0);
+        for (Block block : stoveBlocks) {
+            blockCounts.put(block, 0);
+        }
+        for (Block block : potBlocks) {
             blockCounts.put(block, 0);
         }
 
@@ -76,19 +90,28 @@ public class MasterDelightRitualType implements IRitualType {
                     BlockPos checkPos = pos.offset(i, j, k);
                     BlockState state = level.getBlockState(checkPos);
                     Block block = state.getBlock();
-                    if (blockRequirements.containsKey(block)) {
+                    if (blockCounts.containsKey(block)) {
                         blockCounts.put(block, blockCounts.get(block) + 1);
                     }
                 }
             }
         }
 
-        for (Map.Entry<Block, Integer> entry : blockRequirements.entrySet()) {
-            if (blockCounts.get(entry.getKey()) < entry.getValue()) {
-                return false;
-            }
+        return blockCounts.get(vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT.get()) >= 1
+                && blockCounts.get(vectorwing.farmersdelight.common.registry.ModBlocks.STOVE.get()) >= 1
+                && blockCounts.get(nightStove) >= 1
+                && blockCounts.get(apocalyptiumPot) >= 1
+                && countBlocks(blockCounts, stoveBlocks) >= 1
+                && countBlocks(blockCounts, potBlocks) >= 1;
+    }
+
+    /** 统计同一需求下所有可接受方块的总数。 */
+    private static int countBlocks(Map<Block, Integer> blockCounts, List<Block> acceptedBlocks) {
+        int total = 0;
+        for (Block block : acceptedBlocks) {
+            total += blockCounts.getOrDefault(block, 0);
         }
-        return true;
+        return total;
     }
 
     @Override
