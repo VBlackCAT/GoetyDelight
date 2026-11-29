@@ -41,6 +41,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 import net.v_black_cat.goetydelight.init.ModBlockEntities;
 import net.v_black_cat.goetydelight.init.ModBlocks;
+import net.v_black_cat.goetydelight.recipe.WorkstationCookingRecipe;
 import net.v_black_cat.goetydelight.screen.CursedIngotPotMenu;
 import net.v_black_cat.goetydelight.util.TextUtils;
 import vectorwing.farmersdelight.common.block.CookingPotBlock;
@@ -66,6 +67,7 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
     public static final int OUTPUT_SLOT = 8;
     public static final int SOUL_SOURCE_SLOT = 9;
     public static final int INVENTORY_SIZE = 10;
+    public static final String NECROTIC_INFUSED_TAG = "NecroticInfused";
     public static final Map<Item, Item> INGREDIENT_REMAINDER_OVERRIDES;
 
     // 【优化1】自动触发内部变化的 Handler
@@ -83,13 +85,17 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
 
     private float cookTime;
     private int cookTimeTotal;
+    /** 亡灵注入锅使用亡灵火炉配方时的每秒灵魂扣除计时。 */
+    public int soulDrainTicks;
+    /** 是否已通过特殊配方注入亡灵火炉之力。 */
+    private boolean necroticInfused;
     private ItemStack mealContainerStack = ItemStack.EMPTY;
     private Component customName;
     protected final ContainerData cookingPotData;
     private final Object2IntOpenHashMap<ResourceLocation> usedRecipeTracker = new Object2IntOpenHashMap<>();
 
     @Nullable
-    private RecipeHolder<CookingPotRecipe> cachedRecipe = null;
+    private RecipeHolder<? extends CookingPotRecipe> cachedRecipe = null;
 
     // 【优化2】缓存输入状态
     private boolean hasInputCache = false;
@@ -108,6 +114,7 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
                 return switch (index) {
                     case 0 -> (int) CursedIngotPotBlockEntity.this.cookTime;
                     case 1 -> CursedIngotPotBlockEntity.this.cookTimeTotal;
+                    case 2 -> CursedIngotPotBlockEntity.this.isSoulInsufficientForStart() ? 1 : 0;
                     default -> 0;
                 };
             }
@@ -122,7 +129,7 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
 
             @Override
             public int getCount() {
-                return 2;
+                return 3;
             }
         };
     }
@@ -168,7 +175,53 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
     public ItemStack getAsItem() {
         ItemStack stack = new ItemStack(ModBlocks.CURSED_INGOT_POT.get().asItem());
         stack.applyComponents(this.collectComponents());
+        if (this.necroticInfused) {
+            setNecroticTag(stack);
+        }
         return stack;
+    }
+
+    public static void setNecroticTag(ItemStack stack) {
+        net.minecraft.world.item.component.CustomData.update(
+                DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(NECROTIC_INFUSED_TAG, true));
+    }
+
+    public static boolean hasNecroticTag(ItemStack stack) {
+        var data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null && data.copyTag().getBoolean(NECROTIC_INFUSED_TAG);
+    }
+
+    public boolean isNecroticInfused() {
+        return this.necroticInfused;
+    }
+
+    public void setNecroticInfused(boolean necroticInfused) {
+        if (this.necroticInfused != necroticInfused) {
+            this.necroticInfused = necroticInfused;
+            this.setChanged();
+        }
+    }
+
+    // ======================== 倍率钩子（子类可覆写） ========================
+
+    /** 烹饪总时长倍率钩子。诅咒金属锅：总时长减半，等效农夫乐事锅 2 倍速度。 */
+    protected int modifyCookTimeTotal(int original) {
+        return Math.max(1, original / 2);
+    }
+
+    /** 灵魂供能带来的额外烹饪速度倍率。诅咒金属锅默认 1.0（基础速度已由时长/2 提供）。 */
+    protected float getSoulSpeedMultiplier() {
+        return 1.0f;
+    }
+
+    /** 灵魂消耗倍率钩子。默认不修改。 */
+    protected int modifySoulCost(int original) {
+        return original;
+    }
+
+    /** 本锅是否要求必须有真实灵魂源才能产出。 */
+    protected boolean requiresSoulSource() {
+        return false;
     }
 
     @Override
@@ -185,6 +238,8 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
         }
         this.cookTime = compound.getFloat("CookTime");
         this.cookTimeTotal = compound.getInt("CookTimeTotal");
+        this.soulDrainTicks = compound.getInt("SoulDrainTicks");
+        this.necroticInfused = compound.getBoolean(NECROTIC_INFUSED_TAG);
         if (compound.contains("Container")) {
             ItemStack.parse(registries, compound.getCompound("Container")).ifPresent(stack -> this.mealContainerStack = stack);
         }
@@ -207,6 +262,8 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
         super.saveAdditional(compound, registries);
         compound.putFloat("CookTime", this.cookTime);
         compound.putInt("CookTimeTotal", this.cookTimeTotal);
+        compound.putInt("SoulDrainTicks", this.soulDrainTicks);
+        compound.putBoolean(NECROTIC_INFUSED_TAG, this.necroticInfused);
         if (!this.mealContainerStack.isEmpty()) {
             compound.put("Container", this.mealContainerStack.save(registries));
         }
@@ -327,6 +384,22 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
         return false;
     }
 
+    /** 当前锅配方需要灵魂、尚未开始，且灵魂槽能量不足。 */
+    public boolean isSoulInsufficientForStart() {
+        if (this.level == null || this.cachedRecipe == null || this.cookTime > 0.0F) {
+            return false;
+        }
+
+        int requiredSoul;
+        if (this.isNecroticInfused() && isNecroticBrazierRecipe(this.cachedRecipe.value())) {
+            requiredSoul = ((WorkstationCookingRecipe) this.cachedRecipe.value()).getSoulCost();
+        } else {
+            requiredSoul = this.cachedSoulCost;
+        }
+
+        return requiredSoul > 0 && this.getSoulEnergyAvailable() < requiredSoul;
+    }
+
     private void spawnSoulParticles() {
         if (this.level instanceof ServerLevel serverLevel) {
             BlockPos pos = this.getBlockPos();
@@ -408,7 +481,7 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
 
         boolean canCook = false;
         float speedMultiplier = 1.0f;
-        RecipeHolder<CookingPotRecipe> currentRecipe = cookingPot.cachedRecipe;
+        RecipeHolder<? extends CookingPotRecipe> currentRecipe = cookingPot.cachedRecipe;
 
         // 【优化4】配方缓存自愈：每 5 秒重新匹配一次（仅在有原料时执行），避免数据包重载后缓存过期
         if (level.getGameTime() % 100 == 0) {
@@ -429,6 +502,11 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
                 needSoul = anyHasMark;
             }
 
+            // 强制要求灵魂源的锅：无灵魂时不允许烹饪，避免产出无灵魂食物
+            if (cookingPot.requiresSoulSource() && !hasSoulEnergy) {
+                needSoul = true;
+            }
+
             boolean soulAvailable = hasSoulEnergy && (remainingSoul >= estimatedCost);
 
             if (anyHasMark && !soulAvailable) {
@@ -437,18 +515,48 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
             } else {
                 if (isHeated && needSoul && soulAvailable) {
                     canCook = true;
-                    speedMultiplier = 2.0f;
+                    speedMultiplier = cookingPot.getSoulSpeedMultiplier();
                 } else if (isHeated && !needSoul) {
                     canCook = true;
                     speedMultiplier = 1.0f;
                 } else if (needSoul && soulAvailable) {
                     canCook = true;
-                    speedMultiplier = 1.2f;
+                    speedMultiplier = cookingPot.getSoulSpeedMultiplier();
                 } else {
                     canCook = false;
                     speedMultiplier = 0f;
                 }
             }
+        }
+
+        boolean necroticBrazier = currentRecipe != null
+                && cookingPot.isNecroticInfused()
+                && isNecroticBrazierRecipe(currentRecipe.value());
+        if (necroticBrazier) {
+            int availableSoul = cookingPot.getSoulEnergyAvailable();
+            int requiredSoul = ((WorkstationCookingRecipe) currentRecipe.value()).getSoulCost();
+            if (cookingPot.cookTime <= 0.0F && availableSoul < requiredSoul) {
+                // 启动前必须拥有整套配方所需的灵魂能量，否则不开始消耗原料。
+                canCook = false;
+                speedMultiplier = 0.0f;
+            } else if (availableSoul < 4) {
+                canCook = false;
+                speedMultiplier = 0.0f;
+            } else {
+                canCook = true;
+                speedMultiplier = 1.0f;
+                // 亡灵火炉配方：每秒（20 tick）从灵魂槽扣除 4 点灵魂。
+                cookingPot.soulDrainTicks++;
+                if (cookingPot.soulDrainTicks >= 20) {
+                    cookingPot.soulDrainTicks = 0;
+                    if (!cookingPot.consumeSoulEnergy(4)) {
+                        canCook = false;
+                        speedMultiplier = 0.0f;
+                    }
+                }
+            }
+        } else {
+            cookingPot.soulDrainTicks = 0;
         }
 
         if (canCook && cookingPot.hasInput() && currentRecipe != null) {
@@ -527,14 +635,14 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
         if (this.level == null || this.level.isClientSide) {
             return;
         }
-        if (this.hasInputCache) { 
+        if (this.hasInputCache) {
             RecipeWrapper wrapper = new RecipeWrapper(this.inventory);
-            this.cachedRecipe = this.level.getRecipeManager().getRecipeFor(ModRecipeTypes.COOKING.get(), wrapper, this.level).orElse(null);
+            this.cachedRecipe = this.findRecipe(wrapper);
             if (this.cachedRecipe != null) {
                 // 取副本：FD 的 getResultItem() 直接返回配方内部的 output 栈（不 copy）
                 this.cachedResultStack = this.cachedRecipe.value().getResultItem(this.level.registryAccess()).copy();
-                this.cachedSoulCost = this.calculateSoulCost(this.cachedResultStack);
-                this.cookTimeTotal = this.cachedRecipe.value().getCookTime();
+                this.cachedSoulCost = this.calculateSoulCost(this.cachedRecipe.value(), this.cachedResultStack);
+                this.cookTimeTotal = this.getCookTimeTotalFor(this.cachedRecipe.value());
                 if (this.cookTime > this.cookTimeTotal) {
                     this.cookTime = this.cookTimeTotal;
                 }
@@ -543,6 +651,73 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
         if (this.cachedRecipe == null && this.cookTime > 0) {
             this.cookTime = 0;
         }
+    }
+
+    /**
+     * 先找带工作方块要求的自定义配方，再回退到普通农夫乐事锅配方。
+     * 这样诅咒金属锅仍能烹饪普通配方，而特殊配方不会出现在错误的锅里。
+     */
+    @Nullable
+    protected RecipeHolder<? extends CookingPotRecipe> findRecipe(RecipeWrapper wrapper) {
+        if (this.level == null) {
+            return null;
+        }
+
+        for (RecipeHolder<WorkstationCookingRecipe> holder : this.level.getRecipeManager()
+                .getRecipesFor(net.v_black_cat.goetydelight.init.ModRecipeTypes.WORKSTATION_COOKING.get(),
+                        wrapper, this.level)) {
+            if (this.canUseWorkstation(holder.value())) {
+                return holder;
+            }
+        }
+
+        // 兜底：数据包重载后 byType 索引偶发不同步时直接遍历
+        for (RecipeHolder<?> holder : this.level.getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof WorkstationCookingRecipe workstationRecipe
+                    && workstationRecipe.matches(wrapper, this.level)
+                    && this.canUseWorkstation(workstationRecipe)) {
+                @SuppressWarnings("unchecked")
+                RecipeHolder<? extends CookingPotRecipe> result =
+                        (RecipeHolder<? extends CookingPotRecipe>) holder;
+                return result;
+            }
+        }
+
+        return this.level.getRecipeManager()
+                .getRecipeFor(ModRecipeTypes.COOKING.get(), wrapper, this.level).orElse(null);
+    }
+
+    protected boolean canUseWorkstation(WorkstationCookingRecipe recipe) {
+        return recipe.matchesWorkstation(this.getBlockState().getBlock())
+                || (this.isNecroticInfused() && isNecroticBrazierRecipe(recipe));
+    }
+
+    /** 亡灵注入锅专用的亡灵火炉配方判断。 */
+    public static boolean isNecroticBrazierRecipe(CookingPotRecipe recipe) {
+        return recipe instanceof WorkstationCookingRecipe workstationRecipe
+                && workstationRecipe.getSoulCost() > 0;
+    }
+
+    protected int getCookTimeTotalFor(CookingPotRecipe recipe) {
+        if (this.isNecroticInfused() && isNecroticBrazierRecipe(recipe)) {
+            return Math.max(1, ((WorkstationCookingRecipe) recipe).getSoulCost());
+        }
+        return this.modifyCookTimeTotal(recipe.getCookTime());
+    }
+
+    protected int calculateSoulCost(CookingPotRecipe recipe, ItemStack resultStack) {
+        // 亡灵注入锅的亡灵火炉配方不再在完成时一次性扣魂，改为烹饪过程中每秒扣 4 点。
+        if (this.isNecroticInfused() && isNecroticBrazierRecipe(recipe)) {
+            return 0;
+        }
+        return this.calculateSoulCost(resultStack);
+    }
+
+    protected float getExperienceForRecipe(CookingPotRecipe recipe) {
+        if (this.isNecroticInfused() && isNecroticBrazierRecipe(recipe)) {
+            return (float) Math.floor(((WorkstationCookingRecipe) recipe).getSoulCost() * 0.05F);
+        }
+        return recipe.getExperience();
     }
 
     private boolean canCook(CookingPotRecipe recipe) {
@@ -564,13 +739,13 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
         if (food != null) {
             nutritionCost = 10 * food.nutrition();
         }
-        return Math.min(baseCost + nutritionCost, 2000);
+        return this.modifySoulCost(Math.min(baseCost + nutritionCost, 2000));
     }
 
-    private boolean processCooking(RecipeHolder<CookingPotRecipe> holder) {
+    private boolean processCooking(RecipeHolder<? extends CookingPotRecipe> holder) {
         if (this.level == null) return false;
         CookingPotRecipe recipe = holder.value();
-        this.cookTimeTotal = recipe.getCookTime();
+        this.cookTimeTotal = this.getCookTimeTotalFor(recipe);
         if (this.cookTime < this.cookTimeTotal) return false;
 
         ItemStack currentMeal = this.inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
@@ -580,9 +755,7 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
         // 直接往上 set NBT 会永久污染该配方：之后即使没有灵魂源，这条配方的产物依旧带着 SoulInfused。
         ItemStack resultStack = recipe.getResultItem(this.level.registryAccess()).copy();
 
-        resultStack.remove(DataComponents.CUSTOM_DATA);
-
-        int soulCost = calculateSoulCost(resultStack);
+        int soulCost = this.calculateSoulCost(recipe, resultStack);
         // 【优化3】合并灵魂查询：一次调用同时判断"是否有可用灵魂源"与"剩余数量"
         int remainingSoul = getSoulEnergyAvailable();
         boolean hasSoulSource = remainingSoul > 0;
@@ -596,11 +769,15 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
 
         if (shouldUseSoul) {
             if (hasSoulSource && remainingSoul >= soulCost) {
-                boolean soulInfused = this.consumeSoulEnergy(soulCost);
+                boolean soulInfused = (soulCost <= 0) || this.consumeSoulEnergy(soulCost);
                 if (soulInfused) {
-                    CompoundTag tag = new CompoundTag();
-                    tag.putBoolean("SoulInfused", true);
-                    resultStack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+                    if (soulCost > 0) {
+                        CompoundTag tag = resultStack
+                                .getOrDefault(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY)
+                                .copyTag();
+                        tag.putBoolean("SoulInfused", true);
+                        resultStack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+                    }
                 } else {
                     this.cookTime = 0.0f;
                     return false;
@@ -660,8 +837,9 @@ public class CursedIngotPotBlockEntity extends SyncedBlockEntity
                 Recipe<?> recipe = holder.value();
                 list.add(recipe);
                 if (recipe instanceof CookingPotRecipe cookingRecipe) {
-                    int expTotal = Mth.floor(entry.getIntValue() * cookingRecipe.getExperience());
-                    float expFraction = Mth.frac(entry.getIntValue() * cookingRecipe.getExperience());
+                    float recipeExperience = this.getExperienceForRecipe(cookingRecipe);
+                    int expTotal = Mth.floor(entry.getIntValue() * recipeExperience);
+                    float expFraction = Mth.frac(entry.getIntValue() * recipeExperience);
                     if (expFraction != 0.0F && level.random.nextDouble() < expFraction) expTotal++;
                     if (level instanceof ServerLevel serverLevel) {
                         ExperienceOrb.award(serverLevel, pos, expTotal);

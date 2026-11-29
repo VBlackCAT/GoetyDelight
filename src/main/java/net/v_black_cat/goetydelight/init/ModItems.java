@@ -126,6 +126,10 @@ public class ModItems {
     public static final DeferredItem<Item> LICHS_CHAOS_STEW;
     public static final DeferredItem<Item> MAGIC_QUARTZ_COOKIE;
     public static final DeferredItem<Item> SNAP_UNHOLY_TRIPE;
+    public static final DeferredItem<Item> HAO_ZI;
+    public static final DeferredItem<Item> ROAST_HAO_ZI;
+    public static final DeferredItem<Item> FLATTENED_HAO_ZI;
+    public static final DeferredItem<Item> UNHOLY_COMMUNION;
     public static final DeferredItem<Item> UNHOLY_SAUCE;
     public static final DeferredItem<Item> SUNDAE_OF_THE_PHILOSOPHERS_POTION;
     public static final DeferredItem<Item> THE_BOX_OF_THE_DEAD;
@@ -517,6 +521,22 @@ public class ModItems {
         SNAP_UNHOLY_TRIPE = ITEMS.register("snap_unholy_tripe",
                 () -> new SnapUnholyTripeItem(basicItem().stacksTo(16).rarity(Rarity.RARE).food(
                         ModFoods.SNAP_UNHOLY_TRIPE
+                )));
+        HAO_ZI = ITEMS.register("hao_zi",
+                () -> new HaoZiItem(basicItem().stacksTo(64).food(
+                        ModFoods.HAO_ZI
+                )));
+        ROAST_HAO_ZI = ITEMS.register("roast_hao_zi",
+                () -> new RoastHaoZiItem(basicItem().stacksTo(64).food(
+                        ModFoods.ROAST_HAO_ZI
+                )));
+        FLATTENED_HAO_ZI = ITEMS.register("flattened_hao_zi",
+                () -> new FlattenedHaoZiItem(basicItem().stacksTo(64).food(
+                        ModFoods.FLATTENED_HAO_ZI
+                )));
+        UNHOLY_COMMUNION = ITEMS.register("unholy_communion",
+                () -> new UnholyCommunionItem(basicItem().stacksTo(16).rarity(Rarity.UNCOMMON).food(
+                        ModFoods.UNHOLY_COMMUNION
                 )));
         UNHOLY_SAUCE = ITEMS.register("unholy_sauce",
                 () -> new Item(basicItem().stacksTo(16).rarity(Rarity.UNCOMMON)

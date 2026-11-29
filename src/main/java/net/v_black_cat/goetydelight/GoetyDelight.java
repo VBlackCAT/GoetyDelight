@@ -81,6 +81,7 @@ public class GoetyDelight {
         modEventBus.addListener(AddCreativeHandler::onAddCreative);
         modEventBus.addListener(RegisterPayloadHandlersEventHandler::register);
         modEventBus.addListener(ModEntityAttributesHandler::onEntityAttributeCreation);
+        modEventBus.addListener(net.v_black_cat.goetydelight.events.CapabilityEventHandler::registerCapabilities);
         // 万毒盛宴：配置变化（配置界面保存 / 文件重载）后丢弃效果缓存，下次使用时重建
         modEventBus.addListener(net.v_black_cat.goetydelight.item.food.TenThousandPoisonFeastItem::onConfigChanged);
 

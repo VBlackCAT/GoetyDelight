@@ -1,0 +1,19 @@
+{
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "item": "goetydelight:hao_zi"
+    }
+  ],
+  "result": [
+    {
+      "item": {
+        "id": "goetydelight:flattened_hao_zi",
+        "count": 1
+      }
+    }
+  ],
+  "tool": {
+    "item": "farmersdelight:skillet"
+  }
+}

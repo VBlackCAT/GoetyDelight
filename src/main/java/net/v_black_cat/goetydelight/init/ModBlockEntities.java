@@ -10,6 +10,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.block.CustomDollBlockEntity;
+import net.v_black_cat.goetydelight.block.BakaHaoZiBlockEntity;
 import net.v_black_cat.goetydelight.block.NightStoveBlockEntity;
 import net.v_black_cat.goetydelight.block.RenderBlockEntity;
 import net.v_black_cat.goetydelight.block.ShadeStoveBlockEntity;
@@ -59,6 +60,13 @@ public class ModBlockEntities {
                 ).build(null);
             });
 
+    /** 笨蛋耗子玩偶变体：无限水。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BakaHaoZiBlockEntity>> BAKAHAOZI_BE =
+            BLOCK_ENTITIES.register("bakahaozi", () -> BlockEntityType.Builder.of(
+                    BakaHaoZiBlockEntity::new,
+                    getBakaHaoZiBlocks()
+            ).build(null));
+
     public static final DeferredHolder<
             BlockEntityType<?>,
             BlockEntityType<
@@ -71,6 +79,10 @@ public class ModBlockEntities {
         List<Block> blocks = new ArrayList<>();
 
         for (String dollName : DollRegisterEventHandler.SPECIAL_DOLL_NAMES) {
+            // 笨蛋耗子变体使用自己的 BlockEntityType
+            if (DollRegisterEventHandler.BAKAHAOZI_DOLL_NAMES.contains(dollName)) {
+                continue;
+            }
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(GoetyDelight.MODID, dollName);
             Block block = BuiltInRegistries.BLOCK.get(id);
             if (block != null) {
@@ -86,6 +98,18 @@ public class ModBlockEntities {
             blocks.add(customDoll);
         }
 
+        return blocks.toArray(new Block[0]);
+    }
+
+    private static Block[] getBakaHaoZiBlocks() {
+        List<Block> blocks = new ArrayList<>();
+        for (String dollName : DollRegisterEventHandler.BAKAHAOZI_DOLL_NAMES) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(GoetyDelight.MODID, dollName);
+            Block block = BuiltInRegistries.BLOCK.get(id);
+            if (block != null) {
+                blocks.add(block);
+            }
+        }
         return blocks.toArray(new Block[0]);
     }
 

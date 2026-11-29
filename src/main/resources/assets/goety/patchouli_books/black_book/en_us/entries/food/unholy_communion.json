@@ -1,0 +1,19 @@
+{
+    "name": "Unholy Communion",
+    "icon": "goetydelight:unholy_communion",
+    "category": "goety:goetydelight/food",
+    "pages": [
+        {
+            "type": "patchouli:text",
+            "text": "Grants the consumer:$(br)$(li)100 seconds of Nourishment$(li)50 seconds of The Pale Messenger$(br2)The first time you eat this, you permanently gain an extra head curio slot and double the duration of any existing The Pale Messenger effect.$(br)Returns an Unholy Hat after eating."
+        },
+        {
+          "type": "goety:cooking",
+          "recipe": "goetydelight:cooking/unholy_communion"
+        },
+        {
+          "type": "patchouli:text",
+          "text": "After defeating the Nether Apostle, you used their pure blood to recreate their power. Yet it still relies on an external object... perhaps you should find a way to wear one more hat?"
+        }
+    ]
+}

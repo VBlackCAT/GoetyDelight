@@ -1,0 +1,15 @@
+{
+  "name": "冷叶糖",
+  "icon": "goetydelight:cold_leaf_candy",
+  "category": "goety:goetydelight/food",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "哇喔！这感觉可真是又邪恶又\"酷\"啊………"
+    },
+    {
+      "type": "goety:cooking",
+      "recipe": "goetydelight:cooking/cold_leaf_candy"
+    }
+  ]
+}

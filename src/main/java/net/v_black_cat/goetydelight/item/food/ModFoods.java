@@ -104,6 +104,10 @@ public class ModFoods {
     public static final FoodProperties METAMORPHIC_SCENT_FRUIT;
     public static final FoodProperties METAMORPHIC_SCENT_GRASS;
     public static final FoodProperties TEN_THOUSAND_POISON_FEAST;
+    public static final FoodProperties HAO_ZI;
+    public static final FoodProperties ROAST_HAO_ZI;
+    public static final FoodProperties FLATTENED_HAO_ZI;
+    public static final FoodProperties UNHOLY_COMMUNION;
 
     static {
         // ========== 饮品 ==========
@@ -647,6 +651,24 @@ public class ModFoods {
                 .nutrition(8)
                 .saturationModifier(0.6f)
                 .alwaysEdible()
+                .build();
+
+        HAO_ZI = new FoodProperties.Builder()
+                .nutrition(3).saturationModifier(1.0F / (3 * 2)).alwaysEdible()
+                .build();
+
+        ROAST_HAO_ZI = new FoodProperties.Builder()
+                .nutrition(5).saturationModifier(3.0F / (5 * 2)).alwaysEdible()
+                .build();
+
+        FLATTENED_HAO_ZI = new FoodProperties.Builder()
+                .nutrition(2).saturationModifier(2.0F / (2 * 2)).alwaysEdible()
+                .build();
+
+        UNHOLY_COMMUNION = new FoodProperties.Builder()
+                .nutrition(14).saturationModifier(10.0F / (14 * 2)).alwaysEdible()
+                .effect(() -> new MobEffectInstance(vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT, sToTick(100), 0), 1.0F)
+                .effect(() -> new MobEffectInstance(ModEffects.THE_PALE_MESSENGER, sToTick(50), 0), 1.0F)
                 .build();
     }
 }

@@ -69,5 +69,6 @@ public class ClientSetup {
 
         event.registerEntityRenderer(ModEntities.DOLL_ENTITY.get(), DollEntityRender::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DOLL_BLOCK.get(), CustomDollRender::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BAKAHAOZI_BE.get(), CustomDollRender::new);
     }
 }

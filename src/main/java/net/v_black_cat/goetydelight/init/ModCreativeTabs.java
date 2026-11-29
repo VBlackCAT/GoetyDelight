@@ -105,6 +105,10 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CORPSE_MAGGOT.get());
                         output.accept(ModItems.LICHS_CHAOS_STEW.get());
                         output.accept(ModItems.SNAP_UNHOLY_TRIPE.get());
+                        output.accept(ModItems.HAO_ZI.get());
+                        output.accept(ModItems.ROAST_HAO_ZI.get());
+                        output.accept(ModItems.FLATTENED_HAO_ZI.get());
+                        output.accept(ModItems.UNHOLY_COMMUNION.get());
                         output.accept(ModItems.UNHOLY_SAUCE.get());
                         output.accept(ModItems.THE_BOX_OF_THE_DEAD.get());
                         output.accept(ModItems.STUFFED_TALL_SKULL_RICE.get());

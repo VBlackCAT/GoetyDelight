@@ -91,9 +91,9 @@ public class CursedIngotPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPot
         this.addDataSlots(cookingPotDataIn);
     }
 
-    // 【优化1】 网络构造器 - 数据包尺寸明确为 2，与服务端方块实体 `getCount()` 严格对齐
+    // 【优化1】 网络构造器 - 数据包尺寸明确为 3，与服务端方块实体 `getCount()` 严格对齐
     public CursedIngotPotMenu(int windowId, Inventory playerInventory, FriendlyByteBuf data) {
-        this(windowId, playerInventory, getTileEntity(playerInventory, data), new SimpleContainerData(2));
+        this(windowId, playerInventory, getTileEntity(playerInventory, data), new SimpleContainerData(3));
     }
 
     private static CursedIngotPotBlockEntity getTileEntity(Inventory playerInventory, FriendlyByteBuf data) {
@@ -116,7 +116,8 @@ public class CursedIngotPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPot
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         int meal = 6, container = 7, output = 8, soul = 9;
-        int startPlayerInv = output + 1;
+        // 玩家背包从灵魂源槽之后开始（10），否则 shift 取出灵魂槽物品时会与自身合并导致数量翻倍。
+        int startPlayerInv = soul + 1;
         int endPlayerInv = startPlayerInv + 36;
         ItemStack copy = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
@@ -158,6 +159,10 @@ public class CursedIngotPotMenu extends RecipeBookMenu<RecipeWrapper, CookingPot
 
     public boolean isHeated() {
         return this.blockEntity.isHeated();
+    }
+
+    public boolean isSoulInsufficient() {
+        return this.cookingPotData.get(2) != 0;
     }
 
     @Override

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "goetydelight:item/bowl_of_snap_unholy_tripe"
+    "layer0": "goetydelight:item/flattened_hao_zi"
   }
 }
