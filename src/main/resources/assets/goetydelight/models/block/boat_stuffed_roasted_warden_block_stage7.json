@@ -231,7 +231,7 @@
 			"name": "cube_outline",
 			"from": [-1.7, 9.3, -3.2],
 			"to": [-8.3, 2.7, -9.8],
-          "forge_data": {
+          "neoforge_data": {
             "block_light":15,
             "sky_light":15,
             "ambient_occlusion":false
@@ -276,7 +276,7 @@
 			"name": "cube_outline",
 			"from": [24.3, 9.3, -3.2],
 			"to": [17.7, 2.7, -9.8],
-          "forge_data": {
+          "neoforge_data": {
             "block_light":15,
             "sky_light":15,
             "ambient_occlusion":false

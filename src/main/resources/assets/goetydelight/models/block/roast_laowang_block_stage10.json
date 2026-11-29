@@ -167,7 +167,7 @@
 			"name": "melon",
 			"from": [4.6, 2, 16.9],
 			"to": [11.6, 6, 23.9],
-          "forge_data": {
+          "neoforge_data": {
             "block_light":10,
             "sky_light":10,
             "ambient_occlusion":false
@@ -186,7 +186,7 @@
 			"name": "melon_outline",
 			"from": [11.8, 6.2, 24.1],
 			"to": [4.4, 1.8, 16.7],
-            "forge_data": {
+            "neoforge_data": {
             "block_light":10,
             "sky_light":10,
             "ambient_occlusion":false
