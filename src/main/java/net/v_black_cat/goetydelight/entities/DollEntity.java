@@ -106,6 +106,7 @@ public class DollEntity extends Entity {
             float color = randomSource.nextInt(4) / 24.0F;
             serverLevel.sendParticles(ParticleTypes.NOTE, notePos.x(), notePos.y(), notePos.z(), 0, color, 0, 0, 1);
             applyWu1WU2Wu3DollEffect(player);
+            applyDesolatityDollEffect(player);
 
             // 特定玩偶的右键文本提示（共用一套文本）
             sendDollMessage(player, randomSource);
@@ -389,6 +390,7 @@ public class DollEntity extends Entity {
                 case "doll_maid1" -> soundEvent = SoundEvents.PLAYER_SWIM;
                 case "doll_kunkun" -> soundEvent = SoundEvents.CHICKEN_AMBIENT;
                 case "doll_luo" -> soundEvent = com.Polarice3.Goety.init.ModSounds.CRONE_LAUGH.get();
+                case "doll_desolatity" -> soundEvent = SoundEvents.SHEEP_AMBIENT;
                 default -> soundEvent = ModSounds.TOUCH_DOLL.get();
             }
         } else {
@@ -416,5 +418,17 @@ public class DollEntity extends Entity {
             foodData.setSaturation(Math.max(0.0F, saturation - 1.0F));
         }
         player.hurt(player.damageSources().starve(), 0.5F);
+    }
+
+    /** 薄荷玩偶：被摸时回复半格饱食度（1 点饥饿值）。 */
+    private void applyDesolatityDollEffect(Player player) {
+        if (!"doll_desolatity".equals(getCustomDollId())) {
+            return;
+        }
+        FoodData foodData = player.getFoodData();
+        int foodLevel = foodData.getFoodLevel();
+        if (foodLevel < 20) {
+            foodData.setFoodLevel(Math.min(20, foodLevel + 1));
+        }
     }
 }

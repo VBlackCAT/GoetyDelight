@@ -33,7 +33,7 @@ public class ModRegisterEvent {
             "doll_maid1", "doll_maid2", "doll_moon", "doll_skillupper", "doll_vblackcat",
             "doll_windis", "doll_zswj", "doll_yushi", "doll_sim", "doll_dwky",
             "doll_sky", "doll_dimspector","doll_haozi","doll_fish","doll_kunkun","doll_djm",
-            "doll_htohtosgoy","doll_wu1wu2wu3","doll_luo","doll_adv"
+            "doll_htohtosgoy","doll_wu1wu2wu3","doll_luo","doll_adv","doll_desolatity"
     };
 
     private static void registerAllSpecialTooltips() {
@@ -67,6 +67,7 @@ public class ModRegisterEvent {
         registerVanillaTooltips("doll_wu1wu2wu3", "doll_wu1wu2wu3");
         registerVanillaTooltips("doll_luo", "doll_luo");
         registerVanillaTooltips("doll_adv", "doll_adv");
+        registerVanillaTooltips("doll_desolatity", "doll_desolatity");
     }
     @SubscribeEvent
     public static void registerBlocks(RegisterEvent event) {
