@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.v_black_cat.goetydelight.event.AnvilLandInBlockEvent;
+import net.v_black_cat.goetydelight.api.event.AnvilLandInBlockEvent;
 
 /**
  * 处理铁砧坠落到灵质西瓜块上的逻辑

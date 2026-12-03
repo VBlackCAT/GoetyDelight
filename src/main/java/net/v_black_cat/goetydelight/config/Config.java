@@ -101,6 +101,8 @@ public class Config
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PLAYER_MODEL_SCALES;
     // 杂项 - 兼容
     private static final ForgeConfigSpec.BooleanValue ENABLE_GOETY_REVELATION_COMPATIBILITY;
+    // 杂项 - 灵魂方舟
+    private static final ForgeConfigSpec.BooleanValue ENABLE_ARCA_REVIVE_LOGIC_MODIFICATION;
     // 工具 - 法术
     private static final ForgeConfigSpec.BooleanValue DISABLE_MARBLE_FOCUS_IN_ULTRAWARM;
 
@@ -384,6 +386,12 @@ public class Config
                 .define("enableGoetyRevelationCompatibility", true);
         BUILDER.pop();
 
+        BUILDER.push("arca");
+        ENABLE_ARCA_REVIVE_LOGIC_MODIFICATION = BUILDER
+                .comment("Whether to enable the modification of the Soul Ark (Arca) revival logic\n是否启用灵魂方舟复活逻辑修改")
+                .define("enableArcaReviveLogicModification", false);
+        BUILDER.pop();
+
         BUILDER.pop(); // 结束 misc
 
         // ============================================================
@@ -648,6 +656,18 @@ public class Config
 
     public static boolean isGoetyRevelationCompatibilityEnabled() {
         return ENABLE_GOETY_REVELATION_COMPATIBILITY.get();
+    }
+
+    /**
+     * 是否启用灵魂方舟复活逻辑修改。
+     * 默认关闭；配置尚未加载时也按关闭处理，保证行为与 Goety 原版一致。
+     */
+    public static boolean isArcaReviveLogicModificationEnabled() {
+        try {
+            return ENABLE_ARCA_REVIVE_LOGIC_MODIFICATION.get();
+        } catch (IllegalStateException e) {
+            return false;
+        }
     }
 
     public static int getMetamorphicScentGrassCopyCount() {

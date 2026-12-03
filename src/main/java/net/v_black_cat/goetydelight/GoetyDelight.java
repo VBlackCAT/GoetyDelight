@@ -25,7 +25,6 @@ import net.v_black_cat.goetydelight.compat.goetyrevelation.RevelationCompatRegis
 import net.v_black_cat.goetydelight.compat.goetyrevelation.block.ApollyonCakeRenderer;
 import net.v_black_cat.goetydelight.entities.display_entity.DisplayEntity;
 import net.v_black_cat.goetydelight.entities.display_entity.DisplayEntityRender;
-import net.v_black_cat.goetydelight.event.AnvilLandInBlockEvent;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.block.ModBlockEntities;
 import net.v_black_cat.goetydelight.block.ModBlocks;

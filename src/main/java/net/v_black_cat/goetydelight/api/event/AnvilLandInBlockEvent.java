@@ -1,4 +1,4 @@
-package net.v_black_cat.goetydelight.event;
+package net.v_black_cat.goetydelight.api.event;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -6,7 +6,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.fml.common.Mod;
 
 /**
  * 当铁砧落地并尝试替换或放置在某个方块中时触发此事件。
@@ -15,7 +14,6 @@ import net.minecraftforge.fml.common.Mod;
  * <p>此事件是可取消的，取消后将阻止铁砧的落地行为。</p>
  */
 @Cancelable
-@Mod.EventBusSubscriber(modid = "goetydelight", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class AnvilLandInBlockEvent extends Event {
 
     private final Level level;
