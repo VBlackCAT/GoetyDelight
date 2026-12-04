@@ -12,7 +12,36 @@ import javax.annotation.Nullable;
  */
 public final class HealthModifyEvents {
 
+    /**
+     * 调试命令等场景：在写回 SYNCED_DATA 阶段的结果时，避免 setHealth 再次触发同一事件。
+     */
+    private static final ThreadLocal<Boolean> SUPPRESS_SYNCED_DATA = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
     private HealthModifyEvents() {
+    }
+
+    /**
+     * 当前线程是否处于“抑制 SYNCED_DATA 事件”的状态。
+     */
+    public static boolean isSyncedDataSuppressed() {
+        return SUPPRESS_SYNCED_DATA.get();
+    }
+
+    /**
+     * 在 action 执行期间抑制 SYNCED_DATA 事件。
+     *
+     * <p>用于手动调用 {@link #fireSyncedData} 后把结果写回血量：
+     * 写回时 setHealth 会再次经过 {@code SynchedEntityData#set}，
+     * 如果不抑制，同一次写入会触发两次事件。</p>
+     */
+    public static void runWithSyncedDataSuppressed(Runnable action) {
+        boolean previous = SUPPRESS_SYNCED_DATA.get();
+        SUPPRESS_SYNCED_DATA.set(Boolean.TRUE);
+        try {
+            action.run();
+        } finally {
+            SUPPRESS_SYNCED_DATA.set(previous);
+        }
     }
 
     /**

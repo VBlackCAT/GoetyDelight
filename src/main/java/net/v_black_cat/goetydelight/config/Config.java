@@ -660,7 +660,10 @@ public class Config
 
     /**
      * 是否启用灵魂方舟复活逻辑修改。
-     * 默认关闭；配置尚未加载时也按关闭处理，保证行为与 Goety 原版一致。
+     *
+     * <p>Mixin 应用阶段配置尚未加载，因此方舟相关 Mixin 始终注入，只在运行期通过
+     * 本方法决定是否执行内部逻辑。配置未加载时返回 {@code false}（默认关闭），
+     * 保证行为与 Goety 原版一致。</p>
      */
     public static boolean isArcaReviveLogicModificationEnabled() {
         try {

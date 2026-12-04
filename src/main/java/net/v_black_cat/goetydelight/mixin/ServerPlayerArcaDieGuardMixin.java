@@ -14,6 +14,7 @@ public abstract class ServerPlayerArcaDieGuardMixin {
 
     @Inject(method = "die", at = @At("HEAD"), cancellable = true)
     private void goetyDelight$cancelDieAfterArcaRevive(DamageSource source, CallbackInfo ci) {
+        // 配置在 Mixin 应用阶段尚未加载，因此这里始终注入，只在运行期按配置决定是否执行。
         if (!Config.isArcaReviveLogicModificationEnabled()) {
             return;
         }

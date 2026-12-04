@@ -34,6 +34,11 @@ public abstract class SynchedEntityDataHealthMixin {
     )
     @SuppressWarnings("unchecked")
     private <T> void goetyDelight$modifyHealthData(SynchedEntityData.DataItem<T> dataItem, T value) {
+        // 调试命令手动触发过 SYNCED_DATA 后写回结果时，避免再次触发。
+        if (HealthModifyEvents.isSyncedDataSuppressed()) {
+            dataItem.setValue(value);
+            return;
+        }
         if (dataItem.getAccessor() == LivingEntity.DATA_HEALTH_ID
                 && value instanceof Float health) {
             Entity entity = ((SynchedEntityData) (Object) this).entity;
