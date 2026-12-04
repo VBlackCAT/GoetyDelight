@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * 在 {@code LivingEntity#actuallyHurt} 里、伤害结算后的血量传入
- * {@code setHealth} 之前触发 {@link HealthModifyEvents#fireBeforeSetHealth}。
+ * {@code setHealth} 之前触发 {@link HealthModifyEvents#firePreSetHealth}。
  *
  * <p>{@code Player} 覆写了 {@code actuallyHurt}，所以玩家由
  * {@link PlayerDamageHealthMixin} 处理；这里负责其余 LivingEntity。</p>
@@ -43,6 +43,6 @@ public abstract class LivingEntityDamageHealthMixin {
     )
     private float goetyDelight$modifyHealthBeforeSet(float health) {
         LivingEntity self = (LivingEntity) (Object) this;
-        return HealthModifyEvents.fireBeforeSetHealth(self, this.goetyDelight$damageSource, health);
+        return HealthModifyEvents.firePreSetHealth(self, this.goetyDelight$damageSource, health);
     }
 }

@@ -35,15 +35,15 @@ import java.util.Collection;
  *
  * <p>两条命令都刻意不调用 {@code hurt}，因此不会触发 LivingAttackEvent /
  * LivingHurtEvent / LivingDamageEvent；它们直接在 {@code setHealth} 之前触发对应的
- * HealthModifyEvent 阶段，然后写入血量。如果写入后血量归零，会调用
+ * PreSetHealthEvent / SynchedHealthEvent 阶段，然后写入血量。如果写入后血量归零，会调用
  * {@code die(damageSource)}，让 LivingDeathEvent 拿到这里指定的伤害类型和击杀源实体。</p>
  *
  * <p>未显式指定 {@code attacker} 时，DamageSource 不带实体
  * （{@code getEntity() == null}），不会把命令执行者当成击杀源；只有写了
  * {@code attacker} 才会作为击杀源，并同步 lastHurtByMob / lastHurtByPlayer。</p>
  *
- * <p>{@code before} 只手动触发 BEFORE_SET_HEALTH，随后 {@code setHealth} 会自然地
- * 触发 SYNCED_DATA；{@code synced} 手动触发 SYNCED_DATA，并在写回时抑制再次触发。</p>
+ * <p>{@code before} 只手动触发 PreSetHealthEvent，随后 {@code setHealth} 会自然地
+ * 触发 SynchedHealthEvent；{@code synced} 手动触发 SynchedHealthEvent，并在写回时抑制再次触发。</p>
  */
 @Mod.EventBusSubscriber(modid = GoetyDelight.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HealthDebugCommands {
@@ -114,12 +114,12 @@ public final class HealthDebugCommands {
             float result;
 
             if (beforeSetHealth) {
-                result = HealthModifyEvents.fireBeforeSetHealth(living, source, input);
+                result = HealthModifyEvents.firePreSetHealth(living, source, input);
                 living.setHealth(result);
             } else {
-                result = HealthModifyEvents.fireSyncedData(living, input);
+                result = HealthModifyEvents.fireSynchedHealth(living, input);
                 float applied = result;
-                HealthModifyEvents.runWithSyncedDataSuppressed(() -> living.setHealth(applied));
+                HealthModifyEvents.runWithSynchedHealthSuppressed(() -> living.setHealth(applied));
             }
 
             // 不经过 hurt，因此这里手动补上死亡事件；source/type/击杀源会传给 LivingDeathEvent。
@@ -131,7 +131,7 @@ public final class HealthDebugCommands {
 
             Entity sourceEntity = source.getEntity();
             String sourceName = sourceEntity != null ? sourceEntity.getName().getString() : "none";
-            String stage = beforeSetHealth ? "BEFORE_SET_HEALTH" : "SYNCED_DATA";
+            String stage = beforeSetHealth ? "PreSetHealthEvent" : "SynchedHealthEvent";
             String message = "[GoetyDelight] " + stage
                     + " entity=" + living.getName().getString()
                     + " input=" + input

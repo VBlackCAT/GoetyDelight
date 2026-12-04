@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * 在 {@code SynchedEntityData#set} 真正写入 {@code DataItem} 之前，
- * 对 {@code DATA_HEALTH_ID} 触发 {@link HealthModifyEvents#fireSyncedData}。
+ * 对 {@code DATA_HEALTH_ID} 触发 {@link HealthModifyEvents#fireSynchedHealth}。
  *
  * <p>这里拦截的是 {@code DataItem#setValue}，因此：
  * <ul>
@@ -34,8 +34,8 @@ public abstract class SynchedEntityDataHealthMixin {
     )
     @SuppressWarnings("unchecked")
     private <T> void goetyDelight$modifyHealthData(SynchedEntityData.DataItem<T> dataItem, T value) {
-        // 调试命令手动触发过 SYNCED_DATA 后写回结果时，避免再次触发。
-        if (HealthModifyEvents.isSyncedDataSuppressed()) {
+        // 调试命令手动触发过 SynchedHealthEvent 后写回结果时，避免再次触发。
+        if (HealthModifyEvents.isSynchedHealthSuppressed()) {
             dataItem.setValue(value);
             return;
         }
@@ -46,7 +46,7 @@ public abstract class SynchedEntityDataHealthMixin {
                     && living.level() != null
                     && !living.level().isClientSide
                     && living.tickCount > 0) {
-                float modified = HealthModifyEvents.fireSyncedData(living, health);
+                float modified = HealthModifyEvents.fireSynchedHealth(living, health);
                 dataItem.setValue((T) Float.valueOf(modified));
                 return;
             }

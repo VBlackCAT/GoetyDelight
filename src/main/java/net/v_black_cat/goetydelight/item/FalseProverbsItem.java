@@ -29,11 +29,11 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RenderArmEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.v_black_cat.goetydelight.api.event.PreSetHealthEvent;
 import net.v_black_cat.goetydelight.config.Config;
 import net.v_black_cat.goetydelight.network.NetworkHandler;
 import net.v_black_cat.goetydelight.network.SyncBackModelPacket;
@@ -331,7 +331,8 @@ public class FalseProverbsItem extends SwordItem {
     }
 
     @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent event) {
+    public static void onPreSetHealth(PreSetHealthEvent event) {
+        if (event.getSource() == null) return;
         if (!(event.getSource().getEntity() instanceof Player player)) return;
         if (!(player.getMainHandItem().getItem() instanceof FalseProverbsItem)) return;
         if (player.isUsingItem()) return;
@@ -342,10 +343,13 @@ public class FalseProverbsItem extends SwordItem {
         if (player.isShiftKeyDown()) {
             // 使用存储的背刺状态
             if (data.isBackstab && event.getAmount() > 0.0F) {
-                // 背刺额外增幅
+                // 背刺伤害：原伤害 * (背刺倍率 / 通用倍率) + 目标最大生命值 5%
                 float backstabMultiplier = (float) Config.getLivingDamageBackstabMultiplier();
                 float generalMultiplier = (float) Config.getLivingDamageGeneralMultiplier();
-                event.setAmount(event.getAmount() * (backstabMultiplier / generalMultiplier));
+                float amount = event.getAmount()
+                        * (backstabMultiplier / generalMultiplier)
+                        + event.getEntity().getMaxHealth() * 0.05F;
+                event.setAmount(amount);
             }
 
             // 传送回原位

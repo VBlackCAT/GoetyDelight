@@ -8,66 +8,56 @@ import net.minecraftforge.common.MinecraftForge;
 import javax.annotation.Nullable;
 
 /**
- * {@link HealthModifyEvent} 的触发入口。供 Mixin 与其它模组调用。
+ * 血量事件的触发入口。供 Mixin 与其它模组调用。
  */
 public final class HealthModifyEvents {
 
     /**
-     * 调试命令等场景：在写回 SYNCED_DATA 阶段的结果时，避免 setHealth 再次触发同一事件。
+     * 调试命令等场景：在写回 SynchedHealthEvent 的结果时，避免 setHealth 再次触发同一事件。
      */
-    private static final ThreadLocal<Boolean> SUPPRESS_SYNCED_DATA = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> SUPPRESS_SYNCHED_HEALTH = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private HealthModifyEvents() {
     }
 
     /**
-     * 当前线程是否处于“抑制 SYNCED_DATA 事件”的状态。
+     * 当前线程是否处于“抑制 SynchedHealthEvent”的状态。
      */
-    public static boolean isSyncedDataSuppressed() {
-        return SUPPRESS_SYNCED_DATA.get();
+    public static boolean isSynchedHealthSuppressed() {
+        return SUPPRESS_SYNCHED_HEALTH.get();
     }
 
     /**
-     * 在 action 执行期间抑制 SYNCED_DATA 事件。
+     * 在 action 执行期间抑制 SynchedHealthEvent。
      *
-     * <p>用于手动调用 {@link #fireSyncedData} 后把结果写回血量：
+     * <p>用于手动调用 {@link #fireSynchedHealth} 后把结果写回血量：
      * 写回时 setHealth 会再次经过 {@code SynchedEntityData#set}，
      * 如果不抑制，同一次写入会触发两次事件。</p>
      */
-    public static void runWithSyncedDataSuppressed(Runnable action) {
-        boolean previous = SUPPRESS_SYNCED_DATA.get();
-        SUPPRESS_SYNCED_DATA.set(Boolean.TRUE);
+    public static void runWithSynchedHealthSuppressed(Runnable action) {
+        boolean previous = SUPPRESS_SYNCHED_HEALTH.get();
+        SUPPRESS_SYNCHED_HEALTH.set(Boolean.TRUE);
         try {
             action.run();
         } finally {
-            SUPPRESS_SYNCED_DATA.set(previous);
+            SUPPRESS_SYNCHED_HEALTH.set(previous);
         }
     }
 
     /**
-     * 在 {@code setHealth} 之前触发，允许修改即将写入的血量。
+     * 在 {@code setHealth} 之前触发，允许修改即将写入的血量或本次伤害量。
      */
-    public static float fireBeforeSetHealth(LivingEntity entity, @Nullable DamageSource source, float health) {
-        HealthModifyEvent event = new HealthModifyEvent(
-                entity,
-                source,
-                HealthModifyEvent.Stage.BEFORE_SET_HEALTH,
-                health
-        );
+    public static float firePreSetHealth(LivingEntity entity, @Nullable DamageSource source, float health) {
+        PreSetHealthEvent event = new PreSetHealthEvent(entity, source, health);
         MinecraftForge.EVENT_BUS.post(event);
         return clamp(entity, event.getHealth());
     }
 
     /**
-     * 在 health 数据项真正写入 {@code SynchedEntityData} 时触发，允许修改实际存储/同步的值。
+     * 在 health 数据项真正写入 {@code SynchedEntityData} 时触发。
      */
-    public static float fireSyncedData(LivingEntity entity, float health) {
-        HealthModifyEvent event = new HealthModifyEvent(
-                entity,
-                null,
-                HealthModifyEvent.Stage.SYNCED_DATA,
-                health
-        );
+    public static float fireSynchedHealth(LivingEntity entity, float health) {
+        SynchedHealthEvent event = new SynchedHealthEvent(entity, health);
         MinecraftForge.EVENT_BUS.post(event);
         return clamp(entity, event.getHealth());
     }

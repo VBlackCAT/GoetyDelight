@@ -40,6 +40,6 @@ public abstract class PlayerDamageHealthMixin {
     )
     private float goetyDelight$modifyHealthBeforeSet(float health) {
         Player self = (Player) (Object) this;
-        return HealthModifyEvents.fireBeforeSetHealth(self, this.goetyDelight$damageSource, health);
+        return HealthModifyEvents.firePreSetHealth(self, this.goetyDelight$damageSource, health);
     }
 }
