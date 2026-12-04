@@ -6,6 +6,7 @@
   "plugin": "net.v_black_cat.goetydelight.compat.GoetyDelightMixinPlugin",
   "mixins": [
     "AnvilBlockMixin",
+    "ApocalyptiumBlessingDamageMixin",
     "ArtificialFlowerMixin",
     "BlockFinderMixin",
     "CarryOnListHandlerMixin",
