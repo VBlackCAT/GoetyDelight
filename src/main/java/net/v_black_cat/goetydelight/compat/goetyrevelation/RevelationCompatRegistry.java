@@ -86,7 +86,7 @@ public class RevelationCompatRegistry {
                                 .strength(0.5F, 6.0F)
                                 .sound(SoundType.LANTERN)));
         APOCALYPTIUM_POT_ITEM = ITEMS.register("apocalyptium_cooking_pot",
-                () -> new BlockItem(APOCALYPTIUM_POT.get(), new Item.Properties()));
+                () -> new BlockItem(APOCALYPTIUM_POT.get(), new Item.Properties().fireResistant()));
         APOCALYPTIUM_POT_BE = BLOCK_ENTITIES.register("apocalyptium_cooking_pot",
                 () -> BlockEntityType.Builder
                         .of(ApocalyptiumCookingPotBlockEntity::new, APOCALYPTIUM_POT.get())
@@ -118,7 +118,7 @@ public class RevelationCompatRegistry {
         APOCALYPTIUM_KNIFE = ITEMS.register("apocalyptium_knife",
                 () -> new ApocalyptiumKnifeItem(
                         ModItemTiers.APOCALYPTIUM, -5.0F, -2.0F,
-                        basicItem().durability(666).rarity(Rarity.UNCOMMON)));
+                        basicItem().durability(666).rarity(Rarity.UNCOMMON).fireResistant()));
 
         VENOMOUS_SPIDER_KNIFE = ITEMS.register("venomous_spider_knife",
                 () -> new KnifeItem(Tiers.IRON, 0.5F, -2.0F, basicItem()));
@@ -128,7 +128,7 @@ public class RevelationCompatRegistry {
 
         APOCALYPTIUM_INGOT_BRUSH = ITEMS.register("apocalyptium_ingot_brush",
                 () -> new ApocalyptiumBrushItem(
-                        basicItem().durability(166).rarity(Rarity.UNCOMMON)));
+                        basicItem().durability(166).rarity(Rarity.UNCOMMON).fireResistant()));
 
         STONE_SWORD_SKEWER = ITEMS.register("stone_sword_skewer",
                 () -> new StoneSwordSkewerItem(Tiers.STONE, 4, -2.4F,
@@ -148,7 +148,7 @@ public class RevelationCompatRegistry {
                                 .build())));
 
         APOCALYPTIUM_COD = ITEMS.register("apocalyptium_cod",
-                () -> new ApocalyptiumCodItem(basicItem().stacksTo(1).rarity(Rarity.EPIC).food(
+                () -> new ApocalyptiumCodItem(basicItem().stacksTo(1).rarity(Rarity.EPIC).fireResistant().food(
                         simpleFoodItemProperties(12, 8)
                                 .effect(() -> new MobEffectInstance(NOURISHMENT_EFFECT_SUPPLIER.get(), minToTick(6), 0), 1.0F)
                                 .build())));
@@ -193,7 +193,7 @@ public class RevelationCompatRegistry {
 
         APOCALYPTIUM_POPSICLE = ITEMS.register("apocalyptium_popsicle",
                 () -> new ApocalyptiumPopsicleItem(Tiers.NETHERITE, 3, -2.4F,
-                        basicItem().stacksTo(1).rarity(Rarity.UNCOMMON)
+                        basicItem().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()
                                 .food(simpleFoodItemProperties(5, 8)
                                         .effect(() -> new MobEffectInstance(RALLIED.get(), sToTick(300), 2), 1.0F)
                                         .effect(() -> new MobEffectInstance(NOURISHMENT_EFFECT_SUPPLIER.get(), sToTick(30), 0), 1.0F)
