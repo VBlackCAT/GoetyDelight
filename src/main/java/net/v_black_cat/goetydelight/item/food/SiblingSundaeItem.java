@@ -19,16 +19,15 @@ import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import vectorwing.farmersdelight.common.item.DrinkableItem;
 
-public class SiblingSundaeItem extends GlassBottleFoodItem {
+public class SiblingSundaeItem extends DrinkableItem {
     public SiblingSundaeItem(Properties pProperties) {
         super(pProperties);
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack resultStack = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide) {
             @SuppressWarnings("unchecked")
             TagKey<EntityType<?>>[] servantTags = new TagKey[]{
@@ -125,7 +124,7 @@ public class SiblingSundaeItem extends GlassBottleFoodItem {
                 }
             }
         }
-        return resultStack;
+    
     }
 
     private int rollLevel(double[] weights, RandomSource random) {

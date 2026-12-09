@@ -17,8 +17,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.v_black_cat.goetydelight.GoetyDelight;
 
 import java.util.List;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class TheBoxOfTheDeadItem extends Item {
+public class TheBoxOfTheDeadItem extends ConsumableItem {
     private static final ResourceLocation URN_LOOT_TABLE = ResourceLocation.parse(Goety.MOD_ID);
 
     public TheBoxOfTheDeadItem(Properties properties) {
@@ -26,16 +27,14 @@ public class TheBoxOfTheDeadItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        ItemStack result = super.finishUsingItem(stack, level, livingEntity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity livingEntity) {
         if (!level.isClientSide && livingEntity instanceof Player player) {
             for (int i = 0; i < 3; i++) {
                 generateUrnLoot(player, (ServerLevel) level);
             }
         }
 
-        return result;
+    
     }
 
     private void generateUrnLoot(Player player, ServerLevel level) {

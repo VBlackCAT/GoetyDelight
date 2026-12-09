@@ -22,9 +22,10 @@ import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.init.ModItems;
 
 import java.util.List;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 @EventBusSubscriber(modid = GoetyDelight.MODID)
-public class HaoZiItem extends Item {
+public class HaoZiItem extends ConsumableItem {
 
     public static final String TAG_ENCHANTED = "HaoZiEnchanted";
 
@@ -45,14 +46,13 @@ public class HaoZiItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         boolean enchanted = isEnchantedHaoZi(stack);
-        ItemStack result = super.finishUsingItem(stack, level, entity);
 
         if (enchanted && !level.isClientSide) {
             releaseWardenSonicBoom(level, entity);
         }
-        return result;
+    
     }
 
     public static boolean isEnchantedHaoZi(ItemStack stack) {

@@ -15,8 +15,9 @@ import net.minecraft.world.InteractionHand;
 
 import static com.Polarice3.Goety.common.effects.GoetyEffects.VOID_TOUCHED;
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.sToTick;
+import vectorwing.farmersdelight.common.item.DrinkableItem;
 
-public class LiquidVoidTeaDrinkItem extends GlassBottleFoodItem {
+public class LiquidVoidTeaDrinkItem extends DrinkableItem {
     public LiquidVoidTeaDrinkItem(Properties pProperties) {
         super(pProperties);
     }
@@ -33,8 +34,7 @@ public class LiquidVoidTeaDrinkItem extends GlassBottleFoodItem {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, level, entity);
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         entity.removeEffect(VOID_TOUCHED);
         
         // 造成5点虚空伤害
@@ -46,7 +46,7 @@ public class LiquidVoidTeaDrinkItem extends GlassBottleFoodItem {
         // 添加VOID_TOUCHED效果，持续30秒，等级2
         entity.addEffect(new MobEffectInstance(VOID_TOUCHED, sToTick(30), 2));
         
-        return result;
+    
     }
 
     @Override

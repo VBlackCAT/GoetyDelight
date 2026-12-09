@@ -1,37 +1,21 @@
 package net.v_black_cat.goetydelight.item.food;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class BowlFoodItem extends Item {
+/**
+ * 碗装食物基类。
+ *
+ * <p>碗的返还由 {@code ConsumableItem} 统一处理：它会在食用后调用
+ * {@code stack.getCraftingRemainingItem()}，也就是读取物品的 {@code craftRemainder} 属性。
+ * 因此碗装食物只需在注册时声明 {@code craftRemainder(Items.BOWL)}，本类不再需要任何代码。
+ *
+ * <p>保留此类是为了让注册处语义清晰（以及给后续可能的碗装食物共性逻辑留位置）。
+ */
+public class BowlFoodItem extends ConsumableItem {
     public BowlFoodItem(Properties pProperties) {
         super(pProperties);
     }
-
-    @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        // 调用父类方法处理食物效果
-        ItemStack result = super.finishUsingItem(stack, level, entity);
-
-        // 处理碗的返还逻辑
-        if (entity instanceof Player player) {
-            if (player.getAbilities().instabuild) {
-                return result; // 创造模式不消耗物品
-            }
-
-            // 尝试将碗添加到玩家物品栏
-            if (result.isEmpty()) {
-                return new ItemStack(Items.BOWL); // 如果原物品已消耗完，直接返还碗
-            } else if (!player.getInventory().add(new ItemStack(Items.BOWL))) {
-                player.drop(new ItemStack(Items.BOWL), false); // 背包满时掉落碗
-            }
-        }
-
-        return result;
-    }
-
 }

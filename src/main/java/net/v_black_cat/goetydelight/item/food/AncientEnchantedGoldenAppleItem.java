@@ -11,9 +11,10 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.util.BuffUtil;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 @EventBusSubscriber(modid = GoetyDelight.MODID)
-public class AncientEnchantedGoldenAppleItem extends Item {
+public class AncientEnchantedGoldenAppleItem extends ConsumableItem {
 
 
 
@@ -27,12 +28,11 @@ public class AncientEnchantedGoldenAppleItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, level, entity);
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide) {
             BuffUtil.applyBuff(entity, ModBuffTypes.ANCIENT_ENCHANTED_GOLDEN_APPLE,-1,30);
         }
-        return result;
+    
     }
 
     @SubscribeEvent

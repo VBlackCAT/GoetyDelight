@@ -35,9 +35,7 @@ public class NightHeartPeaSoupItem extends DrinkableItem {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
             // 切换昼夜
             if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
@@ -82,7 +80,7 @@ public class NightHeartPeaSoupItem extends DrinkableItem {
             }));
         }
 
-        return result;
+    
     }
 
     @Override

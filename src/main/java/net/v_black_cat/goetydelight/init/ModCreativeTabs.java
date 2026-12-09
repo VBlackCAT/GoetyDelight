@@ -19,8 +19,12 @@ public class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB =
             CREATIVE_MODE_TABS.register("goetydelight_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("creativetab.goetydelight_tab"))
-                    .withTabsBefore(CreativeModeTabs.COMBAT)
-.icon(() -> new ItemStack(ModBlocks.NIGHT_STOVE.get()))
+                    // 排到原版最后一个标签页（刷怪蛋）之后。
+                    // 创造栏每页固定 10 个标签，而原版恰好有 10 个非默认标签
+                    // （building_blocks ... spawn_eggs），所以第一页被原版占满；
+                    // 排在 spawn_eggs 之后就一定落到第二页，不会挤占原版排布。
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+                    .icon(() -> new ItemStack(ModBlocks.NIGHT_STOVE.get()))
                     .displayItems((parameters, output) -> {
                         // ==================== 物品 ====================
                         // 武器

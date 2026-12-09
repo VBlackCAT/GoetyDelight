@@ -10,8 +10,9 @@ import net.minecraft.world.level.Level;
 import net.v_black_cat.goetydelight.ability.MinionBoost;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.util.BuffUtil;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class LichsChaosStewItem extends BowlFoodItem {
+public class LichsChaosStewItem extends ConsumableItem {
 
     private static final int FIRE_RESISTANCE_DURATION = -1; // -1 表示无限
 

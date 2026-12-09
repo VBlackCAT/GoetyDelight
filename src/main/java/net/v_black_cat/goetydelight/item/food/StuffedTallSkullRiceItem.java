@@ -8,17 +8,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.minToTick;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 
-public class StuffedTallSkullRiceItem extends BowlFoodItem{
+public class StuffedTallSkullRiceItem extends ConsumableItem{
 
     public StuffedTallSkullRiceItem(Properties pProperties) {
         super(pProperties);
     }
     
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, level, entity);
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         
         if (!level.isClientSide && entity instanceof Player player) {
             MobEffectInstance currentBadOmen = player.getEffect(MobEffects.BAD_OMEN);
@@ -36,7 +36,7 @@ public class StuffedTallSkullRiceItem extends BowlFoodItem{
             }
         }
         
-        return result;
+    
     }
 
 }

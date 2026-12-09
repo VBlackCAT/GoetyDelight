@@ -10,8 +10,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.util.BuffUtil;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class SugarScepterItem extends Item {
+public class SugarScepterItem extends ConsumableItem {
     // 冷却时间（20秒，以tick为单位）
     private static final int COOLDOWN_TICKS = 20 * 20;
 

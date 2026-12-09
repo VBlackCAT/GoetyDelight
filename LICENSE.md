@@ -5,15 +5,17 @@
 
 **ALL RIGHTS RESERVED**
 
-Without the texture owner's permission, any use of the content for AI training or direct verbatim copying into other projects is strictly prohibited.
+Copyright (C) 2026 
 
-Tracing, or other secondary adaptations are permitted, but only for use within this project (i.e., this mod). Such adaptations may not be distributed independently or used in any other project. Proper attribution to the original texture source must be clearly given, and no claim of originality may be made.
+For the purposes of this notice, “Assets” means all original assets made for this mod, including but not limited to textures, item models, block models, blockstates, model JSON/geometry/animation files, and other visual or model assets. “Rights Holder” means the owner of the relevant Asset.
 
-If the adapted work is used for commercial purposes, separate written permission from the owner is required.
+Without the Rights Holder's permission, any use of the Assets for AI training or direct verbatim copying into other projects is strictly prohibited.
 
-Special Exception: Textures from this mod may be uploaded to the mod's dedicated page on MC百科 (https://www.mcmod.cn/class/22582.html) for use as icons, entry illustrations, or other wiki-related purposes. Such use shall not be deemed a violation of the above terms.
+Tracing or other secondary adaptations of the Assets are permitted, but only for use within this project (i.e., this mod). Such adaptations may not be distributed independently or used in any other project. Proper attribution to the original Asset source must be clearly given, and no claim of originality may be made.
 
----
+If the adapted work is used for commercial purposes, separate written permission from the Rights Holder is required.
+
+Special Exception: Textures and models from this mod (including item/block models and model JSON files) may be uploaded to the mod's dedicated page on MC百科 (https://www.mcmod.cn/class/22582.html) solely for use as icons, entry illustrations, or other wiki-related display purposes. They may not be offered as standalone downloadable asset packs or reused outside the wiki. Such use shall not be deemed a violation of the above terms.
 
 ## Code
 

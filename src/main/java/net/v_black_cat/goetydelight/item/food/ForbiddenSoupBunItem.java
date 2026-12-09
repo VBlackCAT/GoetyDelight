@@ -6,8 +6,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class ForbiddenSoupBunItem extends Item {
+public class ForbiddenSoupBunItem extends ConsumableItem {
     public ForbiddenSoupBunItem(Properties pProperties) {
         super(pProperties);
     }
@@ -15,8 +16,7 @@ public class ForbiddenSoupBunItem extends Item {
     boolean isEaten = false;
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, level, entity);
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof Player player) {
             ItemStack rewardItem = getRandomReward(level);
             if (!player.getInventory().add(rewardItem)) {
@@ -24,11 +24,10 @@ public class ForbiddenSoupBunItem extends Item {
             }
             isEaten = true;
             if (player.getAbilities().instabuild) {
-                return result;
             }
         }
         isEaten = false;
-        return result;
+    
     }
 
     private ItemStack getRandomReward(Level level) {

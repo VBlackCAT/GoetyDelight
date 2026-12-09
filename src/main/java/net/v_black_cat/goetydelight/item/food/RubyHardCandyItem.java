@@ -7,8 +7,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.util.BuffUtil;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class RubyHardCandyItem extends Item {
+public class RubyHardCandyItem extends ConsumableItem {
     // 免伤持续时间（10分钟，以tick为单位）
     private static final int DAMAGE_REDUCTION_DURATION = 20 * 60 * 10;
 
@@ -17,9 +18,7 @@ public class RubyHardCandyItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        stack = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide && entity instanceof Player) {
             // 应用伤害减免 Buff
             BuffUtil.applyBuff(
@@ -30,6 +29,6 @@ public class RubyHardCandyItem extends Item {
             );
         }
 
-        return stack;
+    
     }
 }

@@ -17,16 +17,15 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class WarpedWartOmeletteItem extends Item {
+public class WarpedWartOmeletteItem extends ConsumableItem {
     public WarpedWartOmeletteItem(Properties pProperties) {
         super(pProperties);
     }
     
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, world, entity);
-
+    public void affectConsumer(ItemStack stack, Level world, LivingEntity entity) {
         if (!world.isClientSide && world instanceof ServerLevel serverLevel) {
             // 获取所有当前的正面效果
             List<MobEffectInstance> beneficialEffects = new ArrayList<>();
@@ -77,7 +76,7 @@ public class WarpedWartOmeletteItem extends Item {
             }
         }
 
-        return result;
+    
     }
     
     @Override

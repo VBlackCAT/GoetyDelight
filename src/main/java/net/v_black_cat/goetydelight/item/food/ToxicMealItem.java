@@ -17,9 +17,10 @@ import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.util.FoodState;
 import org.jetbrains.annotations.NotNull;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 @EventBusSubscriber(modid = GoetyDelight.MODID)
-public class ToxicMealItem extends BowlFoodItem {
+public class ToxicMealItem extends ConsumableItem {
 
     private static final int EFFECT_DURATION = 20 * 100;
     private static final int NAUSEA_IMMUNE_THRESHOLD = 5;
@@ -35,10 +36,9 @@ public class ToxicMealItem extends BowlFoodItem {
     }
 
     @Override
-    public @NotNull ItemStack finishUsingItem(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity) {
-        ItemStack resultStack = super.finishUsingItem(stack, level, entity);
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         playerEat(level, entity);
-        return resultStack;
+    
     }
 
     private static void playerEat(@NotNull Level level, @NotNull LivingEntity entity) {

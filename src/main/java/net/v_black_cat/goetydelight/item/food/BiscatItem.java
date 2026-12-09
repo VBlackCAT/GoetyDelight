@@ -29,9 +29,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 @EventBusSubscriber(modid = GoetyDelight.MODID)
-public class BiscatItem extends Item {
+public class BiscatItem extends ConsumableItem {
 
     private static final int EFFECT_DURATION_TICKS = 20 * 60 * 5;
 
@@ -40,14 +41,13 @@ public class BiscatItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack resultStack = super.finishUsingItem(stack, level, entity);
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide && entity instanceof Player player) {
             FoodState state = player.getData(ModAttachments.FOOD_STATE);
             state.setBiscatEffectEndTime(level.getGameTime() + EFFECT_DURATION_TICKS);
             markAffectedMobs(player, state.getBiscatEffectEndTime());
         }
-        return resultStack;
+    
     }
 
     private void markAffectedMobs(Player player, long effectEndTime) {

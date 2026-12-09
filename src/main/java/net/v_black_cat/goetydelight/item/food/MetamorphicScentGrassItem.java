@@ -11,8 +11,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -33,8 +35,9 @@ import static com.Polarice3.Goety.api.ritual.RitualType.getRitualType;
 import static net.v_black_cat.goetydelight.GoetyDelight.MODID;
 import static net.v_black_cat.goetydelight.init.ModServerConfig.*;
 import static net.v_black_cat.goetydelight.util.RitualUtil.getItemsOnPedestals;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class MetamorphicScentGrassItem extends Item {
+public class MetamorphicScentGrassItem extends ConsumableItem {
     private static final String TAG_STORED_ID = "StoredId";
     private static final String TAG_STORED_COUNT = "StoredCount";
 
@@ -49,21 +52,68 @@ public class MetamorphicScentGrassItem extends Item {
     }
 
     @Override
-    public @Nullable FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
-        ItemStack stored = getMetamorphicItem(stack, entity != null ? entity.level().registryAccess() : RegistryAccess.EMPTY);
-        return stored.isEmpty() ? super.getFoodProperties(stack, entity) : stored.getFoodProperties(entity);
-    }
-
-    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        if (hasMetamorphicItem(stack)) {
-            ItemStack stored = getMetamorphicItem(stack, context.registries());
-            tooltip.add(Component.translatable("item.goetydelight.metamorphic_scent_grass.metamorphic_item")
-                    .append(": ")
-                    .append(stored.getHoverName())
-                    .withStyle(ChatFormatting.GRAY));
+
+        ItemStack stored = getMetamorphicItem(stack, context.registries());
+        if (stored.isEmpty()) {
+            return;
         }
+
+        tooltip.add(Component.translatable("item.goetydelight.metamorphic_scent_grass.metamorphic_item")
+                .append(": ")
+                .append(stored.getHoverName())
+                .withStyle(ChatFormatting.GRAY));
+
+        // 显示「按倍率换算后」的真实效果，而不是被幻化食物的原始效果。
+        // 若这里直接复用被幻化食物的 FoodProperties，FD 的 tooltip 会显示原始时长/等级，
+        // 与实际吃下去的效果不一致。
+        FoodProperties storedFood = stored.getFoodProperties(null);
+        if (storedFood == null || storedFood.effects().isEmpty()) {
+            return;
+        }
+
+        double durationMul = getMetamorphicScentGrassDurationMultiplier();
+        double amplifierMul = getMetamorphicScentGrassAmplifierMultiplier();
+        float tickRate = context.tickRate();
+
+        for (FoodProperties.PossibleEffect possible : storedFood.effects()) {
+            MobEffectInstance original = possible.effect();
+            if (original == null) {
+                continue;
+            }
+            MobEffectInstance scaled = scaleEffect(original, durationMul, amplifierMul);
+            if (scaled == null) {
+                continue;
+            }
+            MutableComponent name;
+            if (scaled.getAmplifier() > 0) {
+                name = Component.translatable("potion.withAmplifier",
+                        Component.translatable(scaled.getDescriptionId()),
+                        Component.translatable("enchantment.level." + (scaled.getAmplifier() + 1)));
+            } else {
+                name = Component.translatable(scaled.getDescriptionId());
+            }
+            tooltip.add(name.append(" ")
+                    .append(MobEffectUtil.formatDuration(scaled, 1.0F, tickRate))
+                    .withStyle(ChatFormatting.BLUE));
+        }
+    }
+
+    /**
+     * 按幻味草的配置倍率缩放一个效果。
+     * 时长 {@code orig * durationMul}，等级 {@code max(0, (origAmp + 1) * ampMul - 1)}。
+     *
+     * @return 缩放后时长 <= 0 时返回 null（该效果不会生效）
+     */
+    public static @Nullable MobEffectInstance scaleEffect(MobEffectInstance original,
+                                                        double durationMul, double amplifierMul) {
+        int newDuration = (int) (original.getDuration() * durationMul);
+        if (newDuration <= 0) {
+            return null;
+        }
+        int newAmplifier = Math.max(0, (int) ((original.getAmplifier() + 1) * amplifierMul) - 1);
+        return new MobEffectInstance(original.getEffect(), newDuration, newAmplifier);
     }
 
     @Override
@@ -71,28 +121,50 @@ public class MetamorphicScentGrassItem extends Item {
         return hasMetamorphicItem(stack) || super.isFoil(stack);
     }
 
+    /**
+     * 幻味草的食用逻辑。
+     *
+     * <p>必须自己接管，不能只写 {@code affectConsumer}：
+     * <ul>
+     *   <li>吃掉的是「草」，不是被幻化的食物 —— 不能让 FD 基类按被幻化食物去消耗/返还；</li>
+     *   <li>营养取自幻味草<b>自身</b>的食物属性，效果才来自被幻化食物（并按倍率缩放）；</li>
+     *   <li>顺序与 1.20.1 一致：先结算营养，再施加效果。</li>
+     * </ul>
+     */
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        ItemStack stored = getMetamorphicItem(stack, level.registryAccess());
-        if (!stored.isEmpty()) {
-            FoodProperties food = stored.getFoodProperties(livingEntity);
-            if (food != null) {
-                for (FoodProperties.PossibleEffect possible : food.effects()) {
-                    MobEffectInstance original = possible.effect();
-                    if (original == null) continue;
-                    if (!level.isClientSide && level.random.nextFloat() < possible.probability()) {
-                        double durationMul = getMetamorphicScentGrassDurationMultiplier();
-                        double amplifierMul = getMetamorphicScentGrassAmplifierMultiplier();
-                        int newDuration = (int) (original.getDuration() * durationMul);
-                        int newAmplifier = Math.max(0, (int) ((original.getAmplifier() + 1) * amplifierMul) - 1);
-                        if (newDuration > 0) {
-                            livingEntity.addEffect(new MobEffectInstance(original.getEffect(), newDuration, newAmplifier));
+        // 1) 营养：用幻味草自身的属性（super.getFoodProperties 会绕过本类，直接取物品自身的 food）
+        FoodProperties grassFood = super.getFoodProperties(stack, livingEntity);
+        if (grassFood != null) {
+            livingEntity.eat(level, stack, grassFood);
+        } else {
+            stack.shrink(1);
+        }
+
+        // 2) 效果：复制被幻化食物的效果并按倍率缩放
+        if (!level.isClientSide && !stack.isEmpty()) {
+            ItemStack stored = getMetamorphicItem(stack, level.registryAccess());
+            if (!stored.isEmpty()) {
+                FoodProperties food = stored.getFoodProperties(livingEntity);
+                if (food != null) {
+                    double durationMul = getMetamorphicScentGrassDurationMultiplier();
+                    double amplifierMul = getMetamorphicScentGrassAmplifierMultiplier();
+                    if (durationMul > 0.0D && amplifierMul > 0.0D) {
+                        for (FoodProperties.PossibleEffect possible : food.effects()) {
+                            MobEffectInstance original = possible.effect();
+                            if (original == null || level.random.nextFloat() >= possible.probability()) {
+                                continue;
+                            }
+                            MobEffectInstance scaled = scaleEffect(original, durationMul, amplifierMul);
+                            if (scaled != null) {
+                                livingEntity.addEffect(scaled);
+                            }
                         }
                     }
                 }
             }
         }
-        stack.shrink(1);
+
         return stack;
     }
 
@@ -223,7 +295,7 @@ public class MetamorphicScentGrassItem extends Item {
                 3, -1, soulCost,
                 null, "", null, "", null, "", null,
                 0,
-                "floral_scroll"//疑似不生效
+                "floral"
         );
     }
 }

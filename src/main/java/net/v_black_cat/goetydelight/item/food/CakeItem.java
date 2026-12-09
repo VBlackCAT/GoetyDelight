@@ -19,8 +19,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.v_black_cat.goetydelight.init.ModServerConfig;
 import org.jetbrains.annotations.NotNull;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class CakeItem extends Item {
+public class CakeItem extends ConsumableItem {
     public CakeItem(Properties properties) {
         super(properties);
     }
@@ -31,11 +32,7 @@ public class CakeItem extends Item {
     }
 
     @Override
-    public @NotNull ItemStack finishUsingItem(@NotNull ItemStack stack, @NotNull
-                    Level level, @NotNull LivingEntity entity) {
-
-        ItemStack resultStack = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide && entity instanceof Player player) {
             double effectRadius = ModServerConfig.getCakeEffectRadius();
 
@@ -61,7 +58,7 @@ public class CakeItem extends Item {
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PHANTOM_DEATH, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
-        return resultStack;
+    
     }
 
     private boolean isTargetEntity(Mob entity) {

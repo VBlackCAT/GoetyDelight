@@ -6,17 +6,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.util.BuffUtil;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class SnapUnholyTripeItem extends BowlFoodItem {
+public class SnapUnholyTripeItem extends ConsumableItem {
     public SnapUnholyTripeItem(Properties pProperties) {
         super(pProperties);
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-
-        ItemStack result = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide) {
 
             int durationTicks = 36000;
@@ -28,6 +26,6 @@ public class SnapUnholyTripeItem extends BowlFoodItem {
             }
         }
 
-        return result;
+    
     }
 }

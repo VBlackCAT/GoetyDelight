@@ -30,8 +30,9 @@ import java.util.stream.Collectors;
 
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.minToTick;
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.sToTick;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class TenThousandPoisonFeastItem extends BowlFoodItem {
+public class TenThousandPoisonFeastItem extends ConsumableItem {
 
 
     private static List<Holder<MobEffect>> cachedFilteredDebuffs = null;
@@ -63,12 +64,11 @@ public class TenThousandPoisonFeastItem extends BowlFoodItem {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        ItemStack result = super.finishUsingItem(stack, level, livingEntity);
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity livingEntity) {
         if (!level.isClientSide) {
             applyRandomDebuffs(livingEntity, livingEntity instanceof Player player ? player : null);
         }
-        return result;
+    
     }
 
     private void handleVizierInteraction(Player player, LivingEntity vizier) {

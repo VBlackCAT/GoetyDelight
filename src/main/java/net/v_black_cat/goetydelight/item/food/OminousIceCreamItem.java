@@ -27,9 +27,10 @@ import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.util.EntityTagChecker;
 import net.v_black_cat.goetydelight.util.FoodState;
 import org.jetbrains.annotations.NotNull;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 @EventBusSubscriber(modid = "goetydelight")
-public class OminousIceCreamItem extends Item {
+public class OminousIceCreamItem extends ConsumableItem {
 
     private static final TagKey<EntityType<?>> BOSSES_TAG =
             TagKey.create(BuiltInRegistries.ENTITY_TYPE.key(), ResourceLocation.parse("forge:bosses"));
@@ -39,9 +40,7 @@ public class OminousIceCreamItem extends Item {
     }
 
     @Override
-    public @NotNull ItemStack finishUsingItem(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity) {
-        ItemStack resultStack = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide && entity instanceof Player player) {
             if (player.hasEffect(MobEffects.BAD_OMEN)) {
                 FoodState state = player.getData(ModAttachments.FOOD_STATE);
@@ -52,17 +51,7 @@ public class OminousIceCreamItem extends Item {
                         SoundSource.PLAYERS, 1.0F, 1.0F);
             }
         }
-        if (entity instanceof Player player) {
-            if (player.getAbilities().instabuild) {
-                return resultStack;
-            }
-            if (resultStack.isEmpty()) {
-                return new ItemStack(Items.BOWL);
-            } else if (!player.getInventory().add(new ItemStack(Items.BOWL))) {
-                player.drop(new ItemStack(Items.BOWL), false);
-            }
-        }
-        return resultStack;
+    
     }
 
     @SubscribeEvent

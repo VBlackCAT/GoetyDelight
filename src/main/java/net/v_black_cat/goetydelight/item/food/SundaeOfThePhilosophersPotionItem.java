@@ -11,8 +11,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.util.FoodState;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class SundaeOfThePhilosophersPotionItem extends Item {
+public class SundaeOfThePhilosophersPotionItem extends ConsumableItem {
 
     private static final int MAX_MINING_BOOST_COUNT = 3;
     private static final int MAX_MAGIC_RESISTANCE_COUNT = 1;
@@ -31,27 +32,12 @@ public class SundaeOfThePhilosophersPotionItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        ItemStack result = super.finishUsingItem(stack, level, livingEntity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity livingEntity) {
         if (!level.isClientSide && livingEntity instanceof Player player) {
             applyMiningSpeedBoost(player);
             applyMagicResistanceBoost(player);
         }
 
-        if (livingEntity instanceof Player player) {
-            if (player.getAbilities().instabuild) {
-                return result;
-            }
-
-            if (result.isEmpty()) {
-                return new ItemStack(Items.BOWL);
-            } else if (!player.getInventory().add(new ItemStack(Items.BOWL))) {
-                player.drop(new ItemStack(Items.BOWL), false);
-            }
-        }
-
-        return result;
     }
 
     private void applyMiningSpeedBoost(Player player) {

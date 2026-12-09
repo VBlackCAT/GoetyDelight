@@ -22,8 +22,9 @@ import net.v_black_cat.goetydelight.util.TickConverterUtil;
 import vectorwing.farmersdelight.common.registry.ModEffects;
 
 import java.util.List;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class BaklavaItem extends Item {
+public class BaklavaItem extends ConsumableItem {
     private static final long VIZIER_COOLDOWN = 36000L; // 30分钟
 
     public BaklavaItem(Properties properties) {

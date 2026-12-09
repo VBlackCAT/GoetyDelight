@@ -11,6 +11,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.bus.api.IEventBus;
@@ -30,6 +31,8 @@ import net.v_black_cat.goetydelight.spell.TreeGrowthSpell;
 
 import static vectorwing.farmersdelight.common.registry.ModItems.basicItem;
 import vectorwing.farmersdelight.common.item.KnifeItem;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
+import static net.v_black_cat.goetydelight.util.TickConverterUtil.minToTick;
 
 public class ModItems {
     // 创建专属于物品的 DeferredRegister，使用模组主类的 MODID
@@ -282,33 +285,33 @@ public class ModItems {
                 )));
 //
         PROMOTION_HARD_CANDY = ITEMS.register("promotion_hard_candy",
-                () -> new Item(basicItem().stacksTo(1).food(ModFoods.PROMOTION_HARD_CANDY)));
+                () -> new ConsumableItem(basicItem().stacksTo(1).food(ModFoods.PROMOTION_HARD_CANDY)));
 //
         TOXIC_MEAL = ITEMS.register("toxic_meal",
                 () -> new ToxicMealItem(basicItem().stacksTo(16).food(
                         ModFoods.TOXIC_MEAL
                 )));
         POACHED_NETHER_WART_EGG = ITEMS.register("poached_nether_wart_egg",
-                () -> new PoachedNetherWartEggItem(basicItem().stacksTo(16).food(
+                () -> new PoachedNetherWartEggItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).food(
                         ModFoods.POACHED_NETHER_WART_EGG
                 )));
         ECTOPLASM_JELLY = ITEMS.register("ectoplasm_jelly",
-                () -> new Item(basicItem()
+                () -> new ConsumableItem(basicItem()
                         .stacksTo(1)
                         .rarity(Rarity.RARE)
                         .food(ModFoods.ECTOPLASM_JELLY)
                 )
         );
         FROG_LEG_SANDWICH = ITEMS.register("frog_leg_sandwich",
-                () -> new Item(basicItem().stacksTo(64).food(ModFoods.FROG_LEG_SANDWICH)));
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(ModFoods.FROG_LEG_SANDWICH)));
 //
         SPIDER_EGG_BUBBLE_TEA_2 = ITEMS.register("spider_egg_bubble_tea_2",
-                () -> new Item(basicItem().stacksTo(1).food(ModFoods.SPIDER_EGG_BUBBLE_TEA_2)));
+                () -> new ConsumableItem(basicItem().stacksTo(1).food(ModFoods.SPIDER_EGG_BUBBLE_TEA_2)));
 //
 //        // 特殊效果食物物品初始化
 //
         ASCENSION_MOONCAKE = ITEMS.register("ascension_mooncake",
-                () -> new Item(basicItem().stacksTo(1).rarity(Rarity.EPIC).food(
+                () -> new ConsumableItem(basicItem().stacksTo(1).rarity(Rarity.EPIC).food(
                         ModFoods.ASCENSION_MOONCAKE
                 )));
 //
@@ -323,27 +326,27 @@ public class ModItems {
                 )));
 //
         NETHER_STYLE_FRIED_EGG_SANDWICH = ITEMS.register("nether_style_fried_egg_sandwich",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.NETHER_STYLE_FRIED_EGG_SANDWICH
                 )));
 //
         EXOTIC_BREAKFAST = ITEMS.register("exotic_breakfast",
-                () -> new Item(basicItem().stacksTo(16).food(
+                () -> new ConsumableItem(basicItem().stacksTo(16).food(
                         ModFoods.EXOTIC_BREAKFAST
                 )));
 //
         VILLAGERS_FEAST = ITEMS.register("villagers_feast",
-                () -> new Item(basicItem().stacksTo(16).food(
+                () -> new ConsumableItem(basicItem().stacksTo(16).food(
                         ModFoods.VILLAGERS_FEAST
                 )));
 //
         JUNGLE_SALAD = ITEMS.register("jungle_salad",
-                () -> new BowlFoodItem(basicItem().stacksTo(16).food(
+                () -> new BowlFoodItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).food(
                         ModFoods.JUNGLE_SALAD
                 )));
 
         QUICK_GROWING_SEED_POPCORN = ITEMS.register("quick_growing_seed_popcorn",
-                () -> new Item(basicItem().stacksTo(16).food(ModFoods.QUICK_GROWING_SEED_POPCORN)));
+                () -> new ConsumableItem(basicItem().stacksTo(16).food(ModFoods.QUICK_GROWING_SEED_POPCORN)));
 //
         SAUCE_GRILLED_CANDY_FISH = ITEMS.register("sauce_grilled_candy_fish",
                 () -> new SauceGrilledCandyFishItem(basicItem().stacksTo(8).food(
@@ -351,12 +354,12 @@ public class ModItems {
                 )));
 //
         CANDY_FISH = ITEMS.register("candy_fish",
-                () -> new Item(basicItem().stacksTo(8).food(
+                () -> new ConsumableItem(basicItem().stacksTo(8).food(
                         ModFoods.CANDY_FISH
                 )));
 //
         WHITE_SHARK_SUGAR_PACK = ITEMS.register("sugar_pack",
-                () -> new Item(basicItem().stacksTo(16).food(
+                () -> new ConsumableItem(basicItem().stacksTo(16).food(
                         ModFoods.WHITE_SHARK_SUGAR_PACK
                 )));
 //
@@ -366,7 +369,7 @@ public class ModItems {
                 )));
 
         SIBLING_SUNDAE = ITEMS.register("possible_holy_representative",
-                () -> new SiblingSundaeItem(basicItem().stacksTo(8).rarity(Rarity.UNCOMMON).food(
+                () -> new SiblingSundaeItem(basicItem().craftRemainder(Items.GLASS_BOTTLE).stacksTo(8).rarity(Rarity.UNCOMMON).food(
                         ModFoods.SIBLING_SUNDAE
                 )));
 
@@ -381,16 +384,16 @@ public class ModItems {
                 )));
 //
         CRYING_SHARK_SUGAR_PACK = ITEMS.register("cry_sugar_pack",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.CRYING_SHARK_SUGAR_PACK
                 )));
 //
         SUNSHINE_SUGAR_BUN = ITEMS.register("sunshine_sugar_bun",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.SUNSHINE_SUGAR_BUN
                 )));
         COLD_LEAF_CANDY = ITEMS.register("cold_leaf_candy",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.COLD_LEAF_CANDY
                 )));
 //
@@ -405,31 +408,31 @@ public class ModItems {
                 )));
 
         BEAR_PAW = ITEMS.register("bear_paw",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.BEAR_PAW
                 )));
         BRAISED_BEAR_PAW = ITEMS.register("braised_bear_paw",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.BRAISED_BEAR_PAW
                 )));
         SHARK_FIN = ITEMS.register("shark_fin",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.SHARK_FIN
                 )));
         COOKED_SHARK_FIN = ITEMS.register("cooked_shark_fin",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.COOKED_SHARK_FIN
                 )));
         BREAM = ITEMS.register("bream",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.BREAM
                 )));
         COOKED_BREAM = ITEMS.register("cooked_bream",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.COOKED_BREAM
                 )));
         TAIYAKI = ITEMS.register("taiyaki",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.TAIYAKI
                 )));
         CAKE = ITEMS.register("royal_cake",
@@ -437,15 +440,15 @@ public class ModItems {
                         ModFoods.CAKE
                 )));
         OMINOUS_ICE_CREAM = ITEMS.register("ominous_ice_cream",
-                () -> new OminousIceCreamItem(basicItem().stacksTo(64).rarity(Rarity.UNCOMMON).food(
+                () -> new OminousIceCreamItem(basicItem().craftRemainder(Items.BOWL).stacksTo(64).rarity(Rarity.UNCOMMON).food(
                         ModFoods.OMINOUS_ICE_CREAM
                 )));
         ECTOPLASMIC_MELON = ITEMS.register("ectoplasmic_melon",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.ECTOPLASMIC_MELON
                 )));
         BLUE_ECTOPLASMIC_SUNDAE = ITEMS.register("blue_ectoplasmic_sundae",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.BLUE_ECTOPLASMIC_SUNDAE
                 )));
 //
@@ -459,23 +462,23 @@ public class ModItems {
                         ModFoods.NIGHT_HEART_PEA_SOUP
                 )));
         POACHED_SPIDER_EGG = ITEMS.register("poached_spider_egg",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.POACHED_SPIDER_EGG
                 )));
         GRILL_FROG_LEG = ITEMS.register("grill_frog_leg",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.GRILL_FROG_LEG
                 )));
         FRENZIED_FUNGUS_POP_ROCKS = ITEMS.register("frenzied_fungus_pop_rocks",
-                () -> new FrenziedFungusPopRocksItem(basicItem().stacksTo(64).food(
+                () -> new FrenziedFungusPopRocksItem(basicItem().craftRemainder(Items.GLASS_BOTTLE).stacksTo(64).food(
                         ModFoods.FRENZIED_FUNGUS_POP_ROCKS
                 )));
         SOUL_CONVERGENCE_ROOM = ITEMS.register("gathering_soul_embryos",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(
                         ModFoods.SOUL_CONVERGENCE_ROOM
                 )));
         SOUL_CONVERGENCE_ROOM_2 = ITEMS.register("soul_convergence_room",
-                () -> new Item(basicItem().stacksTo(64).rarity(Rarity.UNCOMMON).food(
+                () -> new ConsumableItem(basicItem().stacksTo(64).rarity(Rarity.UNCOMMON).food(
                         ModFoods.SOUL_CONVERGENCE_ROOM_2
                 )));
         BONE_LORD_ASH_RICE = ITEMS.register("bone_lord_ash_rice",
@@ -503,11 +506,11 @@ public class ModItems {
                         ModFoods.WARPED_WART_OMELETTE
                 )));
         FULL_SPIDER_FEAST = ITEMS.register("full_spider_feast",
-                () -> new BowlFoodItem(basicItem().stacksTo(64).food(
+                () -> new BowlFoodItem(basicItem().craftRemainder(Items.BOWL).stacksTo(64).food(
                         ModFoods.FULL_SPIDER_FEAST
                 )));
         LIQUID_VOID_TEA_DRINK = ITEMS.register("liquid_void_tea_drink",
-                () -> new LiquidVoidTeaDrinkItem(basicItem().stacksTo(16)
+                () -> new LiquidVoidTeaDrinkItem(basicItem().craftRemainder(Items.GLASS_BOTTLE).stacksTo(16)
                         .food(ModFoods.LIQUID_VOID_TEA_DRINK)));
 
         LICHS_CHAOS_STEW = ITEMS.register("lichs_chaos_stew",
@@ -535,14 +538,14 @@ public class ModItems {
                         ModFoods.FLATTENED_HAO_ZI
                 )));
         UNHOLY_COMMUNION = ITEMS.register("unholy_communion",
-                () -> new UnholyCommunionItem(basicItem().stacksTo(16).rarity(Rarity.UNCOMMON).food(
+                () -> new UnholyCommunionItem(basicItem().craftRemainder(com.Polarice3.Goety.common.items.ModItems.UNHOLY_HAT.get()).stacksTo(16).rarity(Rarity.UNCOMMON).food(
                         ModFoods.UNHOLY_COMMUNION
                 )));
         UNHOLY_SAUCE = ITEMS.register("unholy_sauce",
-                () -> new Item(basicItem().stacksTo(16).rarity(Rarity.UNCOMMON)
+                () -> new ConsumableItem(basicItem().stacksTo(16).rarity(Rarity.UNCOMMON)
                         .food(ModFoods.UNHOLY_SAUCE)));
         SUNDAE_OF_THE_PHILOSOPHERS_POTION = ITEMS.register("sundae_of_the_philosophers_potion",
-                () -> new SundaeOfThePhilosophersPotionItem(basicItem().stacksTo(16).rarity(Rarity.EPIC).food(
+                () -> new SundaeOfThePhilosophersPotionItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).rarity(Rarity.EPIC).food(
                         ModFoods.SUNDAE_OF_THE_PHILOSOPHERS_POTION
                 )));
         THE_BOX_OF_THE_DEAD = ITEMS.register("the_box_of_the_dead",
@@ -557,7 +560,7 @@ public class ModItems {
                         .food(ModFoods.STUFFED_TALL_SKULL_RICE)));
 //
         OMINOUS_RAMUNE = ITEMS.register("ominous_ramune",
-                () -> new GlassBottleFoodItem(basicItem().stacksTo(16).rarity(Rarity.UNCOMMON)
+                () -> new GlassBottleFoodItem(basicItem().craftRemainder(Items.GLASS_BOTTLE).stacksTo(16).rarity(Rarity.UNCOMMON)
                         .food(ModFoods.OMINOUS_RAMUNE)));
 //
         BOAT_STUFFED_ROASTED_WARDEN_HEAD = ITEMS.register("boat_stuffed_roasted_warden_head",
@@ -592,7 +595,7 @@ public class ModItems {
                 () -> new PolariceItem(basicItem().stacksTo(64).rarity(Rarity.EPIC)
                         .food(ModFoods.POLARICE)));
         METAMORPHIC_SCENT_FRUIT = ITEMS.register("metamorphic_scent_fruit",
-                () -> new Item(basicItem().stacksTo(64).food(ModFoods.METAMORPHIC_SCENT_FRUIT)));
+                () -> new ConsumableItem(basicItem().stacksTo(64).food(ModFoods.METAMORPHIC_SCENT_FRUIT)));
 //
         FORBIDDDEN_SOUP_BUN = ITEMS.register("forbidden_soup_bun",
                 () -> new ForbiddenSoupBunItem(basicItem().stacksTo(64).rarity(Rarity.UNCOMMON)
@@ -607,8 +610,7 @@ public class ModItems {
                         .food(ModFoods.TEN_THOUSAND_POISON_FEAST)));
                         
         CREAMY_BERRY_FISH_PASTE_DUMPLING_WITH_CHOCOLATE_SAUCE = ITEMS.register("creamy_berry_fish_paste_dumpling_with_chocolate_sauce",
-                () -> new Item(
-                basicItem().stacksTo(64)
+                () -> new ConsumableItem(basicItem().stacksTo(64)
                         .food(ModFoods.CREAMY_BERRY_FISH_PASTE_DUMPLING_WITH_CHOCOLATE_SAUCE)
                 ) {
                     @Override
@@ -618,19 +620,19 @@ public class ModItems {
                 });
 
         OBSIDIAN_THICK_SOUP = ITEMS.register("obsidian_thick_soup",
-                () -> new BowlFoodItem(basicItem().stacksTo(64).rarity(Rarity.EPIC)
+                () -> new BowlFoodItem(basicItem().craftRemainder(Items.BOWL).stacksTo(64).rarity(Rarity.EPIC)
                         .food(ModFoods.OBSIDIAN_THICK_SOUP)));
 
         SHAWARMA = ITEMS.register("shawarma",
-                () -> new Item(basicItem().stacksTo(64).rarity(Rarity.COMMON)
+                () -> new ConsumableItem(basicItem().stacksTo(64).rarity(Rarity.COMMON)
                         .food(ModFoods.SHAWARMA)));
 //
         RAKI = ITEMS.register("raki",
-                () -> new GlassBottleFoodItem(basicItem().stacksTo(64)
+                () -> new GlassBottleFoodItem(basicItem().craftRemainder(Items.GLASS_BOTTLE).stacksTo(64)
                         .food(ModFoods.RAKI)));
 //
         MENEMEN_WITH_BREAD = ITEMS.register("menemen_with_bread",
-                () -> new Item(basicItem().stacksTo(64).rarity(Rarity.COMMON).craftRemainder(Items.BREAD)
+                () -> new ConsumableItem(basicItem().stacksTo(64).rarity(Rarity.COMMON).craftRemainder(Items.BREAD)
                         .food(ModFoods.MENEMEN_WITH_BREAD)));
 //
         BAKLAVA = ITEMS.register("baklava",
@@ -642,7 +644,7 @@ public class ModItems {
                         .food(ModFoods.BISCAT)));
 //
         RUBY_SYRUP = ITEMS.register("ruby_syrup",
-                () -> new GlassBottleFoodItem(basicItem().stacksTo(16).rarity(Rarity.COMMON)
+                () -> new GlassBottleFoodItem(basicItem().craftRemainder(Items.GLASS_BOTTLE).stacksTo(16).rarity(Rarity.COMMON)
                         .food(ModFoods.RUBY_SYRUP)));
 
         RING_PACKED_VOID_GEL_JELLY = ITEMS.register("ring_packed_void_gel_jelly",
@@ -650,32 +652,69 @@ public class ModItems {
                         .food(ModFoods.RING_PACKED_VOID_GEL_JELLY)));
 
         ROAST_SPIDER_EGG = ITEMS.register("roast_spider_egg",
-                () -> new Item(basicItem().stacksTo(16).rarity(Rarity.COMMON)
-                        .food(simpleFoodItemProperties(10, 6).build())));
+                () -> new ConsumableItem(basicItem().stacksTo(16).rarity(Rarity.COMMON)
+                        .food(simpleFoodItemProperties(10, 6)
+                                .effect(() -> new MobEffectInstance(
+                                        vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT,
+                                        minToTick(5), 0), 1.0F)
+                                .effect(() -> new MobEffectInstance(
+                                        com.Polarice3.Goety.common.effects.GoetyEffects.CLIMBING,
+                                        minToTick(5), 0), 1.0F)
+                                .effect(() -> new MobEffectInstance(
+                                        com.Polarice3.Goety.common.effects.GoetyEffects.VENOMOUS_HANDS,
+                                        minToTick(5), 0), 1.0F)
+                                .build())));
 
         ROAST_LAOWANG_EAR = ITEMS.register("roast_laowang_ear",
-                () -> new Item(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)
-                        .food(simpleFoodItemProperties(4, 3).build())));
+                () -> new ConsumableItem(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)
+                        .food(simpleFoodItemProperties(4, 3)
+                                .effect(() -> new MobEffectInstance(
+                                        vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT,
+                                        minToTick(5), 0), 1.0F)
+                                .build())));
 
         ROAST_LAOWANG_FEET = ITEMS.register("roast_laowang_feet",
                 () -> new BowlFoodItem(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)
-                        .food(simpleFoodItemProperties(10, 6).build())));
+                        .food(simpleFoodItemProperties(10, 6)
+                                .effect(() -> new MobEffectInstance(
+                                        vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT,
+                                        minToTick(5), 0), 1.0F)
+                                .build())));
 
         ROAST_LAOWANG_HEAD = ITEMS.register("roast_laowang_head",
                 () -> new BowlFoodItem(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)
-                        .food(simpleFoodItemProperties(20, 13).build())));
+                        .food(simpleFoodItemProperties(20, 13)
+                                .effect(() -> new MobEffectInstance(
+                                        vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT,
+                                        minToTick(5), 0), 1.0F)
+                                .build())));
 
         ROAST_LAOWANG_LEG = ITEMS.register("roast_laowang_leg",
-                () -> new Item(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)
-                        .food(simpleFoodItemProperties(10, 6).build())));
+                () -> new ConsumableItem(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)
+                        .food(simpleFoodItemProperties(10, 6)
+                                .effect(() -> new MobEffectInstance(
+                                        vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT,
+                                        minToTick(5), 0), 1.0F)
+                                .build())));
 
         ONION_PORK_CHOP_RICE = ITEMS.register("onion_pork_chop_rice",
                 () -> new BowlFoodItem(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)
-                        .food(simpleFoodItemProperties(12, 8).build())));
+                        .food(simpleFoodItemProperties(12, 8)
+                                .effect(() -> new MobEffectInstance(
+                                        vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT,
+                                        minToTick(5), 0), 1.0F)
+                                .build())));
 
         ECTOPLASMIC_MELON_SALAD = ITEMS.register("ectoplasmic_melon_salad",
                 () -> new BowlFoodItem(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)
-                        .food(simpleFoodItemProperties(6, 5).build())));
+                        .food(simpleFoodItemProperties(6, 5)
+                                .effect(() -> new MobEffectInstance(
+                                        vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT,
+                                        minToTick(5), 0), 1.0F)
+                                .effect(() -> new MobEffectInstance(
+                                        com.Polarice3.Goety.common.effects.GoetyEffects.CHILL_HIDE,
+                                        minToTick(1), 2), 1.0F)
+                                .build())));
 
         // ==================== 种子物品 ====================
         ECTOPLASMIC_MELON_SEEDS = ITEMS.register("ectoplasmic_melon_seeds",

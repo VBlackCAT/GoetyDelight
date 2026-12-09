@@ -20,9 +20,10 @@ import java.util.List;
 
 import static com.Polarice3.Goety.utils.ModPotionUtil.setCustomEffects;
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.sToTick;
+import vectorwing.farmersdelight.common.item.DrinkableItem;
 
 
-public class RejectedDarkMeatSoupItem extends Item {
+public class RejectedDarkMeatSoupItem extends DrinkableItem {
 
 
     public RejectedDarkMeatSoupItem(Properties properties) {

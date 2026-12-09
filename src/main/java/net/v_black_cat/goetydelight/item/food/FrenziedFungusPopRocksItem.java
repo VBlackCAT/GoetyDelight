@@ -9,8 +9,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class FrenziedFungusPopRocksItem extends Item {
+public class FrenziedFungusPopRocksItem extends ConsumableItem {
 
     // 定义效果持续时间
     private static final int DAMAGE_BOOST_DURATION = 150 * 20; // 150秒
@@ -22,9 +23,7 @@ public class FrenziedFungusPopRocksItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack resultStack = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide) {
             // 处理伤害提升效果
             MobEffectInstance damageBoostEffect = entity.getEffect(MobEffects.DAMAGE_BOOST);
@@ -69,19 +68,5 @@ public class FrenziedFungusPopRocksItem extends Item {
             ));
         }
 
-        if (entity instanceof Player player) {
-            if (player.getAbilities().instabuild) {
-                return resultStack; // 创造模式不消耗物品
-            }
-
-            // 尝试将玻璃瓶添加到玩家物品栏
-            if (resultStack.isEmpty()) {
-                return new ItemStack(Items.GLASS_BOTTLE); // 如果原物品已消耗完，直接返还玻璃瓶
-            } else if (!player.getInventory().add(new ItemStack(Items.GLASS_BOTTLE))) {
-                player.drop(new ItemStack(Items.GLASS_BOTTLE), false); // 背包满时掉落玻璃瓶
-            }
-        }
-
-        return resultStack;
     }
 }

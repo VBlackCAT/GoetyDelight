@@ -23,8 +23,9 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.v_black_cat.goetydelight.init.ModItems;
 import net.v_black_cat.goetydelight.util.ParticlesUtil;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class BoatStuffedRoastedWardenItem extends Item {
+public class BoatStuffedRoastedWardenItem extends ConsumableItem {
 
     public static final String SERVINGS_TAG = "Servings";
 

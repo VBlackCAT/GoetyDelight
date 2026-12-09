@@ -1,39 +1,17 @@
 package net.v_black_cat.goetydelight.item.food;
 
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.level.Level;
+import vectorwing.farmersdelight.common.item.DrinkableItem;
 
-public class NoGlassBottleDrinkItem extends Item {
+/**
+ * 无容器返还的饮品基类（喝完不留瓶子）。
+ *
+ * <p>不使用 {@code craftRemainder} 即可：{@link DrinkableItem} 在食用后调用
+ * {@code getCraftingRemainingItem()} 得到 {@link net.minecraft.world.item.ItemStack#EMPTY}，
+ * 随后 {@code Inventory.add(EMPTY)} 返回 false 且 {@code Player.drop(EMPTY)} 直接返回 null，
+ * 因此不会产生任何返还物，也不会掉落空物品。
+ */
+public class NoGlassBottleDrinkItem extends DrinkableItem {
     public NoGlassBottleDrinkItem(Properties pProperties) {
         super(pProperties);
-    }
-    @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.DRINK;
-    }
-
-    @Override
-    public SoundEvent getDrinkingSound() {
-        return SoundEvents.GENERIC_DRINK;
-    }
-
-    @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        // 调用父类方法处理食物效果
-        ItemStack result = super.finishUsingItem(stack, level, entity);
-
-        if (entity instanceof Player player) {
-            if (player.getAbilities().instabuild) {
-                return result; // 创造模式不消耗物品
-            }
-        }
-        return result;
     }
 }

@@ -14,9 +14,10 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModItems;
 import net.v_black_cat.goetydelight.util.FoodState;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 @EventBusSubscriber(modid = "goetydelight")
-public class RoastLaowangItem extends Item {
+public class RoastLaowangItem extends ConsumableItem {
 
     public RoastLaowangItem(Properties properties) {
         super(properties);

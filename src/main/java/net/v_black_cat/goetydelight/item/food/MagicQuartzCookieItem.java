@@ -16,8 +16,9 @@ import net.minecraft.util.RandomSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class MagicQuartzCookieItem extends Item {
+public class MagicQuartzCookieItem extends ConsumableItem {
 
     private static List<Holder<MobEffect>> positiveEffects = null;
 
@@ -41,12 +42,9 @@ public class MagicQuartzCookieItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide && entity instanceof Player player) {
             if (player.getCooldowns().isOnCooldown(this)) {
-                return result;
             }
 
             player.getCooldowns().addCooldown(this, 60 * 20);
@@ -107,6 +105,6 @@ public class MagicQuartzCookieItem extends Item {
             }
         }
 
-        return result;
+    
     }
 }

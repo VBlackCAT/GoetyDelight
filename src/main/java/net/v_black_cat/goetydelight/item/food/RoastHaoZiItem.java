@@ -6,8 +6,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class RoastHaoZiItem extends Item {
+public class RoastHaoZiItem extends ConsumableItem {
     public RoastHaoZiItem(Properties properties) {
         super(properties);
     }

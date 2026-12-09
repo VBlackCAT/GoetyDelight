@@ -3,8 +3,9 @@ package net.v_black_cat.goetydelight.item.food;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class CorpseMaggotItem extends Item {
+public class CorpseMaggotItem extends ConsumableItem {
     public CorpseMaggotItem(Properties pProperties) {
         super(pProperties);
     }

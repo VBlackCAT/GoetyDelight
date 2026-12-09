@@ -27,9 +27,10 @@ import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 @EventBusSubscriber(modid = "goetydelight")
-public class PolariceItem extends BowlFoodItem {
+public class PolariceItem extends ConsumableItem {
     private static final Logger log = LoggerFactory.getLogger(PolariceItem.class);
 
     public PolariceItem(Properties properties) {

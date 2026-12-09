@@ -11,8 +11,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import com.Polarice3.Goety.common.effects.GoetyEffects;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class CrispBiscuitItem extends Item {
+public class CrispBiscuitItem extends ConsumableItem {
 
 
     public CrispBiscuitItem(Properties pProperties) {
@@ -20,7 +21,7 @@ public class CrispBiscuitItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity entity) {
+    public void affectConsumer(ItemStack stack, Level world, LivingEntity entity) {
         if (!world.isClientSide && entity instanceof Player player) {
             
             handleCorpseEaterEffect(player);
@@ -34,7 +35,7 @@ public class CrispBiscuitItem extends Item {
             }
         }
 
-        return super.finishUsingItem(stack, world, entity);
+    
     }
 
     private void handleCorpseEaterEffect(Player player) {

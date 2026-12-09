@@ -5,16 +5,22 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.v_black_cat.goetydelight.compat.curios.CuriosCompat;
 import net.v_black_cat.goetydelight.init.ModEffects;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 import java.util.List;
 
-public class UnholyCommunionItem extends Item {
+/**
+ * 不洁圣餐：解锁额外头部饰品栏，并延长苍白信使效果。
+ *
+ * <p>食用后返还「不洁之帽」，由注册处的 {@code craftRemainder} 声明，
+ * {@link ConsumableItem} 在食用后统一处理返还。
+ */
+public class UnholyCommunionItem extends ConsumableItem {
 
     private static final String TAG_EXTRA_HEAD = "goetydelight:extra_head_slot";
 
@@ -30,38 +36,28 @@ public class UnholyCommunionItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, level, entity);
-
-        if (entity instanceof Player player) {
-            CompoundTag data = player.getPersistentData();
-            if (!data.getBoolean(TAG_EXTRA_HEAD)) {
-                data.putBoolean(TAG_EXTRA_HEAD, true);
-                CuriosCompat.addExtraHeadSlot(player);
-            }
-            MobEffectInstance instance = player.getEffect(ModEffects.THE_PALE_MESSENGER);
-            if (instance != null && instance.getDuration() > 0) {
-                MobEffectInstance doubled = new MobEffectInstance(
-                        ModEffects.THE_PALE_MESSENGER,
-                        instance.getDuration() * 2,
-                        instance.getAmplifier(),
-                        instance.isAmbient(),
-                        instance.isVisible(),
-                        instance.showIcon()
-                );
-                player.removeEffect(ModEffects.THE_PALE_MESSENGER);
-                player.addEffect(doubled);
-            }
-            if (player.getAbilities().instabuild) {
-                return result;
-            }
-            ItemStack unholyHat = new ItemStack(com.Polarice3.Goety.common.items.ModItems.UNHOLY_HAT.get());
-            if (result.isEmpty()) {
-                return unholyHat;
-            } else if (!player.getInventory().add(unholyHat)) {
-                player.drop(unholyHat, false);
-            }
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
+        if (!(entity instanceof Player player)) {
+            return;
         }
-        return result;
+
+        CompoundTag data = player.getPersistentData();
+        if (!data.getBoolean(TAG_EXTRA_HEAD)) {
+            data.putBoolean(TAG_EXTRA_HEAD, true);
+            CuriosCompat.addExtraHeadSlot(player);
+        }
+
+        MobEffectInstance instance = player.getEffect(ModEffects.THE_PALE_MESSENGER);
+        if (instance != null && instance.getDuration() > 0) {
+            player.removeEffect(ModEffects.THE_PALE_MESSENGER);
+            player.addEffect(new MobEffectInstance(
+                    ModEffects.THE_PALE_MESSENGER,
+                    instance.getDuration() * 2,
+                    instance.getAmplifier(),
+                    instance.isAmbient(),
+                    instance.isVisible(),
+                    instance.showIcon()
+            ));
+        }
     }
 }

@@ -10,8 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.util.FoodState;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class SevenLeafPuddingItem extends BowlFoodItem {
+public class SevenLeafPuddingItem extends ConsumableItem {
 
     private static final ResourceLocation ATTACK_DAMAGE_BONUS_ID = ResourceLocation.fromNamespaceAndPath("goetydelight", "seven_leaf_pudding_attack_bonus");
     private static final ResourceLocation MOVEMENT_SPEED_BONUS_ID = ResourceLocation.fromNamespaceAndPath("goetydelight", "seven_leaf_pudding_speed_bonus");
@@ -24,9 +25,7 @@ public class SevenLeafPuddingItem extends BowlFoodItem {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack resultStack = super.finishUsingItem(stack, level, entity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide && entity instanceof Player player) {
             FoodState state = player.getData(ModAttachments.FOOD_STATE);
 
@@ -43,7 +42,7 @@ public class SevenLeafPuddingItem extends BowlFoodItem {
             state.setSevenLeafPuddingActivationTime(level.getGameTime());
         }
 
-        return resultStack;
+    
     }
 
     private void addBonusAttributes(Player player) {

@@ -6,8 +6,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class FlattenedHaoZiItem extends Item {
+public class FlattenedHaoZiItem extends ConsumableItem {
     public FlattenedHaoZiItem(Properties properties) {
         super(properties);
     }

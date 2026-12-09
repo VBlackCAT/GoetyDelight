@@ -7,16 +7,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class RottenCorpseMaggotFeastItem extends Item {
+public class RottenCorpseMaggotFeastItem extends ConsumableItem {
     public RottenCorpseMaggotFeastItem(Properties pProperties) {
         super(pProperties);
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        ItemStack consumedStack = super.finishUsingItem(stack, level, livingEntity);
-
+    public void affectConsumer(ItemStack stack, Level level, LivingEntity livingEntity) {
         if (!level.isClientSide && livingEntity instanceof ServerPlayer serverPlayer) {
             ServerLevel serverLevel = (ServerLevel) level;
 
@@ -28,7 +27,7 @@ public class RottenCorpseMaggotFeastItem extends Item {
             }
         }
 
-        return consumedStack;
+    
     }
 
     @Override

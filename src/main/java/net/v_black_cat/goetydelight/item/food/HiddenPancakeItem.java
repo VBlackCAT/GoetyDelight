@@ -21,8 +21,9 @@ import net.minecraft.world.level.Level;
 import net.v_black_cat.goetydelight.init.ModItems;
 
 import java.util.UUID;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class HiddenPancakeItem extends Item {
+public class HiddenPancakeItem extends ConsumableItem {
     public HiddenPancakeItem(Properties pProperties) {
         super(pProperties);
     }

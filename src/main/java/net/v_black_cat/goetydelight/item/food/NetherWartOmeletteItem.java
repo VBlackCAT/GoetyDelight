@@ -17,16 +17,15 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class NetherWartOmeletteItem extends Item {
+public class NetherWartOmeletteItem extends ConsumableItem {
     public NetherWartOmeletteItem(Properties pProperties) {
         super(pProperties);
     }
     
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, world, entity);
-
+    public void affectConsumer(ItemStack stack, Level world, LivingEntity entity) {
         if (!world.isClientSide && world instanceof ServerLevel serverLevel) {
             // 获取所有当前的负面效果
             List<MobEffectInstance> harmfulEffects = new ArrayList<>();
@@ -77,7 +76,7 @@ public class NetherWartOmeletteItem extends Item {
             }
         }
 
-        return result;
+    
     }
     
     @Override
