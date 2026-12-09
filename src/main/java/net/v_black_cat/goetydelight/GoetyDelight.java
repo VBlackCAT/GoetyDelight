@@ -28,6 +28,7 @@ import net.v_black_cat.goetydelight.entities.display_entity.DisplayEntityRender;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.block.ModBlockEntities;
 import net.v_black_cat.goetydelight.block.ModBlocks;
+import net.v_black_cat.goetydelight.block.SoulCageRenderer;
 import net.v_black_cat.goetydelight.block.RenderBlockRenderer;
 import net.v_black_cat.goetydelight.config.Config;
 import net.v_black_cat.goetydelight.config.GoetyDelightConfigScreen;
@@ -123,13 +124,14 @@ public class GoetyDelight
         CompatRegistry.register(modEventBus);
 
         modEventBus.register(Config.class);
+        modEventBus.addListener(ModEntities::registerAttributes);
         Config.captureLegacyConfig(FMLPaths.CONFIGDIR.get());
         context.registerConfig(
                 ModConfig.Type.COMMON,
                 Config.SPEC,
                 "goetydelight-common.toml"
         );
-    }
+}
 
 
     private void commonSetup(final FMLCommonSetupEvent event)
@@ -180,6 +182,9 @@ public class GoetyDelight
             MinecraftForge.EVENT_BUS.addListener(RotationEffectHandler::onRenderTick);
             MinecraftForge.EVENT_BUS.addListener(RotationEffectHandler::onRenderLivingEvent);
             MenuScreens.register(ModMenuTypes.CURSED_INGOT_POT.get(), CursedIngotPotScreen::new);
+            MenuScreens.register(ModMenuTypes.SOUL_CAGE.get(), SoulCageScreen::new);
+            BlockEntityRenderers.register(ModBlockEntities.SOUL_CAGE_BE.get(), SoulCageRenderer::new);
+            EntityRenderers.register(ModEntities.TARGET_DUMMY.get(), net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
             MenuScreens.register(ModMenuTypes.SHADE_STOVE.get(), ShadeStoveScreen::new);
             MenuScreens.register(ModMenuTypes.NIGHT_STOVE.get(), NightStoveScreen::new);
 //            MenuScreens.register(ModMenuTypes.RESTAURANT.get(), RestaurantScreen::new);

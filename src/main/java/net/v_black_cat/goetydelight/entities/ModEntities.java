@@ -2,6 +2,8 @@ package net.v_black_cat.goetydelight.entities;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -69,6 +71,18 @@ public class ModEntities {
                             .build("doll_entity"));
 
 
+
+    public static final RegistryObject<EntityType<TargetDummyEntity>> TARGET_DUMMY =
+            ENTITY_TYPES.register("target_dummy", () ->
+                    EntityType.Builder.<TargetDummyEntity>of(TargetDummyEntity::new, MobCategory.MISC)
+                            .sized(0.5F, 1.9F)
+                            .clientTrackingRange(10)
+                            .noSummon()
+                            .build("target_dummy"));
+
+    public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(TARGET_DUMMY.get(), DefaultAttributes.getSupplier(EntityType.ARMOR_STAND));
+    }
 
     public static void register(IEventBus eventBus) {
         ENTITY_TYPES.register(eventBus);

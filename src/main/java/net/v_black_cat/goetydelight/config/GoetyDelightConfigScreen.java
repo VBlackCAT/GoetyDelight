@@ -136,6 +136,9 @@ public class GoetyDelightConfigScreen extends Screen {
             GoetyDelight.LOGGER.warn("[ConfigScreen] Failed to save config: {}", e.toString());
         }
 
+        // 热应用：立即刷新运行时缓存，随后读取 Config 的逻辑从当前 tick 起使用新值。
+        Config.applyHotReload();
+
         this.pendingChanges.clear();
         this.updateSaveButtonState();
         this.list.rebuild();

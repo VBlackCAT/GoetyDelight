@@ -19,6 +19,9 @@ public class ModMenuTypes {
     public static final RegistryObject<MenuType<CursedIngotPotMenu>> CURSED_INGOT_POT =
             registerMenuType("cursed_ingot_pot", CursedIngotPotMenu::new);
 
+    public static final RegistryObject<MenuType<SoulCageMenu>> SOUL_CAGE =
+            registerMenuType("soul_cage", SoulCageMenu::new);
+
     public static final RegistryObject<MenuType<ShadeStoveMenu>> SHADE_STOVE =
             registerMenuType("shade_stove", ShadeStoveMenu::new);
 

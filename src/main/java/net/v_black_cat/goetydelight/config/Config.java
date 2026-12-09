@@ -97,6 +97,19 @@ public class Config
     // 工具 - 附魔 - 溢魂弥躯
     private static final ForgeConfigSpec.BooleanValue DISABLE_SOUL_HEALING;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> SOUL_HEALING_BLACKLIST;
+
+    // 灵魂之笼
+    public static final ForgeConfigSpec.IntValue DUMMY_MAX_HEALTH;
+    public static final ForgeConfigSpec.IntValue SOUL_COST_BASE;
+    public static final ForgeConfigSpec.IntValue SOUL_COST_HEALTH_STEP;
+    public static final ForgeConfigSpec.DoubleValue BOSS_SOUL_MULTIPLIER;
+    public static final ForgeConfigSpec.IntValue DEFAULT_ATTACK_INTERVAL;
+    public static final ForgeConfigSpec.IntValue MIN_ATTACK_INTERVAL;
+    public static final ForgeConfigSpec.IntValue MAX_ATTACK_INTERVAL;
+    public static final ForgeConfigSpec.IntValue MAX_RECORDS;
+    public static final ForgeConfigSpec.IntValue BOSS_HEALTH_THRESHOLD;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> BANNED_MOBS;
+
     // 杂项 - 玩家模型
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> PLAYER_MODEL_SCALES;
     // 杂项 - 兼容
@@ -397,6 +410,23 @@ public class Config
         // ============================================================
         //  填充旧 key -> 新 ConfigValue / 新路径 映射
         // ============================================================
+        // ============================================================
+        //  灵魂之笼
+        // ============================================================
+        BUILDER.comment("Soul Cage settings / 灵魂之笼设置");
+        BUILDER.push("soul_cage");
+        DUMMY_MAX_HEALTH = BUILDER.comment("Max health of the target dummy entity.\n靶子实体的最大生命值。").defineInRange("dummy_max_health", 1000, 1, 1_000_000);
+        SOUL_COST_BASE = BUILDER.comment("Base soul cost per second while the cage is working.\n灵魂之笼工作时每秒的基础灵魂消耗。").defineInRange("soul_cost_base", 1, 0, 1000);
+        SOUL_COST_HEALTH_STEP = BUILDER.comment("Every N points of the target's max health adds 1 extra soul per second.\n目标最大生命值每 N 点，每秒额外消耗 1 点灵魂。").defineInRange("soul_cost_health_step", 100, 1, 100000);
+        BOSS_SOUL_MULTIPLIER = BUILDER.comment("Soul cost multiplier applied when the target is a boss.\n目标为 BOSS 时的灵魂消耗倍率。").defineInRange("boss_soul_multiplier", 2.0D, 1.0D, 100.0D);
+        DEFAULT_ATTACK_INTERVAL = BUILDER.comment("Default interval in ticks between simulated attacks.\n模拟攻击的默认间隔（tick）。").defineInRange("default_attack_interval", 20, 1, 72000);
+        MIN_ATTACK_INTERVAL = BUILDER.comment("Minimum attack interval in ticks (GUI lower bound).\n攻击间隔下限（tick，GUI 下限）。").defineInRange("min_attack_interval", 5, 1, 72000);
+        MAX_ATTACK_INTERVAL = BUILDER.comment("Maximum attack interval in ticks (GUI upper bound).\n攻击间隔上限（tick，GUI 上限）。").defineInRange("max_attack_interval", 200, 2, 72000);
+        MAX_RECORDS = BUILDER.comment("Maximum number of stored attack records.\n最多保存的攻击记录数量。").defineInRange("max_records", 16, 1, 256);
+        BOSS_HEALTH_THRESHOLD = BUILDER.comment("Hostile mobs with at least this much max health count as bosses.\n最大生命值达到该值的敌对生物视为 BOSS。").defineInRange("boss_health_threshold", 150, 1, 1_000_000);
+        BANNED_MOBS = BUILDER.comment("Entity ids that the Soul Cage refuses to farm.\n禁止灵魂之笼刷取的实体 ID 列表。", "Default bans Goety's Apostle.\n默认禁用 Goety 的使徒。").defineList("banned_mobs", List.of("goety:apostle"), value -> value instanceof String);
+        BUILDER.pop();
+
         registerLegacy("blacklistedItems", BLACKLISTED_ITEMS);
         registerLegacy("cakeEffectRadius", CAKE_EFFECT_RADIUS);
         registerLegacy("polariceAffectsBosses", POLARICE_AFFECTS_BOSSES);
@@ -518,6 +548,10 @@ public class Config
 
     @SubscribeEvent
     static void onReload(final ModConfigEvent.Reloading event) {
+        refreshCaches();
+    }
+
+    public static void applyHotReload() {
         refreshCaches();
     }
 

@@ -71,6 +71,26 @@ public class ModBlocks {
                     .copy(Blocks.BRICKS)
                     .lightLevel(litBlockEmission(13))));
 
+    //灵魂之笼
+    public static final RegistryObject<Block> SOUL_CAGE = registerBlock("soul_cage",() ->
+            new SoulCageBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .isViewBlocking(ModBlocks::never)
+                    .isSuffocating(ModBlocks::never)));
+
+    //灵魂之笼上半部分（仅用于 BER 渲染，无物品形式）
+    public static final RegistryObject<Block> SOUL_CAGE_SHUA = registerBlockWithoutBlockItem("soul_cage_shua",() ->
+            new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(0.0F)
+                    .noOcclusion()
+                    .noLootTable()
+                    .isViewBlocking(ModBlocks::never)
+                    .isSuffocating(ModBlocks::never)));
+
     //诅咒金属锅
     public static final RegistryObject<Block> CURSED_INGOT_POT = registerBlock("cursed_ingot_pot",() ->
             new CursedIngotPotBlock(BlockBehaviour.Properties.of()

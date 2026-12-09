@@ -15,6 +15,8 @@ public class NetworkHandler {
     public static void register() {
         int id = 0;
         INSTANCE.registerMessage(
+                id++, CageActionPacket.class, CageActionPacket::encode, CageActionPacket::new, CageActionPacket::handle);
+        INSTANCE.registerMessage(
                 id++, ThrowSoupPacket.class, ThrowSoupPacket::encode, ThrowSoupPacket::decode, ThrowSoupPacket::handle);
         INSTANCE.registerMessage(
                 id++, SyncBuffPacket.class, SyncBuffPacket::encode, SyncBuffPacket::decode, SyncBuffPacket::handle);
@@ -49,6 +51,10 @@ public class NetworkHandler {
 //    }
 
     public static void sendToServer(ThrowSoupPacket packet) {
+        INSTANCE.sendToServer(packet);
+    }
+
+    public static void sendToServer(Object packet) {
         INSTANCE.sendToServer(packet);
     }
 

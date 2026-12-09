@@ -8,12 +8,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class FoodSoulEnergyConfig {
-     
+
     private static final Map<String, Integer> FOOD_ENERGY_MAP = new HashMap<>();
 
-     
     static {
-
         FOOD_ENERGY_MAP.put("goetydelight:ectoplasmic_melon", 50);
         FOOD_ENERGY_MAP.put("goetydelight:ectoplasmic_melon_salad", 250);
         FOOD_ENERGY_MAP.put("goetydelight:blue_ectoplasmic_sundae", 300);
@@ -32,10 +30,8 @@ public class FoodSoulEnergyConfig {
 
         FOOD_ENERGY_MAP.put("goetydelight:doom_cookie", 8000);
         FOOD_ENERGY_MAP.put("goetydelight:ascension_cod_stew", 20000);
-
     }
 
-     
     public static int getSoulEnergyForItem(Item item) {
         ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(item);
         if (itemId != null) {
@@ -44,12 +40,10 @@ public class FoodSoulEnergyConfig {
         return 0;
     }
 
-     
     public static void addFoodEnergy(String itemId, int energy) {
         FOOD_ENERGY_MAP.put(itemId, energy);
     }
 
-     
     public static Map<String, Integer> getAllFoodEnergyConfig() {
         return new HashMap<>(FOOD_ENERGY_MAP);
     }
