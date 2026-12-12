@@ -1,8 +1,12 @@
 package net.v_black_cat.goetydelight.block;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -14,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -27,6 +32,40 @@ import org.joml.Quaternionf;
  * 笼体本身使用方块模型（active 状态时 "shua" 部分上移 16 像素）。
  */
 public class SoulCageRenderer implements BlockEntityRenderer<SoulCageBlockEntity> {
+    /**
+     * Blockbench 预览是双面渲染，往笼子里看能看到盖子内壁；而区块渲染只画正面。
+     * 所以整个笼子交给 BER 用这个关掉背面剔除的 cutout 类型来画。
+     * 物品形态（图标/手持）也复用这个类型（见 GoetyDelight.ClientModEvents）。
+     */
+    public static final RenderType CAGE_RENDER_TYPE = RenderType.create(
+            "soul_cage_cutout_no_cull",
+            DefaultVertexFormat.BLOCK,
+            VertexFormat.Mode.QUADS,
+            256,
+            true,
+            false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getRendertypeCutoutShader))
+                    .setTextureState(new RenderStateShard.TextureStateShard(InventoryMenu.BLOCK_ATLAS, false, true))
+                    // 不显式打开 lightmap 的话，CompositeState 默认是关的，Sampler2 采样不到光照贴图
+                    // → 渲染出来是纯黑剪影（alpha 正常、RGB 全 0）。
+                    .setLightmapState(new RenderStateShard.LightmapStateShard(true))
+                    .setCullState(new RenderStateShard.CullStateShard(false))
+                    .createCompositeState(true));
+
+    /**
+     * 直接走 {@code BlockModelRenderer} 烘焙渲染，不能用 {@code BlockRenderDispatcher#renderSingleBlock}：
+     * 后者看到 {@link net.minecraft.world.level.block.RenderShape#INVISIBLE} 会直接返回，
+     * 而灵魂之笼正是 INVISIBLE（区块渲染不画它，交给 BER）。方块和物品渲染器共用这个方法。
+     */
+    public static void renderCageModel(net.minecraft.world.level.block.state.BlockState state, PoseStack poseStack,
+                                       MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        net.minecraft.client.renderer.block.BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
+        net.minecraft.client.resources.model.BakedModel model = dispatcher.getBlockModel(state);
+        dispatcher.getModelRenderer().renderModel(poseStack.last(), bufferSource.getBuffer(CAGE_RENDER_TYPE),
+                state, model, 1.0F, 1.0F, 1.0F, packedLight, packedOverlay, ModelData.EMPTY, CAGE_RENDER_TYPE);
+    }
+
     private final ItemRenderer itemRenderer;
     private final EntityRenderDispatcher entityDispatcher;
 
@@ -48,13 +87,15 @@ public class SoulCageRenderer implements BlockEntityRenderer<SoulCageBlockEntity
         float time = level.getGameTime() + partialTick;
         float progress = blockEntity.getShuaProgress(partialTick);
 
+        // 笼体本身也由 BER 画（方块 renderShape = INVISIBLE），这样才能关掉背面剔除。
+        renderCageModel(ModBlocks.SOUL_CAGE.get().defaultBlockState(),
+                poseStack, bufferSource, packedLight, packedOverlay);
+
         // 上半部分（shua）：放入灵魂物品后平滑上浮 8 像素（0.5 格）。
         poseStack.pushPose();
         poseStack.translate(0.0D, progress * 0.5D, 0.0D);
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
-                ModBlocks.SOUL_CAGE_SHUA.get().defaultBlockState(),
-                poseStack, bufferSource, packedLight, packedOverlay,
-                ModelData.EMPTY, RenderType.cutout());
+        renderCageModel(ModBlocks.SOUL_CAGE_SHUA.get().defaultBlockState(),
+                poseStack, bufferSource, packedLight, packedOverlay);
         poseStack.popPose();
 
         ItemStack soul = blockEntity.getSoulStack();

@@ -53,7 +53,8 @@ public class SoulCageBlock extends Block implements EntityBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        // 笼体改由 SoulCageRenderer 用关闭背面剔除的 RenderType 绘制，这里必须不参与区块烘焙渲染。
+        return RenderShape.INVISIBLE;
     }
 
     @Override

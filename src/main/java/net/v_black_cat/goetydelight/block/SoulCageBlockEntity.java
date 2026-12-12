@@ -27,6 +27,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -1479,6 +1480,16 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             Containers.dropItemStack(this.level, this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D, stack);
         }
         this.pendingOutput.clear();
+        // 方块被破坏时把笼内积攒的经验也吐出来，而不是跟着方块一起消失。
+        this.dropStoredExperience();
+    }
+
+    private void dropStoredExperience() {
+        if (this.storedExperience <= 0 || !(this.level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        ExperienceOrb.award(serverLevel, Vec3.atCenterOf(this.worldPosition), this.storedExperience);
+        this.storedExperience = 0;
     }
 
     // ------------------------------------------------------------------
@@ -1490,6 +1501,13 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             return this.storageCapability.cast();
         }
         return super.getCapability(capability, side);
+    }
+
+    @Override
+    public AABB getRenderBoundingBox() {
+        // 整个笼子改由 BER 绘制，盖子上浮后最高到 1.7 格，target 面板还会伸出方块外，
+        // 用默认的 1x1x1 包围盒会在贴边时被视锥裁掉。
+        return new AABB(this.worldPosition).inflate(2.0D).expandTowards(0.0D, 2.0D, 0.0D);
     }
 
     @Override

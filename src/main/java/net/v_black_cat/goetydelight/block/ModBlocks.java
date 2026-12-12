@@ -74,14 +74,7 @@ public class ModBlocks {
     //灵魂之笼
     public static final RegistryObject<Block> CAN_OF_CANDY = BLOCKS.register("can_of_candy",
             () -> new CanOfCandyBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).noOcclusion().strength(0.5F)));
-    public static final RegistryObject<Block> SOUL_CAGE = registerBlock("soul_cage",() ->
-            new SoulCageBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .strength(3.5F, 6.0F)
-                    .sound(SoundType.METAL)
-                    .noOcclusion()
-                    .isViewBlocking(ModBlocks::never)
-                    .isSuffocating(ModBlocks::never)));
+    public static final RegistryObject<Block> SOUL_CAGE = registerSoulCage();
 
     //灵魂之笼上半部分（仅用于 BER 渲染，无物品形式）
     public static final RegistryObject<Block> SOUL_CAGE_SHUA = registerBlockWithoutBlockItem("soul_cage_shua",() ->
@@ -258,6 +251,26 @@ public class ModBlocks {
 
     private static boolean never(BlockState p_50806_, BlockGetter p_50807_, BlockPos p_50808_) {
         return false;
+    }
+
+    /**
+     * 灵魂之笼的 BlockItem 需要自定义物品渲染器（和方块一样双面渲染），
+     * 所以不用通用的 registerBlock，物品在这里单独注册。
+     */
+    private static RegistryObject<Block> registerSoulCage() {
+        RegistryObject<Block> block = BLOCKS.register("soul_cage", () ->
+                new SoulCageBlock(BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.METAL)
+                        // 黑曜石硬度 50，抗爆 1200（两倍 = 2400）
+                        .strength(50.0F, 2400.0F)
+                        .requiresCorrectToolForDrops()
+                        .sound(SoundType.METAL)
+                        .noOcclusion()
+                        .isViewBlocking(ModBlocks::never)
+                        .isSuffocating(ModBlocks::never)));
+        ModItems.ITEMS.register("soul_cage",
+                () -> new net.v_black_cat.goetydelight.item.SoulCageBlockItem(block.get(), new Item.Properties()));
+        return block;
     }
 
     private static <T extends Block> RegistryObject<Item> registerBlockItem(String name, RegistryObject<T> block, int stackSize) {

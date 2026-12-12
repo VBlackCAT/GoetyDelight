@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraft.world.phys.EntityHitResult;
@@ -26,6 +27,9 @@ import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.api.event.PreSetHealthEvent;
 import net.v_black_cat.goetydelight.block.SoulCageBlockEntity;
 import net.v_black_cat.goetydelight.entities.TargetDummyEntity;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Mod.EventBusSubscriber(modid = GoetyDelight.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class SoulCageEvents {
@@ -124,6 +128,61 @@ public final class SoulCageEvents {
             event.setCanceled(true);
             cage.collectExperience(event.getDroppedExperience());
         }
+    }
+
+    /**
+     * 灵魂之笼的防爆区：固定生物的位置（笼子上方一格）连同它周围一圈，一共 3x3x3 格不参与爆炸破坏。
+     * 笼子本身抗爆 2400 已经炸不掉，这里保护的是它周围的地形/装饰方块。
+     */
+    @SubscribeEvent
+    public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
+        Level level = event.getLevel();
+        if (level.isClientSide()) {
+            return;
+        }
+        List<BlockPos> affected = event.getAffectedBlocks();
+        if (affected.isEmpty()) {
+            return;
+        }
+
+        int minX = Integer.MAX_VALUE;
+        int minY = Integer.MAX_VALUE;
+        int minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int maxY = Integer.MIN_VALUE;
+        int maxZ = Integer.MIN_VALUE;
+        for (BlockPos pos : affected) {
+            minX = Math.min(minX, pos.getX());
+            minY = Math.min(minY, pos.getY());
+            minZ = Math.min(minZ, pos.getZ());
+            maxX = Math.max(maxX, pos.getX());
+            maxY = Math.max(maxY, pos.getY());
+            maxZ = Math.max(maxZ, pos.getZ());
+        }
+
+        // 防爆区相对笼子坐标是 x/z ±1、y ~ y+2，所以反推一次扫描范围即可
+        List<BlockPos> cages = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(minX - 1, minY - 2, minZ - 1, maxX + 1, maxY, maxZ + 1)) {
+            if (level.getBlockEntity(pos) instanceof SoulCageBlockEntity) {
+                cages.add(pos.immutable());
+            }
+        }
+        if (cages.isEmpty()) {
+            return;
+        }
+        affected.removeIf(pos -> isProtectedByCage(cages, pos));
+    }
+
+    private static boolean isProtectedByCage(List<BlockPos> cages, BlockPos pos) {
+        for (BlockPos cage : cages) {
+            if (Math.abs(pos.getX() - cage.getX()) <= 1
+                    && Math.abs(pos.getZ() - cage.getZ()) <= 1
+                    && pos.getY() >= cage.getY()
+                    && pos.getY() <= cage.getY() + 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
 

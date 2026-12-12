@@ -1,5 +1,5 @@
 {
-  "parent": "goetydelight:block/soul_cage_item",
+  "parent": "builtin/entity",
   "display": {
     "gui": {
       "rotation": [
@@ -9,7 +9,7 @@
       ],
       "translation": [
         0,
-        0,
+        -2,
         0
       ],
       "scale": [

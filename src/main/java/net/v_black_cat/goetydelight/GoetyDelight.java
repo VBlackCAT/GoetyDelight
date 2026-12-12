@@ -203,6 +203,10 @@ public class GoetyDelight
             EntityRenderers.register(ModEntities.DOLL_ENTITY.get(),DollEntityRender::new);
             EntityRenderers.register(ModEntities.DISPLAY_ENTITY.get(), DisplayEntityRender::new);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.CAN_OF_CANDY.get(), RenderType.translucent());
+            // 灵魂之笼：贴图有大量 alpha=0 的镂空。方块本体由 BER 用 CAGE_RENDER_TYPE 绘制
+            // （renderShape = INVISIBLE），物品形态有自己的 SoulCageItemRenderer，
+            // 这里只是给可能走默认方块模型渲染的路径一个合法的 chunk 渲染层。
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.SOUL_CAGE.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECTOPLASMIC_MELON_STEM.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ATTACHED_ECTOPLASMIC_MELON_STEM.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.DRIPMARBLE_BLOCK.get(), RenderType.cutout());
