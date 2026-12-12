@@ -557,6 +557,23 @@ public class Config
 
     private static void refreshCaches() {
         try {
+            soulCageBannedMobs = BANNED_MOBS.get().stream()
+                    .filter(java.util.Objects::nonNull)
+                    .map(s -> s.toLowerCase(java.util.Locale.ROOT))
+                    .collect(Collectors.toSet());
+            soulCageDummyMaxHealth = DUMMY_MAX_HEALTH.get();
+            soulCageSoulCostBase = SOUL_COST_BASE.get();
+            soulCageSoulCostHealthStep = SOUL_COST_HEALTH_STEP.get();
+            soulCageBossSoulMultiplier = BOSS_SOUL_MULTIPLIER.get();
+            soulCageDefaultAttackInterval = DEFAULT_ATTACK_INTERVAL.get();
+            soulCageMinAttackInterval = MIN_ATTACK_INTERVAL.get();
+            soulCageMaxAttackInterval = MAX_ATTACK_INTERVAL.get();
+            soulCageMaxRecords = MAX_RECORDS.get();
+            soulCageBossHealthThreshold = BOSS_HEALTH_THRESHOLD.get();
+        } catch (Exception e) {
+            GoetyDelight.LOGGER.warn("[Config] Failed to refresh soul cage cache", e);
+        }
+        try {
             List<? extends String> raw = BLACKLISTED_ITEMS.get();
             if (raw == null) {
                 blacklistedItems = Set.of();
@@ -892,6 +909,18 @@ public class Config
 
 
     // ==================== 静态常量 ====================
+
+    // 灵魂之笼运行时缓存（配置重载时刷新）
+    public static java.util.Set<String> soulCageBannedMobs = java.util.Set.of();
+    public static int soulCageDummyMaxHealth = 1000;
+    public static int soulCageSoulCostBase = 1;
+    public static int soulCageSoulCostHealthStep = 100;
+    public static double soulCageBossSoulMultiplier = 2.0D;
+    public static int soulCageDefaultAttackInterval = 20;
+    public static int soulCageMinAttackInterval = 5;
+    public static int soulCageMaxAttackInterval = 200;
+    public static int soulCageMaxRecords = 16;
+    public static int soulCageBossHealthThreshold = 150;
 
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 

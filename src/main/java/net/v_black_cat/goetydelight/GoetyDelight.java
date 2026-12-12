@@ -184,6 +184,10 @@ public class GoetyDelight
             MenuScreens.register(ModMenuTypes.CURSED_INGOT_POT.get(), CursedIngotPotScreen::new);
             MenuScreens.register(ModMenuTypes.SOUL_CAGE.get(), SoulCageScreen::new);
             BlockEntityRenderers.register(ModBlockEntities.SOUL_CAGE_BE.get(), SoulCageRenderer::new);
+            BlockEntityRenderers.register(ModBlockEntities.CAN_OF_CANDY_BE.get(),
+                    net.v_black_cat.goetydelight.client.CanOfCandyRenderer::new);
+            EntityRenderers.register(ModEntities.CANDY_PROJECTILE.get(),
+                    net.v_black_cat.goetydelight.client.CandyProjectileRenderer::new);
             EntityRenderers.register(ModEntities.TARGET_DUMMY.get(), net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
             MenuScreens.register(ModMenuTypes.SHADE_STOVE.get(), ShadeStoveScreen::new);
             MenuScreens.register(ModMenuTypes.NIGHT_STOVE.get(), NightStoveScreen::new);
@@ -198,6 +202,7 @@ public class GoetyDelight
             EntityRenderers.register(ModEntities.MALEVOLENT_SHRINE.get(), MalevolentShrineEntityRenderer::new);
             EntityRenderers.register(ModEntities.DOLL_ENTITY.get(),DollEntityRender::new);
             EntityRenderers.register(ModEntities.DISPLAY_ENTITY.get(), DisplayEntityRender::new);
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.CAN_OF_CANDY.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECTOPLASMIC_MELON_STEM.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ATTACHED_ECTOPLASMIC_MELON_STEM.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.DRIPMARBLE_BLOCK.get(), RenderType.cutout());

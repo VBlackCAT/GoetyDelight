@@ -95,7 +95,7 @@ public class TargetDummyEntity extends ArmorStand {
 
     @Override
     public float getMaxHealth() {
-        return Config.DUMMY_MAX_HEALTH.get();
+        return Config.soulCageDummyMaxHealth;
     }
 
     @Override

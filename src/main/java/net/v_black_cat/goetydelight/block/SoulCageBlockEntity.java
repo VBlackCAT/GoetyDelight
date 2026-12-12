@@ -142,8 +142,6 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     private boolean fallbackLogged;
     private int attackCount;
     private boolean dropsCollected;
-    @Nullable
-
     private static final java.util.Map<Class<?>, java.lang.reflect.Field> REDUCED_DAMAGE_FIELDS = new java.util.HashMap<>();
     private static final java.util.Map<Class<?>, java.lang.reflect.Field> DAMAGE_BUCKET_FIELDS = new java.util.HashMap<>();
     private static final java.util.Map<Class<?>, java.lang.reflect.Method> DPS_CAP_METHODS = new java.util.HashMap<>();
@@ -391,7 +389,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         if (className.contains(".entities.boss.") || className.toLowerCase(Locale.ROOT).contains("boss")) {
             return true;
         }
-        return probe instanceof Monster && this.getMobMaxHealth() >= Config.BOSS_HEALTH_THRESHOLD.get();
+        return probe instanceof Monster && this.getMobMaxHealth() >= Config.soulCageBossHealthThreshold;
     }
 
     // ------------------------------------------------------------------
@@ -422,7 +420,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
 
     private int getInterval() {
         if (this.attackInterval <= 0) {
-            this.attackInterval = Config.DEFAULT_ATTACK_INTERVAL.get();
+            this.attackInterval = Config.soulCageDefaultAttackInterval;
         }
         return this.attackInterval;
     }
@@ -437,11 +435,11 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     }
 
     public int getSoulCostPerSecond() {
-        int base = Config.SOUL_COST_BASE.get();
-        int step = Math.max(1, Config.SOUL_COST_HEALTH_STEP.get());
+        int base = Config.soulCageSoulCostBase;
+        int step = Math.max(1, Config.soulCageSoulCostHealthStep);
         int cost = base + this.getMobMaxHealth() / step;
         if (this.isBossTarget()) {
-            cost = (int) Math.ceil(cost * Config.BOSS_SOUL_MULTIPLIER.get());
+            cost = (int) Math.ceil(cost * Config.soulCageBossSoulMultiplier);
         }
         return Math.max(1, cost);
     }
@@ -539,7 +537,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             return;
         }
 
-        // 濮濊楠搁崝銊ф暰閺堢喖妫跨紒褏鐢?tick閿涘牅濞囧鎺旂搼娴兼艾婀?tickDeath 閻ㄥ嫮澹掔€规艾鎶氶幍宥囨埂濮?die/閹哄鎯ら敍澶堚偓?        // Keep ticking while dying: Apostle only super.die()s from tickDeath.
+        // Keep ticking while dying: Apostle only super.die()s from tickDeath.
         if (target.isDeadOrDying()) {
             if (!this.targetDeathHandled) {
                 this.targetDeathHandled = true;
@@ -582,7 +580,6 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             }
             return;
         }
-
         this.targetDeathHandled = false;
         this.tickDetachedTarget(target);
         if (this.lastLoggedMaxHealth < 0.0F || Math.abs(target.getMaxHealth() - this.lastLoggedMaxHealth) > 0.01F) {
@@ -598,14 +595,10 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             }
             return;
         }
-
         Vec3 targetPos = Vec3.atCenterOf(this.worldPosition).add(0.0D, 1.0D, 0.0D);
         target.setPos(targetPos.x, targetPos.y, targetPos.z);
         target.setDeltaMovement(Vec3.ZERO);
-
         if (!this.canWork()) {
-            // 闁哄棗鍊告禒鐘诲籍閺堢數鐟濈紒槌栧灥椤撴悂鍨惧鍕骏濞寸鍊曢濠囧灳濠靛洦顦ч梻鍌濇彧缁辨繈鏌嗛崹顔煎赋闁诡厹鍨归ˇ鏌ュ触鎼达絿褰岄柛妤€鐤囪闁告瑦鍨崇换姘償閺囨ǚ鍋?
-        this.lastTargetHealth = target.getHealth();
             this.lastTargetHealthDrop = this.level.getGameTime();
             this.fallbackDamage = false;
             return;
@@ -661,15 +654,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
 
     public boolean isBannedTarget() {
         String id = this.getMobId();
-        if (id == null) {
-            return false;
-        }
-        for (String banned : Config.BANNED_MOBS.get()) {
-            if (banned != null && banned.equalsIgnoreCase(id)) {
-                return true;
-            }
-        }
-        return false;
+        return id != null && Config.soulCageBannedMobs.contains(id.toLowerCase(java.util.Locale.ROOT));
     }
 
     /** 婵?30 婵炲棌鍓濋弫楣冨礄婵犳碍顎栧ù?10% 婵炲矁宕甸弸鐔兼煂韫囥儳绀?00 婵炲棌鈧櫕鍊甸悗鐟拌嫰閸欏繒绮嬫担鐑樼亶闁?*/
@@ -984,7 +969,10 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
 
     @Nullable
     private LivingEntity restoreTarget() {
-        if (this.fakeTargetData == null || !(this.level instanceof ServerLevel serverLevel)) {
+        if (this.fakeTargetData == null) {
+            return null;
+        }
+        if (!(this.level instanceof ServerLevel serverLevel)) {
             return null;
         }
         try {
@@ -1429,8 +1417,8 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         switch (action) {
             case 0 -> this.setSpawnDummy(!this.spawnDummy);
             case 1 -> {
-                int min = Config.MIN_ATTACK_INTERVAL.get();
-                int max = Math.max(min, Config.MAX_ATTACK_INTERVAL.get());
+                int min = Config.soulCageMinAttackInterval;
+                int max = Math.max(min, Config.soulCageMaxAttackInterval);
                 this.attackInterval = Math.max(min, Math.min(max, this.getInterval() + value));
                 this.sync();
             }
@@ -1609,7 +1597,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         }
         this.spawnDummy = tag.getBoolean(TAG_SPAWN_DUMMY);
         this.running = tag.getBoolean(TAG_RUNNING);
-        this.attackInterval = tag.contains(TAG_INTERVAL) ? tag.getInt(TAG_INTERVAL) : Config.DEFAULT_ATTACK_INTERVAL.get();
+        this.attackInterval = tag.contains(TAG_INTERVAL) ? tag.getInt(TAG_INTERVAL) : Config.soulCageDefaultAttackInterval;
         this.attackCooldown = tag.getInt(TAG_COOLDOWN);
         this.fakeTargetData = tag.contains(TAG_FAKE_TARGET_DATA, Tag.TAG_COMPOUND)
                 ? tag.getCompound(TAG_FAKE_TARGET_DATA).copy()

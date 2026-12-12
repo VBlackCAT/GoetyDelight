@@ -669,5 +669,8 @@
   "goetydelight.configuration.soul_cage.boss_health_threshold": "BOSS 血量阈值",
   "goetydelight.configuration.soul_cage.boss_health_threshold.tooltip": "最大生命值达到该值的敌对生物视为 BOSS。",
   "goetydelight.configuration.soul_cage.banned_mobs": "禁止刷取的实体",
-  "goetydelight.configuration.soul_cage.banned_mobs.tooltip": "禁止灵魂之笼刷取的实体 ID 列表，默认禁用 Goety 的使徒。"
+  "goetydelight.configuration.soul_cage.banned_mobs.tooltip": "禁止灵魂之笼刷取的实体 ID 列表，默认禁用 Goety 的使徒。",
+  "block.goetydelight.can_of_candy": "糖罐",
+  "item.goetydelight.green_candy": "绿糖果",
+  "tooltip.goetydelight.can_of_candy.candies": "红糖果：%s，绿糖果：%s"
 }

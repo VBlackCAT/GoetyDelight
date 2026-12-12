@@ -105,6 +105,8 @@ public class ModItems {
     public static final RegistryObject<Item> SOUL_CONVERGENCE_ROOM_2;
     public static final RegistryObject<Item> BONE_LORD_ASH_RICE;
     public static final RegistryObject<Item> RUBY_HARD_CANDY;
+    public static final RegistryObject<Item> GREEN_CANDY;
+    public static final RegistryObject<Item> CAN_OF_CANDY;
     public static final RegistryObject<Item> CRISP_BISCUIT;
     public static final RegistryObject<Item> ROTTEN_CORPSE_MAGGOT_FEAST;
     public static final RegistryObject<Item> CORPSE_MAGGOT;
@@ -572,6 +574,15 @@ public class ModItems {
                                 .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, minToTick(3), 1), 1.0F)
                                 .effect(() -> new MobEffectInstance(NOURISHMENT_EFFECT_SUPPLIER.get(), minToTick(10), 0), 1.0F)
                                 .build())));
+        GREEN_CANDY = ITEMS.register("green_candy",
+                () -> new GreenCandyItem(basicItem().stacksTo(64).food(
+                        simpleFoodItemProperties(6, 4)
+                                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, minToTick(1), 0), 1.0F)
+                                .build())));
+        CAN_OF_CANDY = ITEMS.register("can_of_candy",
+                () -> new net.v_black_cat.goetydelight.item.CanOfCandyBlockItem(
+                        net.v_black_cat.goetydelight.block.ModBlocks.CAN_OF_CANDY.get(),
+                        new Item.Properties().stacksTo(1)));
         CRISP_BISCUIT = ITEMS.register("crisp_biscuit",
                 () -> new CrispBiscuitItem(basicItem().stacksTo(64).food(
                         simpleFoodItemProperties(9, 6)

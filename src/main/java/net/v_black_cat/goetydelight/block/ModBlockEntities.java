@@ -22,6 +22,9 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(CursedIngotPotBlockEntity::new,
                             ModBlocks.CURSED_INGOT_POT.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<CanOfCandyBlockEntity>> CAN_OF_CANDY_BE =
+            BLOCK_ENTITIES.register("can_of_candy", () ->
+                    BlockEntityType.Builder.of(CanOfCandyBlockEntity::new, ModBlocks.CAN_OF_CANDY.get()).build(null));
     public static final RegistryObject<BlockEntityType<SoulCageBlockEntity>> SOUL_CAGE_BE =
             BLOCK_ENTITIES.register("soul_cage", () ->
                     BlockEntityType.Builder.of(SoulCageBlockEntity::new,

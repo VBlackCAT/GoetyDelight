@@ -72,6 +72,13 @@ public class ModEntities {
 
 
 
+    public static final RegistryObject<EntityType<CandyProjectile>> CANDY_PROJECTILE =
+            ENTITY_TYPES.register("candy_projectile", () ->
+                    EntityType.Builder.<CandyProjectile>of(CandyProjectile::new, MobCategory.MISC)
+                            .sized(0.3F, 0.3F)
+                            .clientTrackingRange(8)
+                            .build("candy_projectile"));
+
     public static final RegistryObject<EntityType<TargetDummyEntity>> TARGET_DUMMY =
             ENTITY_TYPES.register("target_dummy", () ->
                     EntityType.Builder.<TargetDummyEntity>of(TargetDummyEntity::new, MobCategory.MISC)

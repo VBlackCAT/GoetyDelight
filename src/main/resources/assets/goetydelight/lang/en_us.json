@@ -668,5 +668,8 @@
   "goetydelight.configuration.soul_cage.boss_health_threshold": "Boss Health Threshold",
   "goetydelight.configuration.soul_cage.boss_health_threshold.tooltip": "Hostile mobs with at least this much max health count as bosses.",
   "goetydelight.configuration.soul_cage.banned_mobs": "Banned Mobs",
-  "goetydelight.configuration.soul_cage.banned_mobs.tooltip": "Entity ids that the Soul Cage refuses to farm. Default bans Goety's Apostle."
+  "goetydelight.configuration.soul_cage.banned_mobs.tooltip": "Entity ids that the Soul Cage refuses to farm. Default bans Goety's Apostle.",
+  "block.goetydelight.can_of_candy": "Can of Candy",
+  "item.goetydelight.green_candy": "Green Candy",
+  "tooltip.goetydelight.can_of_candy.candies": "Red candies: %s, Green candies: %s"
 }

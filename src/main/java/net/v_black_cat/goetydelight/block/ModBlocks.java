@@ -72,6 +72,8 @@ public class ModBlocks {
                     .lightLevel(litBlockEmission(13))));
 
     //灵魂之笼
+    public static final RegistryObject<Block> CAN_OF_CANDY = BLOCKS.register("can_of_candy",
+            () -> new CanOfCandyBlock(BlockBehaviour.Properties.copy(Blocks.GLASS).noOcclusion().strength(0.5F)));
     public static final RegistryObject<Block> SOUL_CAGE = registerBlock("soul_cage",() ->
             new SoulCageBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
