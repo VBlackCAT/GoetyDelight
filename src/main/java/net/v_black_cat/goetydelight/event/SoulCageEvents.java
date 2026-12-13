@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Explosion;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -131,9 +132,47 @@ public final class SoulCageEvents {
     }
 
     /**
-     * 灵魂之笼的防爆区：固定生物的位置（笼子上方一格）连同它周围一圈，一共 3x3x3 格不参与爆炸破坏。
-     * 笼子本身抗爆 2400 已经炸不掉，这里保护的是它周围的地形/装饰方块。
+     * 灵魂之笼的防爆区：固定生物的位置（笼子上方一格）连同它周围一圈，共 3x3x3 格。
+     * <p>
+     * 笼子<b>运行期间</b>：
+     * <ul>
+     *   <li>防爆区里产生的爆炸直接取消 —— 区域内根本不会产生爆炸；</li>
+     *   <li>区外打进来的爆炸，把区内的方块和实体从影响列表里摘掉 —— 爆炸传不进来。</li>
+     * </ul>
      */
+    private static final int CAGE_ZONE_RADIUS = 1;
+    private static final int CAGE_ZONE_HEIGHT = 2;
+
+    @SubscribeEvent
+    public static void onExplosionStart(ExplosionEvent.Start event) {
+        Level level = event.getLevel();
+        if (level.isClientSide()) {
+            return;
+        }
+        Explosion explosion = event.getExplosion();
+        // 灵魂之笼刷取实体的爆炸一律取消：笼子是在"离线"模拟那只生物（苦力怕/凋灵等），
+        // 它受伤后仍然会走自身的 explode 逻辑，位置就在笼子里。这类爆炸跟爆炸中心无关，直接抹掉。
+        if (isCageFarmedEntity(explosion.getDirectSourceEntity())
+                || isCageFarmedEntity(explosion.getIndirectSourceEntity())
+                || isCageFarmedEntity(explosion.getExploder())) {
+            event.setCanceled(true);
+            return;
+        }
+        BlockPos center = BlockPos.containing(explosion.getPosition());
+        if (findRunningCageCovering(level, center) != null) {
+            // 区内的爆炸不产生：没有伤害、没有粒子、也不破坏方块。
+            event.setCanceled(true);
+        }
+    }
+
+    /**
+     * 是否是灵魂之笼刷取的实体：笼子模拟的生物（{@code SoulCageFakeTarget} 标记）或它的假目标替身。
+     */
+    private static boolean isCageFarmedEntity(@Nullable Entity entity) {
+        return entity instanceof TargetDummyEntity
+                || (entity != null && entity.getPersistentData().getBoolean("SoulCageFakeTarget"));
+    }
+
     @SubscribeEvent
     public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
         Level level = event.getLevel();
@@ -160,25 +199,44 @@ public final class SoulCageEvents {
             maxZ = Math.max(maxZ, pos.getZ());
         }
 
-        // 防爆区相对笼子坐标是 x/z ±1、y ~ y+2，所以反推一次扫描范围即可
+        // 防爆区相对笼子坐标是 x/z ±1、y ~ y+2，反推一次扫描范围即可
         List<BlockPos> cages = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(minX - 1, minY - 2, minZ - 1, maxX + 1, maxY, maxZ + 1)) {
-            if (level.getBlockEntity(pos) instanceof SoulCageBlockEntity) {
+            if (level.getBlockEntity(pos) instanceof SoulCageBlockEntity cage && cage.isRunning()) {
                 cages.add(pos.immutable());
             }
         }
         if (cages.isEmpty()) {
             return;
         }
-        affected.removeIf(pos -> isProtectedByCage(cages, pos));
+        affected.removeIf(pos -> isInCageZone(cages, pos));
+        event.getAffectedEntities().removeIf(entity -> isInCageZone(cages, BlockPos.containing(entity.position())));
     }
 
-    private static boolean isProtectedByCage(List<BlockPos> cages, BlockPos pos) {
+    /**
+     * 找覆盖该位置的、正在运行的灵魂之笼（防爆区以笼子为中心：x/z ±1、y ~ y+2）。
+     */
+    @Nullable
+    private static SoulCageBlockEntity findRunningCageCovering(Level level, BlockPos pos) {
+        for (int dy = -CAGE_ZONE_HEIGHT; dy <= 0; dy++) {
+            for (int dx = -CAGE_ZONE_RADIUS; dx <= CAGE_ZONE_RADIUS; dx++) {
+                for (int dz = -CAGE_ZONE_RADIUS; dz <= CAGE_ZONE_RADIUS; dz++) {
+                    if (level.getBlockEntity(pos.offset(dx, dy, dz)) instanceof SoulCageBlockEntity cage
+                            && cage.isRunning()) {
+                        return cage;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isInCageZone(List<BlockPos> cages, BlockPos pos) {
         for (BlockPos cage : cages) {
-            if (Math.abs(pos.getX() - cage.getX()) <= 1
-                    && Math.abs(pos.getZ() - cage.getZ()) <= 1
+            if (Math.abs(pos.getX() - cage.getX()) <= CAGE_ZONE_RADIUS
+                    && Math.abs(pos.getZ() - cage.getZ()) <= CAGE_ZONE_RADIUS
                     && pos.getY() >= cage.getY()
-                    && pos.getY() <= cage.getY() + 2) {
+                    && pos.getY() <= cage.getY() + CAGE_ZONE_HEIGHT) {
                 return true;
             }
         }
