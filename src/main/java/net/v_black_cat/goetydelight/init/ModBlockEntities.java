@@ -10,6 +10,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.block.CustomDollBlockEntity;
+import net.v_black_cat.goetydelight.block.CanOfCandyBlockEntity;
 import net.v_black_cat.goetydelight.block.BakaHaoZiBlockEntity;
 import net.v_black_cat.goetydelight.block.NightStoveBlockEntity;
 import net.v_black_cat.goetydelight.block.RenderBlockEntity;
@@ -48,6 +49,12 @@ public class ModBlockEntities {
             CursedIngotPotBlockEntity::new,
             ModBlocks.CURSED_INGOT_POT.get()
     ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CanOfCandyBlockEntity>> CAN_OF_CANDY_BE =
+            BLOCK_ENTITIES.register("can_of_candy", () -> BlockEntityType.Builder.of(
+                    CanOfCandyBlockEntity::new,
+                    ModBlocks.CAN_OF_CANDY.get()
+            ).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CustomDollBlockEntity>> DOLL_BLOCK =
             BLOCK_ENTITIES.register("custom_doll", () -> {

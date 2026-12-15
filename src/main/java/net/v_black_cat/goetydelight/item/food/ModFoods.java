@@ -69,6 +69,7 @@ public class ModFoods {
     public static final FoodProperties SUNDAE_OF_THE_PHILOSOPHERS_POTION;
     public static final FoodProperties THE_BOX_OF_THE_DEAD;
     public static final FoodProperties RING_PACKED_VOID_GEL_JELLY;
+    public static final FoodProperties GREEN_CANDY;
     public static final FoodProperties STUFFED_TALL_SKULL_RICE;
     public static final FoodProperties BOAT_STUFFED_ROASTED_WARDEN_HEAD;
     public static final FoodProperties BOAT_STUFFED_ROASTED_WARDEN_HAND;
@@ -352,6 +353,11 @@ public class ModFoods {
                 .effect(() -> new MobEffectInstance(ModEffects.SPELL_DURATION, minToTick(10), 2), 1.0F)
                 .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, minToTick(8), 1), 1.0F)
                 .effect(() -> new MobEffectInstance(vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT, minToTick(15), 0), 1.0F)
+                .build();
+
+        GREEN_CANDY = new FoodProperties.Builder()
+                .nutrition(6).saturationModifier(0.6667F).alwaysEdible()
+                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, minToTick(1), 0), 1.0F)
                 .build();
 
         CRISP_BISCUIT = new FoodProperties.Builder()

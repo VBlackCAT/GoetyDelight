@@ -21,6 +21,8 @@ import net.v_black_cat.goetydelight.init.ModMenuTypes;
 import net.v_black_cat.goetydelight.item.FalseProverbsItemModel;
 import net.v_black_cat.goetydelight.render.doll.CustomDollRender;
 import net.v_black_cat.goetydelight.render.doll.DollEntityRender;
+import net.v_black_cat.goetydelight.render.candy.CanOfCandyRenderer;
+import net.v_black_cat.goetydelight.render.candy.CandyProjectileRenderer;
 import net.v_black_cat.goetydelight.renderer.FalseProverbsBackLayer;
 import net.v_black_cat.goetydelight.screen.CursedIngotPotScreen;
 import net.v_black_cat.goetydelight.screen.NightStoveScreen;
@@ -68,7 +70,9 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.GRASS_CUTTING_SLASH.get(), GrassCuttingSlashRenderer::new);
 
         event.registerEntityRenderer(ModEntities.DOLL_ENTITY.get(), DollEntityRender::new);
+        event.registerEntityRenderer(ModEntities.CANDY_PROJECTILE.get(), CandyProjectileRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DOLL_BLOCK.get(), CustomDollRender::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BAKAHAOZI_BE.get(), CustomDollRender::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CAN_OF_CANDY_BE.get(), CanOfCandyRenderer::new);
     }
 }

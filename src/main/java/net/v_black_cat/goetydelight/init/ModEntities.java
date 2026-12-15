@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.entities.DollEntity;
+import net.v_black_cat.goetydelight.entities.CandyProjectile;
 import net.v_black_cat.goetydelight.entities.ghostfarmer.GhostFarmerEntity;
 import net.v_black_cat.goetydelight.entities.soul_lich.SoulLichEntity;
 import net.v_black_cat.goetydelight.entities.spell.GrassCuttingSlashEntity;
@@ -30,6 +31,13 @@ public class ModEntities {
                             .sized(0.6f, 0.85f)
                             .clientTrackingRange(10)
                             .build("doll_entity"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CandyProjectile>> CANDY_PROJECTILE =
+            ENTITIES.register("candy_projectile", () ->
+                    EntityType.Builder.<CandyProjectile>of(CandyProjectile::new, MobCategory.MISC)
+                            .sized(0.3F, 0.3F)
+                            .clientTrackingRange(8)
+                            .build("candy_projectile"));
 
     /** 光柱本体：催熟/锄头/沃土/爱与丰饶/大理石水都靠它延迟执行 */
     public static final DeferredHolder<EntityType<?>, EntityType<RichSoilSpellEntity>> RICH_SOIL_SPELL =

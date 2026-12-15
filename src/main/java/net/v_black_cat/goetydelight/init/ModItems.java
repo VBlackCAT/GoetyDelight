@@ -111,6 +111,7 @@ public class ModItems {
     public static final DeferredItem<Item> SOUL_CONVERGENCE_ROOM_2;
     public static final DeferredItem<Item> BONE_LORD_ASH_RICE;
     public static final DeferredItem<Item> RUBY_HARD_CANDY;
+    public static final DeferredItem<Item> GREEN_CANDY;
     public static final DeferredItem<Item> CRISP_BISCUIT;
     public static final DeferredItem<Item> ROTTEN_CORPSE_MAGGOT_FEAST;
     public static final DeferredItem<Item> CORPSE_MAGGOT;
@@ -488,6 +489,10 @@ public class ModItems {
         RUBY_HARD_CANDY = ITEMS.register("ruby_hard_candy",
                 () -> new RubyHardCandyItem(basicItem().stacksTo(64).rarity(Rarity.UNCOMMON).food(
                         ModFoods.RUBY_HARD_CANDY
+                )));
+        GREEN_CANDY = ITEMS.register("green_candy",
+                () -> new GreenCandyItem(basicItem().stacksTo(64).food(
+                        ModFoods.GREEN_CANDY
                 )));
         CRISP_BISCUIT = ITEMS.register("crisp_biscuit",
                 () -> new CrispBiscuitItem(basicItem().stacksTo(64).food(

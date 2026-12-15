@@ -38,5 +38,9 @@ public class ModItemBlockRender {
                 ModBlocks.METAMORPHIC_SCENT_GRASS.get(),
                 ChunkRenderTypeSet.of(RenderType.cutout())
         );
+        ItemBlockRenderTypes.setRenderLayer(
+                ModBlocks.CAN_OF_CANDY.get(),
+                ChunkRenderTypeSet.of(RenderType.translucent())
+        );
     }
 }

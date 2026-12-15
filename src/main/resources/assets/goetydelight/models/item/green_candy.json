@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "goetydelight:item/green_candy"
+                 },
+    "parent":  "minecraft:item/generated"
+}

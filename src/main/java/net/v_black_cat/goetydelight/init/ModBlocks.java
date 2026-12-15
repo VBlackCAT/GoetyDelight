@@ -15,6 +15,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.block.*;
+import net.v_black_cat.goetydelight.item.CanOfCandyBlockItem;
 import net.v_black_cat.goetydelight.item.CursedIngotPotItem;
 
 import net.minecraft.world.item.Item;
@@ -60,6 +61,7 @@ public class ModBlocks {
     public static final DeferredBlock<Block> SHADE_STOVE;
 
     public static final DeferredBlock<Block> CURSED_INGOT_POT;
+    public static final DeferredBlock<Block> CAN_OF_CANDY;
 
     public static final DeferredBlock<Block> ROTTEN_CORPSE_MAGGOT_FEAST_BLOCK;
     public static final DeferredBlock<Block> VOID_GEL_JELLY_BLOCK;
@@ -136,6 +138,11 @@ public class ModBlocks {
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).sound(SoundType.AMETHYST).noOcclusion()));
 
         CUSTOM_DOLL = BLOCKS.register("custom_doll", CustomDollBlock::new);
+
+        CAN_OF_CANDY = registerBlock("can_of_candy",
+                () -> new CanOfCandyBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)
+                        .noOcclusion().strength(0.5F)),
+                (block, properties) -> new CanOfCandyBlockItem(block, properties.stacksTo(1)));
 
         NIGHT_STOVE = registerBlock("night_stove",
         () -> new NightStoveBlock(BlockBehaviour.Properties

@@ -11,6 +11,8 @@ import net.v_black_cat.goetydelight.events.recipe.RecraftBoatPlate;
 import net.v_black_cat.goetydelight.events.recipe.TenThousandPoisonFeastRecipe;
 import net.v_black_cat.goetydelight.init.doll.DollEntityCraftingRecipe;
 import net.v_black_cat.goetydelight.recipe.PotionAmplifierRecipe;
+import net.v_black_cat.goetydelight.recipe.CanOfCandyEmptyRecipe;
+import net.v_black_cat.goetydelight.recipe.CanOfCandyRecipe;
 import net.v_black_cat.goetydelight.recipe.WorkstationCookingRecipe;
 
 public class ModRecipeSerializers {
@@ -32,6 +34,14 @@ public class ModRecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<RecraftBoatPlate>> RECRAFT_BOAT_PLATE =
             RECIPE_SERIALIZERS.register("recraft_boat_plate",
                     () -> new SimpleCraftingRecipeSerializer<>(RecraftBoatPlate::new));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CanOfCandyRecipe>> CAN_OF_CANDY =
+            RECIPE_SERIALIZERS.register("can_of_candy",
+                    () -> new SimpleCraftingRecipeSerializer<>(CanOfCandyRecipe::new));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CanOfCandyEmptyRecipe>> CAN_OF_CANDY_EMPTY =
+            RECIPE_SERIALIZERS.register("can_of_candy_empty",
+                    () -> new SimpleCraftingRecipeSerializer<>(CanOfCandyEmptyRecipe::new));
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<WorkstationCookingRecipe>> WORKSTATION_COOKING =
             RECIPE_SERIALIZERS.register("workstation_cooking", WorkstationCookingRecipe.Serializer::new);
