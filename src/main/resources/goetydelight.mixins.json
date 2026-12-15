@@ -1,6 +1,7 @@
 {
     "required": true,
     "package": "net.v_black_cat.goetydelight.mixin",
+    "plugin": "net.v_black_cat.goetydelight.compat.GoetyDelightMixinPlugin",
     "compatibilityLevel": "JAVA_21",
     "mixins": [
         "AnvilBlockMixin",
