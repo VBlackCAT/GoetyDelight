@@ -190,7 +190,7 @@ public class ModItems {
     public static final DeferredItem<Item> LOVE_AND_FERTILITY_FOCUS;
     public static final DeferredItem<Item> RICH_SOIL_FOCUS;
     public static final DeferredItem<Item> LAOWANG_FOCUS;
-    public static final DeferredItem<Item> OLD_LAOWANG_FOCUS;
+    public static final DeferredItem<Item> LAOWANG_FOCUS_SERVANT;
     public static final DeferredItem<Item> TREE_GROWTH_FOCUS;
     public static final DeferredItem<Item> CROP_GROWTH_FOCUS;
 
@@ -752,9 +752,9 @@ public class ModItems {
         RICH_SOIL_FOCUS = ITEMS.register("rich_soil_focus",
                 () -> new MagicFocus(new RichSoilSpell()));
         LAOWANG_FOCUS = ITEMS.register("laowang_focus",
-                () -> new MagicFocus(new LaowangSpell()));
-        OLD_LAOWANG_FOCUS = ITEMS.register("old_laowang_focus",
                 () -> new MagicFocus(new OldLaowangSpell()));
+        LAOWANG_FOCUS_SERVANT = ITEMS.register("laowang_focus_servant",
+                () -> new MagicFocus(new LaowangSpell()));
         TREE_GROWTH_FOCUS = ITEMS.register("tree_growth_focus",
                 () -> new MagicFocus(new TreeGrowthSpell()));
         CROP_GROWTH_FOCUS = ITEMS.register("crop_growth_focus",
