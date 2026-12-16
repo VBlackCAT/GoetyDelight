@@ -14,11 +14,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.v_black_cat.goetydelight.entities.pig.PigServant;
+import net.v_black_cat.goetydelight.init.ModEntities;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,9 +97,9 @@ public class LaowangSpell extends Spell {
         return false;
     }
 
-    /** 在施法者附近召唤一只名为 laowang237 的成年猪 */
+    /** 在施法者附近召唤一只名为 laowang237 的猪仆从，主人绑定施法玩家 */
     private static boolean summonPig(ServerLevel worldIn, LivingEntity caster) {
-        Pig pig = EntityType.PIG.create(worldIn);
+        PigServant pig = ModEntities.PIG_SERVANT.get().create(worldIn);
         if (pig == null) {
             return false;
         }
@@ -112,6 +113,9 @@ public class LaowangSpell extends Spell {
         pig.setCustomName(Component.literal(PIG_NAME));
         pig.setCustomNameVisible(true);
         pig.setPersistenceRequired();
+        if (caster instanceof Player player) {
+            pig.setTrueOwner(player);
+        }
 
         if (worldIn.addFreshEntity(pig)) {
             worldIn.sendParticles(ParticleTypes.LARGE_SMOKE,

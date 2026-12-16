@@ -1,6 +1,7 @@
 package net.v_black_cat.goetydelight.init;
 
 import com.Polarice3.Goety.common.items.magic.MagicFocus;
+import com.Polarice3.Goety.common.items.ServantSpawnEggItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
@@ -24,6 +25,7 @@ import net.v_black_cat.goetydelight.spell.CropGrowthSpell;
 import net.v_black_cat.goetydelight.spell.GrassCuttingSpell;
 import net.v_black_cat.goetydelight.spell.HoeHarvestSpell;
 import net.v_black_cat.goetydelight.spell.LaowangSpell;
+import net.v_black_cat.goetydelight.spell.OldLaowangSpell;
 import net.v_black_cat.goetydelight.spell.LoveAndFertilitySpell;
 import net.v_black_cat.goetydelight.spell.MarbleWaterSpell;
 import net.v_black_cat.goetydelight.spell.RichSoilSpell;
@@ -67,6 +69,7 @@ public class ModItems {
 //    //刷怪蛋
 //
     public static final DeferredItem<Item> GHOST_FARMER_SPAWN_EGG;
+    public static final DeferredItem<Item> PIG_SERVANT_SPAWN_EGG;
 //    // 食物物品
     public static final DeferredItem<Item> GOETYDELIGHT_ICON;
     public static final DeferredItem<Item> TAINTED_DRINK;
@@ -187,6 +190,7 @@ public class ModItems {
     public static final DeferredItem<Item> LOVE_AND_FERTILITY_FOCUS;
     public static final DeferredItem<Item> RICH_SOIL_FOCUS;
     public static final DeferredItem<Item> LAOWANG_FOCUS;
+    public static final DeferredItem<Item> OLD_LAOWANG_FOCUS;
     public static final DeferredItem<Item> TREE_GROWTH_FOCUS;
     public static final DeferredItem<Item> CROP_GROWTH_FOCUS;
 
@@ -279,6 +283,8 @@ public class ModItems {
                 )));
         GHOST_FARMER_SPAWN_EGG = ITEMS.register("ghost_farmer_spawn_egg",
                 () -> new SpawnEggItem(ModEntities.GHOST_FARMER.get(), 0xABCDEF, 0x123456, new Item.Properties()));
+        PIG_SERVANT_SPAWN_EGG = ITEMS.register("pig_servant_spawn_egg",
+                () -> new ServantSpawnEggItem(ModEntities.PIG_SERVANT, 15771042, 14377823, new Item.Properties()));
 
         REJECTED_DARK_MEAT_SOUP = ITEMS.register("rejected_dark_meat_soup",
                 () -> new RejectedDarkMeatSoupItem(basicItem().stacksTo(16).food(
@@ -747,6 +753,8 @@ public class ModItems {
                 () -> new MagicFocus(new RichSoilSpell()));
         LAOWANG_FOCUS = ITEMS.register("laowang_focus",
                 () -> new MagicFocus(new LaowangSpell()));
+        OLD_LAOWANG_FOCUS = ITEMS.register("old_laowang_focus",
+                () -> new MagicFocus(new OldLaowangSpell()));
         TREE_GROWTH_FOCUS = ITEMS.register("tree_growth_focus",
                 () -> new MagicFocus(new TreeGrowthSpell()));
         CROP_GROWTH_FOCUS = ITEMS.register("crop_growth_focus",

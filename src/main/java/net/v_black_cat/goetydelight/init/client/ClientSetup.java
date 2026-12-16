@@ -1,6 +1,7 @@
 package net.v_black_cat.goetydelight.init.client;
 
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.PigRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -63,6 +64,7 @@ public class ClientSetup {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.GHOST_FARMER.get(), GhostFarmerRenderer::new);
+        event.registerEntityRenderer(ModEntities.PIG_SERVANT.get(), PigRenderer::new);
         event.registerEntityRenderer(ModEntities.SOUL_LICH.get(), SoulLichRenderer::new);
 
         event.registerEntityRenderer(ModEntities.RICH_SOIL_SPELL.get(), RichSoilSpellRenderer::new);

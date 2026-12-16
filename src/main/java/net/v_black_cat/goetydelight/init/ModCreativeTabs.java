@@ -145,6 +145,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ECTOPLASMIC_MELON_SALAD.get());
                         //刷怪蛋
                         output.accept(ModItems.GHOST_FARMER_SPAWN_EGG.get());
+                        output.accept(ModItems.PIG_SERVANT_SPAWN_EGG.get());
                         //卷轴
                         output.accept(ModItems.VIZIERS_COOKBOOK.get());
                         // 种子
@@ -158,6 +159,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.LOVE_AND_FERTILITY_FOCUS.get());
                         output.accept(ModItems.RICH_SOIL_FOCUS.get());
                         output.accept(ModItems.LAOWANG_FOCUS.get());
+                        output.accept(ModItems.OLD_LAOWANG_FOCUS.get());
                         output.accept(ModItems.TREE_GROWTH_FOCUS.get());
                         output.accept(ModItems.CROP_GROWTH_FOCUS.get());
 

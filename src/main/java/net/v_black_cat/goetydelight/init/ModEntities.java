@@ -9,6 +9,7 @@ import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.entities.DollEntity;
 import net.v_black_cat.goetydelight.entities.CandyProjectile;
 import net.v_black_cat.goetydelight.entities.ghostfarmer.GhostFarmerEntity;
+import net.v_black_cat.goetydelight.entities.pig.PigServant;
 import net.v_black_cat.goetydelight.entities.soul_lich.SoulLichEntity;
 import net.v_black_cat.goetydelight.entities.spell.GrassCuttingSlashEntity;
 import net.v_black_cat.goetydelight.entities.spell.RichSoilSpellEntity;
@@ -21,6 +22,10 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<GhostFarmerEntity>> GHOST_FARMER =
             ENTITIES.register("ghost_farmer", () -> EntityType.Builder.of(GhostFarmerEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.99F).clientTrackingRange(8).build("ghost_farmer"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PigServant>> PIG_SERVANT =
+            ENTITIES.register("pig_servant", () -> EntityType.Builder.of(PigServant::new, MobCategory.MONSTER)
+                    .sized(0.9F, 0.9F).passengerAttachments(0.86875F).clientTrackingRange(10).build("pig_servant"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SoulLichEntity>> SOUL_LICH =
             ENTITIES.register("soul_lich", () -> EntityType.Builder.of(SoulLichEntity::new, MobCategory.MONSTER)
