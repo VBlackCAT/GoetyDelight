@@ -273,6 +273,33 @@ public class ModServerConfig {
             .comment("Disable Marble Focus casting in ultrawarm dimensions (e.g. the Nether)\n在超热维度（如下界）禁用大理石聚晶施法")
             .define("disableMarbleFocusInUltrawarm", true);
 
+    // ==================== 灵魂之笼 ====================
+    private static final ModConfigSpec.DoubleValue SOUL_CAGE_DUMMY_MAX_HEALTH = BUILDER
+            .comment("Maximum health shown by the Soul Cage target dummy\n灵魂之笼靶子的最大生命值")
+            .defineInRange("soulCageDummyMaxHealth", 1000.0, 1.0, Double.MAX_VALUE);
+    private static final ModConfigSpec.IntValue SOUL_CAGE_SOUL_COST_BASE = BUILDER
+            .comment("Base soul cost per second while a Soul Cage is running\n灵魂之笼运行时每秒基础灵魂消耗")
+            .defineInRange("soulCageSoulCostBase", 1, 0, Integer.MAX_VALUE);
+    private static final ModConfigSpec.IntValue SOUL_CAGE_SOUL_COST_HEALTH_STEP = BUILDER
+            .comment("Maximum health points per extra soul cost\n每多少点最大生命值增加一点灵魂消耗")
+            .defineInRange("soulCageSoulCostHealthStep", 100, 1, Integer.MAX_VALUE);
+    private static final ModConfigSpec.DoubleValue SOUL_CAGE_BOSS_SOUL_MULTIPLIER = BUILDER
+            .comment("Soul cost multiplier for boss targets\nBOSS 目标灵魂消耗倍率")
+            .defineInRange("soulCageBossSoulMultiplier", 2.0, 0.0, Double.MAX_VALUE);
+    private static final ModConfigSpec.IntValue SOUL_CAGE_DEFAULT_ATTACK_INTERVAL = BUILDER
+            .comment("Default simulated attack interval in ticks\n默认模拟攻击间隔（tick）")
+            .defineInRange("soulCageDefaultAttackInterval", 20, 1, Integer.MAX_VALUE);
+    private static final ModConfigSpec.IntValue SOUL_CAGE_MIN_ATTACK_INTERVAL = BUILDER
+            .defineInRange("soulCageMinAttackInterval", 5, 1, Integer.MAX_VALUE);
+    private static final ModConfigSpec.IntValue SOUL_CAGE_MAX_ATTACK_INTERVAL = BUILDER
+            .defineInRange("soulCageMaxAttackInterval", 200, 1, Integer.MAX_VALUE);
+    private static final ModConfigSpec.IntValue SOUL_CAGE_MAX_RECORDS = BUILDER
+            .defineInRange("soulCageMaxRecords", 16, 1, 128);
+    private static final ModConfigSpec.DoubleValue SOUL_CAGE_BOSS_HEALTH_THRESHOLD = BUILDER
+            .defineInRange("soulCageBossHealthThreshold", 150.0, 1.0, Double.MAX_VALUE);
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> SOUL_CAGE_BANNED_MOBS = BUILDER
+            .defineListAllowEmpty("soulCageBannedMobs", List.of("goety:apostle"), ModServerConfig::noValidateEntityName);
+
     // ==================== 构建 Spec ====================
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -337,6 +364,17 @@ public class ModServerConfig {
     public static double getSoulAffixDamagePerLevel() {
         return SOUL_AFFIX_DAMAGE_PER_LEVEL.get();
     }
+
+    public static float getSoulCageDummyMaxHealth() { return SOUL_CAGE_DUMMY_MAX_HEALTH.get().floatValue(); }
+    public static int getSoulCageSoulCostBase() { return SOUL_CAGE_SOUL_COST_BASE.get(); }
+    public static int getSoulCageSoulCostHealthStep() { return SOUL_CAGE_SOUL_COST_HEALTH_STEP.get(); }
+    public static double getSoulCageBossSoulMultiplier() { return SOUL_CAGE_BOSS_SOUL_MULTIPLIER.get(); }
+    public static int getSoulCageDefaultAttackInterval() { return SOUL_CAGE_DEFAULT_ATTACK_INTERVAL.get(); }
+    public static int getSoulCageMinAttackInterval() { return SOUL_CAGE_MIN_ATTACK_INTERVAL.get(); }
+    public static int getSoulCageMaxAttackInterval() { return SOUL_CAGE_MAX_ATTACK_INTERVAL.get(); }
+    public static int getSoulCageMaxRecords() { return SOUL_CAGE_MAX_RECORDS.get(); }
+    public static double getSoulCageBossHealthThreshold() { return SOUL_CAGE_BOSS_HEALTH_THRESHOLD.get(); }
+    public static Set<String> getSoulCageBannedMobs() { return new HashSet<>(SOUL_CAGE_BANNED_MOBS.get()); }
 
     public static double getMetamorphicScentGrassDurationMultiplier() {
         return METAMORPHIC_SCENT_GRASS_DURATION_MULTIPLIER.get();
@@ -526,6 +564,10 @@ public class ModServerConfig {
     }
 
     private static boolean noValidateItemName(final Object obj) {
+        return true;
+    }
+
+    private static boolean noValidateEntityName(final Object obj) {
         return true;
     }
 }

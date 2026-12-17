@@ -16,6 +16,7 @@ import net.v_black_cat.goetydelight.block.NightStoveBlockEntity;
 import net.v_black_cat.goetydelight.block.RenderBlockEntity;
 import net.v_black_cat.goetydelight.block.ShadeStoveBlockEntity;
 import net.v_black_cat.goetydelight.block.CursedIngotPotBlockEntity;
+import net.v_black_cat.goetydelight.block.SoulCageBlockEntity;
 import net.v_black_cat.goetydelight.events.DollRegisterEventHandler;
 
 import java.util.ArrayList;
@@ -54,6 +55,12 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("can_of_candy", () -> BlockEntityType.Builder.of(
                     CanOfCandyBlockEntity::new,
                     ModBlocks.CAN_OF_CANDY.get()
+            ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SoulCageBlockEntity>> SOUL_CAGE_BE =
+            BLOCK_ENTITIES.register("soul_cage", () -> BlockEntityType.Builder.of(
+                    SoulCageBlockEntity::new,
+                    ModBlocks.SOUL_CAGE.get()
             ).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CustomDollBlockEntity>> DOLL_BLOCK =

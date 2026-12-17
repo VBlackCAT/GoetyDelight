@@ -11,5 +11,6 @@ public class ModEntityAttributesHandler {
         event.put(ModEntities.GHOST_FARMER.get(), Wraith.setCustomAttributes().build());
         event.put(ModEntities.SOUL_LICH.get(), SoulLichEntity.createAttributes());
         event.put(ModEntities.PIG_SERVANT.get(), PigServant.createAttributes().build());
+        ModEntities.registerAttributes(event);
     }
 }

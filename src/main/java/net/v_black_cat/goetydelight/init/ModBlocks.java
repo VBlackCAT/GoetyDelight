@@ -17,6 +17,7 @@ import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.block.*;
 import net.v_black_cat.goetydelight.item.CanOfCandyBlockItem;
 import net.v_black_cat.goetydelight.item.CursedIngotPotItem;
+import net.v_black_cat.goetydelight.item.SoulCageBlockItem;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
@@ -62,6 +63,8 @@ public class ModBlocks {
 
     public static final DeferredBlock<Block> CURSED_INGOT_POT;
     public static final DeferredBlock<Block> CAN_OF_CANDY;
+    public static final DeferredBlock<Block> SOUL_CAGE;
+    public static final DeferredBlock<Block> SOUL_CAGE_SHUA;
 
     public static final DeferredBlock<Block> ROTTEN_CORPSE_MAGGOT_FEAST_BLOCK;
     public static final DeferredBlock<Block> VOID_GEL_JELLY_BLOCK;
@@ -156,6 +159,25 @@ public class ModBlocks {
         () -> new ShadeStoveBlock(BlockBehaviour.Properties
                 .ofFullCopy(Blocks.BRICKS)
                 .lightLevel(litBlockEmission(13))));
+
+        SOUL_CAGE = registerBlock("soul_cage",
+                () -> new SoulCageBlock(BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.METAL)
+                        .strength(50.0F, 2400.0F)
+                        .requiresCorrectToolForDrops()
+                        .sound(SoundType.METAL)
+                        .noOcclusion()
+                        .isViewBlocking(ModBlocks::never)
+                        .isSuffocating(ModBlocks::never)),
+                SoulCageBlockItem::new);
+        SOUL_CAGE_SHUA = registerBlockWithoutBlockItem("soul_cage_shua",
+                () -> new Block(BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.METAL)
+                        .strength(0.0F)
+                        .noOcclusion()
+                        .noLootTable()
+                        .isViewBlocking(ModBlocks::never)
+                        .isSuffocating(ModBlocks::never)));
 
         CURSED_INGOT_POT = registerBlock("cursed_ingot_pot",
         () -> new CursedIngotPotBlock(BlockBehaviour.Properties.of()

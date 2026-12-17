@@ -4,6 +4,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.v_black_cat.goetydelight.network.handler.ClientClickAirPayloadHandler;
 import net.v_black_cat.goetydelight.network.payload.ClientClickAirPayload;
+import net.v_black_cat.goetydelight.network.payload.CageActionPayload;
 
 public class ModPayloadHandlers {
     private static final String VERSION = "1";
@@ -17,5 +18,6 @@ public class ModPayloadHandlers {
                 ClientClickAirPayload.STREAM_CODEC,
                 ClientClickAirPayloadHandler::handle
         );
+        registrar.playToServer(CageActionPayload.TYPE, CageActionPayload.STREAM_CODEC, CageActionPayload::handle);
     }
 }

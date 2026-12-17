@@ -110,6 +110,15 @@ public class GoetyDelight {
         NeoForge.EVENT_BUS.addListener(PlayerTickEventHandler::onPlayerRespawn);
         NeoForge.EVENT_BUS.addListener(VisualEffectEventHandler::onLevelTick);
         NeoForge.EVENT_BUS.addListener(GhostFarmerBlockBreakHandler::onBlockBreak);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onAttackEntity);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onProjectileImpact);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingHurt);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingDrops);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingHeal);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingExperienceDrop);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onExplosionStart);
+        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onExplosionDetonate);
 
     }
 }

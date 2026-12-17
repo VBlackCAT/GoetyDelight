@@ -14,6 +14,9 @@ import net.v_black_cat.goetydelight.entities.soul_lich.SoulLichEntity;
 import net.v_black_cat.goetydelight.entities.spell.GrassCuttingSlashEntity;
 import net.v_black_cat.goetydelight.entities.spell.RichSoilSpellEntity;
 import net.v_black_cat.goetydelight.entities.spell.TreeGrowthSpellEntity;
+import net.v_black_cat.goetydelight.entities.TargetDummyEntity;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 
 public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
@@ -42,7 +45,15 @@ public class ModEntities {
                     EntityType.Builder.<CandyProjectile>of(CandyProjectile::new, MobCategory.MISC)
                             .sized(0.3F, 0.3F)
                             .clientTrackingRange(8)
-                            .build("candy_projectile"));
+                    .build("candy_projectile"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TargetDummyEntity>> TARGET_DUMMY =
+            ENTITIES.register("target_dummy", () -> EntityType.Builder.<TargetDummyEntity>of(TargetDummyEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 1.9F).clientTrackingRange(10).noSummon().build("target_dummy"));
+
+    public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(TARGET_DUMMY.get(), DefaultAttributes.getSupplier(EntityType.ARMOR_STAND));
+    }
 
     /** 光柱本体：催熟/锄头/沃土/爱与丰饶/大理石水都靠它延迟执行 */
     public static final DeferredHolder<EntityType<?>, EntityType<RichSoilSpellEntity>> RICH_SOIL_SPELL =

@@ -28,6 +28,10 @@ import net.v_black_cat.goetydelight.renderer.FalseProverbsBackLayer;
 import net.v_black_cat.goetydelight.screen.CursedIngotPotScreen;
 import net.v_black_cat.goetydelight.screen.NightStoveScreen;
 import net.v_black_cat.goetydelight.screen.ShadeStoveScreen;
+import net.v_black_cat.goetydelight.screen.SoulCageScreen;
+import net.v_black_cat.goetydelight.block.SoulCageRenderer;
+import net.v_black_cat.goetydelight.entities.TargetDummyEntity;
+import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 
 @EventBusSubscriber(modid = GoetyDelight.MODID, value = Dist.CLIENT)
 public class ClientSetup {
@@ -37,6 +41,7 @@ public class ClientSetup {
         event.register(ModMenuTypes.NIGHT_STOVE.get(), NightStoveScreen::new);
         event.register(ModMenuTypes.SHADE_STOVE.get(), ShadeStoveScreen::new);
         event.register(ModMenuTypes.CURSED_INGOT_POT.get(), CursedIngotPotScreen::new);
+        event.register(ModMenuTypes.SOUL_CAGE.get(), SoulCageScreen::new);
     }
 
     @SubscribeEvent
@@ -73,8 +78,10 @@ public class ClientSetup {
 
         event.registerEntityRenderer(ModEntities.DOLL_ENTITY.get(), DollEntityRender::new);
         event.registerEntityRenderer(ModEntities.CANDY_PROJECTILE.get(), CandyProjectileRenderer::new);
+        event.registerEntityRenderer(ModEntities.TARGET_DUMMY.get(), ArmorStandRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DOLL_BLOCK.get(), CustomDollRender::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BAKAHAOZI_BE.get(), CustomDollRender::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CAN_OF_CANDY_BE.get(), CanOfCandyRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SOUL_CAGE_BE.get(), SoulCageRenderer::new);
     }
 }

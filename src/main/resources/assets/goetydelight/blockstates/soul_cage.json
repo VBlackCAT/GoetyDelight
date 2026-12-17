@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "goetydelight:block/soul_cage"
+    },
+    "active=true": {
+      "model": "goetydelight:block/soul_cage"
+    }
+  }
+}
