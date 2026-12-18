@@ -186,6 +186,8 @@ public class GoetyDelight
             BlockEntityRenderers.register(ModBlockEntities.SOUL_CAGE_BE.get(), SoulCageRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.CAN_OF_CANDY_BE.get(),
                     net.v_black_cat.goetydelight.client.CanOfCandyRenderer::new);
+            BlockEntityRenderers.register(ModBlockEntities.TRIPLE_ICE_CREAM_BE.get(),
+                    net.v_black_cat.goetydelight.client.TripleIceCreamRenderer::new);
             EntityRenderers.register(ModEntities.CANDY_PROJECTILE.get(),
                     net.v_black_cat.goetydelight.client.CandyProjectileRenderer::new);
             EntityRenderers.register(ModEntities.TARGET_DUMMY.get(), net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
@@ -211,6 +213,9 @@ public class GoetyDelight
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ATTACHED_ECTOPLASMIC_MELON_STEM.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.DRIPMARBLE_BLOCK.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ROYAL_CAKE_BLOCK.get(), RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.GHOST_CAKE.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.SKY_CAKE.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.SKY_CAKE_B.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECTOPLASMIC_MELON_BLOCK.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.BOAT_STUFFED_ROASTED_WARDEN_BlOCK.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ROAST_LAOWANG_BLOCK.get(), RenderType.cutout());

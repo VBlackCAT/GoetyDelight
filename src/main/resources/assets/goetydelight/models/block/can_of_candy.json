@@ -5,7 +5,8 @@
     "1": "goetydelight:block/can_of_candy_1",
     "2": "goetydelight:block/can_of_candy_2",
     "3": "goetydelight:block/can_of_candy_3",
-    "particle": "goetydelight:block/can_of_candy_0"
+    "particle": "goetydelight:block/can_of_candy_0",
+    "4": "goetydelight:block/can_of_candy_4"
   },
   "elements": [
     {

@@ -1,0 +1,31 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 1.2,
+  "ingredients": [
+    {
+      "item": "goetydelight:green_sugar"
+    },
+    {
+      "item": "goety:henbane_flower"
+    },
+    {
+      "item": "goety:ectoplasm"
+    },
+    {
+      "item": "goety:ectoplasm"
+    },
+    {
+      "item": "minecraft:grass"
+    },
+    {
+      "type": "forge:nbt",
+      "item": "minecraft:potion",
+      "nbt": "{Potion:\"minecraft:water\"}"
+    }
+  ],
+  "recipe_book_tab": "drinks",
+  "result": {
+    "item": "goetydelight:green_tea"
+  }
+}

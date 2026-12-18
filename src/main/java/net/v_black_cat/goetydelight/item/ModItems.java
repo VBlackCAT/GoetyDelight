@@ -78,6 +78,7 @@ public class ModItems {
     public static final RegistryObject<Item> SUNSHINE_SUGAR_BUN;
     public static final RegistryObject<Item> CANDY_FISH;
     public static final RegistryObject<Item> GRAPE_SLUSH;
+    public static final RegistryObject<Item> DAVID_MARTINES;
     public static final RegistryObject<Item> FROG_LEG_SANDWICH;
     public static final RegistryObject<Item> SPIDER_EGG_BUBBLE_TEA;
     public static final RegistryObject<Item> SAUCE_GRILLED_CANDY_FISH;
@@ -106,6 +107,10 @@ public class ModItems {
     public static final RegistryObject<Item> BONE_LORD_ASH_RICE;
     public static final RegistryObject<Item> RUBY_HARD_CANDY;
     public static final RegistryObject<Item> GREEN_CANDY;
+    public static final RegistryObject<Item> GREEN_SUGAR;
+    public static final RegistryObject<Item> SHADOW_CRYSTAL_CANDY;
+    public static final RegistryObject<Item> GREEN_TEA;
+    public static final RegistryObject<Item> GHOST_CAKE_SLICE;
     public static final RegistryObject<Item> CAN_OF_CANDY;
     public static final RegistryObject<Item> CRISP_BISCUIT;
     public static final RegistryObject<Item> ROTTEN_CORPSE_MAGGOT_FEAST;
@@ -190,6 +195,7 @@ public class ModItems {
     public static final Supplier<MobEffect> RAMPAGE_EFFECT_SUPPLIER = goetyBuff("rampage");
     public static final Supplier<MobEffect> FORTUNATE_EFFECT_SUPPLIER = goetyBuff("fortunate");
     public static final Supplier<MobEffect> CHILL_HIDE_EFFECT_SUPPLIER = goetyBuff("chill_hide");
+    public static final Supplier<MobEffect> CURSED_EFFECT_SUPPLIER = goetyBuff("cursed");
     public static final Supplier<MobEffect> CORPSE_EATER_EFFECT_SUPPLIER = goetyBuff("corpse_eater");
     public static final Supplier<MobEffect> SHADOW_WALK_EFFECT_SUPPLIER = goetyBuff("shadow_walk");
     public static final Supplier<MobEffect> CLIMBING_EFFECT_SUPPLIER = goetyBuff("climbing");
@@ -475,6 +481,11 @@ public class ModItems {
                                 .effect(() -> new MobEffectInstance(NOURISHMENT_EFFECT_SUPPLIER.get(), minToTick(5), 0), 1.0F)
                                 .build())));
 
+        // 大卫·马丁内斯：喝下 -> 远地点 -> 结束后赛博精神病
+        DAVID_MARTINES = ITEMS.register("david_martines",
+                () -> new DavidMartinesItem(basicItem().stacksTo(16).food(
+                        simpleFoodItemProperties(4, 2).build())));
+
         SEVEN_LEAF_PUDDING = ITEMS.register("sweet_berry_pudding",
                 () -> new SevenLeafPuddingItem(basicItem().stacksTo(64).craftRemainder(Items.BOWL).food(
                         simpleFoodItemProperties(7, 5)
@@ -576,13 +587,53 @@ public class ModItems {
                                 .build())));
         GREEN_CANDY = ITEMS.register("green_candy",
                 () -> new GreenCandyItem(basicItem().stacksTo(64).food(
-                        simpleFoodItemProperties(6, 4)
-                                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, minToTick(1), 0), 1.0F)
+                        simpleFoodItemProperties(3, 2.25F)
+                                .effect(() -> new MobEffectInstance(NOURISHMENT_EFFECT_SUPPLIER.get(), sToTick(90), 0), 1.0F)
+                                .effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, sToTick(120), 1), 1.0F)
+                                .effect(() -> new MobEffectInstance(ModEffects.SPELL_MASTERY.get(), sToTick(60), 0), 1.0F)
+                                .build())));
+
+        // 翡翠糖粉：食用回复 1 饱食度，提供 10s 滋养与 15s 迅捷 II
+        GREEN_SUGAR = ITEMS.register("green_sugar",
+                () -> new Item(basicItem().stacksTo(64).food(
+                        simpleFoodItemProperties(1, 1.0F)
+                                .effect(() -> new MobEffectInstance(NOURISHMENT_EFFECT_SUPPLIER.get(), sToTick(10), 0), 1.0F)
+                                .effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, sToTick(15), 1), 1.0F)
+                                .build())));
+
+        // 阴影水晶糖：0 饱食度、3 饱和度，120s 寒庇 II、1s 诅咒、5s 再生 IV
+        SHADOW_CRYSTAL_CANDY = ITEMS.register("shadow_crystal_candy",
+                () -> new ShadowCrystalCandyItem(basicItem().stacksTo(16).rarity(Rarity.UNCOMMON).food(
+                        new FoodProperties.Builder()
+                                .alwaysEat()
+                                .nutrition(0)
+                                .saturationMod(0.0F)
+                                .effect(() -> new MobEffectInstance(CHILL_HIDE_EFFECT_SUPPLIER.get(), sToTick(120), 1), 1.0F)
+                                .effect(() -> new MobEffectInstance(CURSED_EFFECT_SUPPLIER.get(), sToTick(1), 0), 1.0F)
+                                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, sToTick(5), 3), 1.0F)
                                 .build())));
         CAN_OF_CANDY = ITEMS.register("can_of_candy",
                 () -> new net.v_black_cat.goetydelight.item.CanOfCandyBlockItem(
                         net.v_black_cat.goetydelight.block.ModBlocks.CAN_OF_CANDY.get(),
                         new Item.Properties().stacksTo(1)));
+
+        // 翡翠凉茶：4 饱食度 / 6 饱和度 / 150s 滋养 / 180s 迅捷 I / 30s 寒庇 I
+        GREEN_TEA = ITEMS.register("green_tea",
+                () -> new NoGlassBottleDrinkItem(basicItem().stacksTo(64).food(
+                        simpleFoodItemProperties(4, 3.0F)
+                                .effect(() -> new MobEffectInstance(NOURISHMENT_EFFECT_SUPPLIER.get(), sToTick(150), 0), 1.0F)
+                                .effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, sToTick(180), 0), 1.0F)
+                                .effect(() -> new MobEffectInstance(CHILL_HIDE_EFFECT_SUPPLIER.get(), sToTick(30), 0), 1.0F)
+                                .build())));
+
+        // 诡怪蛋糕切片：2 饱食度 / 4 饱和度，+450 灵魂能量（ISoulFood），90s 寒庇 IV、30s 再生 III、600s 猎杀拒止
+        GHOST_CAKE_SLICE = ITEMS.register("ghost_cake_slice",
+                () -> new GhostCakeSliceItem(basicItem().stacksTo(64).food(
+                        simpleFoodItemProperties(2, 2.0F)
+                                .effect(() -> new MobEffectInstance(CHILL_HIDE_EFFECT_SUPPLIER.get(), sToTick(90), 3), 1.0F)
+                                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, sToTick(30), 2), 1.0F)
+                                .effect(() -> new MobEffectInstance(ModEffects.HUNTING_DENIAL.get(), sToTick(600), 0), 1.0F)
+                                .build())));
         CRISP_BISCUIT = ITEMS.register("crisp_biscuit",
                 () -> new CrispBiscuitItem(basicItem().stacksTo(64).food(
                         simpleFoodItemProperties(9, 6)

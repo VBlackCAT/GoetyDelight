@@ -9,9 +9,14 @@
     "ApocalyptiumBlessingDamageMixin",
     "ArtificialFlowerMixin",
     "BlockFinderMixin",
+    "CakeBlockMixin",
+    "LightningBoltMixin",
+    "ItemSkyCakeElytraMixin",
     "CarryOnListHandlerMixin",
     "CookingPotBlockEntityMixin",
     "DarkAltarBlockEntityMixin",
+    "EntityTickRateMixin",
+    "ServerLevelTickRateMixin",
     "DisplayEntityTimeStopMixin",
     "EntityAccessor",
     "FtbUltimineVanillaCropMixin",
@@ -34,6 +39,7 @@
   ],
   "client": [
     "BookContentResourceListenerLoaderMixin",
+    "ClientLevelTickRateMixin",
     "ItemRendererMixin",
     "ScreenMixin"
   ],

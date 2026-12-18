@@ -1,13 +1,16 @@
 package net.v_black_cat.goetydelight.block;
 
-import com.Polarice3.Goety.api.items.magic.ITotem;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.v_black_cat.goetydelight.effect.ModEffects;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.item.ModItems;
 import net.v_black_cat.goetydelight.util.BuffUtil;
+
+import static net.v_black_cat.goetydelight.util.TimeConverter.minToTick;
+import static net.v_black_cat.goetydelight.util.TimeConverter.sToTick;
 
 public enum CandyType {
     RED("red", 0xE32636) {
@@ -18,7 +21,12 @@ public enum CandyType {
 
         @Override
         public void applyEffect(LivingEntity entity) {
-            BuffUtil.applyBuff(entity, ModBuffTypes.RUBY_HARD_CANDY_DAMAGE_REDUCTION.getId(), 20 * 60, 0);
+            // 与食用红宝石硬糖一致：法术精通、法术时长、再生、滋养、减伤
+            BuffUtil.applyBuff(entity, ModBuffTypes.RUBY_HARD_CANDY_DAMAGE_REDUCTION.getId(), 20 * 60 * 10, 0);
+            entity.addEffect(new MobEffectInstance(ModEffects.SPELL_MASTERY.get(), minToTick(10), 1));
+            entity.addEffect(new MobEffectInstance(ModEffects.SPELL_DURATION.get(), minToTick(10), 1));
+            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, minToTick(3), 1));
+            entity.addEffect(new MobEffectInstance(ModItems.NOURISHMENT_EFFECT_SUPPLIER.get(), minToTick(10), 0));
         }
     },
     GREEN("green", 0x57C84D) {
@@ -29,7 +37,24 @@ public enum CandyType {
 
         @Override
         public void applyEffect(LivingEntity entity) {
-            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 30, 0));
+            // 与食用翡翠硬糖一致：90s 滋养、120s 迅捷 II、60s 法术精通 I
+            entity.addEffect(new MobEffectInstance(ModItems.NOURISHMENT_EFFECT_SUPPLIER.get(), sToTick(90), 0));
+            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, sToTick(120), 1));
+            entity.addEffect(new MobEffectInstance(ModEffects.SPELL_MASTERY.get(), sToTick(60), 0));
+        }
+    },
+    SHADOW("shadow", 0x3D4FD8) {
+        @Override
+        public boolean matches(ItemStack stack) {
+            return stack.is(ModItems.SHADOW_CRYSTAL_CANDY.get());
+        }
+
+        @Override
+        public void applyEffect(LivingEntity entity) {
+            // 与食用阴影水晶糖一致：120s 寒庇 II、1s 诅咒、5s 再生 IV
+            entity.addEffect(new MobEffectInstance(ModItems.CHILL_HIDE_EFFECT_SUPPLIER.get(), sToTick(120), 1));
+            entity.addEffect(new MobEffectInstance(ModItems.CURSED_EFFECT_SUPPLIER.get(), sToTick(1), 0));
+            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, sToTick(5), 3));
         }
     };
 
@@ -46,7 +71,11 @@ public enum CandyType {
     public abstract void applyEffect(LivingEntity entity);
 
     public ItemStack createStack() {
-        return new ItemStack(this == RED ? ModItems.RUBY_HARD_CANDY.get() : ModItems.GREEN_CANDY.get());
+        return switch (this) {
+            case RED -> new ItemStack(ModItems.RUBY_HARD_CANDY.get());
+            case GREEN -> new ItemStack(ModItems.GREEN_CANDY.get());
+            case SHADOW -> new ItemStack(ModItems.SHADOW_CRYSTAL_CANDY.get());
+        };
     }
 
     public static CandyType byId(String id) {

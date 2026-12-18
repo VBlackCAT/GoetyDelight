@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "servings=1,charged=false": {
+      "model": "goetydelight:block/sky_cake_1"
+    },
+    "servings=1,charged=true": {
+      "model": "goetydelight:block/sky_cake_1"
+    },
+    "servings=2,charged=false": {
+      "model": "goetydelight:block/sky_cake_2"
+    },
+    "servings=2,charged=true": {
+      "model": "goetydelight:block/sky_cake_2"
+    },
+    "servings=3,charged=false": {
+      "model": "goetydelight:block/sky_cake_3"
+    },
+    "servings=3,charged=true": {
+      "model": "goetydelight:block/sky_cake_3"
+    },
+    "servings=4,charged=false": {
+      "model": "goetydelight:block/sky_cake_4"
+    },
+    "servings=4,charged=true": {
+      "model": "goetydelight:block/sky_cake_4"
+    }
+  }
+}

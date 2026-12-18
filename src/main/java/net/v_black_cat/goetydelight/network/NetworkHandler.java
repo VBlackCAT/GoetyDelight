@@ -20,6 +20,10 @@ public class NetworkHandler {
                 id++, ThrowSoupPacket.class, ThrowSoupPacket::encode, ThrowSoupPacket::decode, ThrowSoupPacket::handle);
         INSTANCE.registerMessage(
                 id++, SyncBuffPacket.class, SyncBuffPacket::encode, SyncBuffPacket::decode, SyncBuffPacket::handle);
+        INSTANCE.registerMessage(
+                id++, DashPacket.class, DashPacket::encode, DashPacket::decode, DashPacket::handle);
+        INSTANCE.registerMessage(
+                id++, SkyCakeBoostPacket.class, SkyCakeBoostPacket::encode, SkyCakeBoostPacket::decode, SkyCakeBoostPacket::handle);
 //        这个没必要删，因为之后可能会用到
 //        INSTANCE.registerMessage(
 //                id++,

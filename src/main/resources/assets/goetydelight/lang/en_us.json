@@ -79,6 +79,10 @@
   "item.goetydelight.gathering_soul_embryos": "Gathering Soul Embryos",
   "item.goetydelight.soul_convergence_room": "Soul Convergence Room",
   "item.goetydelight.grape_slush": "Grape Slush",
+  "item.goetydelight.david_martines": "David Martinez",
+  "tooltip.goetydelight.david_martines.seizure_warning": "WARNING: Contains intense flashing and rapidly changing colours. Not recommended for people with photosensitive epilepsy.",
+  "buff.goetydelight.apogee": "Apogee",
+  "buff.goetydelight.cyberpsychosis": "Cyberpsychosis",
   "item.goetydelight.frog_leg_sandwich": "Frog Leg Sandwich",
   "item.goetydelight.spider_egg_bubble_tea": "Spider Egg Bubble Tea",
   "item.goetydelight.spider_egg_bubble_tea_2": "Spider Egg Bubble Tea II",
@@ -670,6 +674,14 @@
   "goetydelight.configuration.soul_cage.banned_mobs": "Banned Mobs",
   "goetydelight.configuration.soul_cage.banned_mobs.tooltip": "Entity ids that the Soul Cage refuses to farm. Default bans Goety's Apostle.",
   "block.goetydelight.can_of_candy": "Can of Candy",
-  "item.goetydelight.green_candy": "Green Candy",
-  "tooltip.goetydelight.can_of_candy.candies": "Red candies: %s, Green candies: %s"
+  "item.goetydelight.green_candy": "Emerald Hard Candy",
+  "item.goetydelight.green_sugar": "Jade Sugar Powder",
+  "item.goetydelight.shadow_crystal_candy": "Shadow Crystal Candy",
+  "item.goetydelight.green_tea": "Jade Cool Tea",
+  "block.goetydelight.ghost_cake": "Ghost Cake",
+  "item.goetydelight.ghost_cake_slice": "Ghost Cake Slice",
+  "block.goetydelight.triple_ice_cream": "Triple Ice Cream",
+  "block.goetydelight.sky_cake": "Sky Cake",
+  "block.goetydelight.sky_cake_b": "Sky Cake",
+  "tooltip.goetydelight.can_of_candy.candies": "Ruby Hard Candy: %s, Emerald Hard Candy: %s, Shadow Crystal Candy: %s"
 }

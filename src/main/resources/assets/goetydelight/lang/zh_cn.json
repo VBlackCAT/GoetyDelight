@@ -79,6 +79,10 @@
   "item.goetydelight.gathering_soul_embryos": "聚魂胚",
   "item.goetydelight.soul_convergence_room": "聚魂室",
   "item.goetydelight.grape_slush": "葡萄冰沙",
+  "item.goetydelight.david_martines": "大卫·马丁内斯",
+  "tooltip.goetydelight.david_martines.seizure_warning": "警告：包含强烈闪烁与快速变化的色彩效果，光敏性癫痫患者请勿使用。",
+  "buff.goetydelight.apogee": "远地点",
+  "buff.goetydelight.cyberpsychosis": "赛博精神病",
   "item.goetydelight.frog_leg_sandwich": "蛙腿三明治",
   "item.goetydelight.spider_egg_bubble_tea": "蜘蛛卵珍珠奶茶",
   "item.goetydelight.spider_egg_bubble_tea_2": "蜘蛛卵珍珠奶茶II",
@@ -671,6 +675,14 @@
   "goetydelight.configuration.soul_cage.banned_mobs": "禁止刷取的实体",
   "goetydelight.configuration.soul_cage.banned_mobs.tooltip": "禁止灵魂之笼刷取的实体 ID 列表，默认禁用 Goety 的使徒。",
   "block.goetydelight.can_of_candy": "糖罐",
-  "item.goetydelight.green_candy": "绿糖果",
-  "tooltip.goetydelight.can_of_candy.candies": "红糖果：%s，绿糖果：%s"
+  "item.goetydelight.green_candy": "翡翠硬糖",
+  "item.goetydelight.green_sugar": "翡翠糖粉",
+  "item.goetydelight.shadow_crystal_candy": "阴影水晶糖",
+  "item.goetydelight.green_tea": "翡翠凉茶",
+  "block.goetydelight.ghost_cake": "诡怪蛋糕",
+  "item.goetydelight.ghost_cake_slice": "诡怪蛋糕切片",
+  "block.goetydelight.triple_ice_cream": "三色冰淇淋",
+  "block.goetydelight.sky_cake": "天空蛋糕",
+  "block.goetydelight.sky_cake_b": "天空蛋糕",
+  "tooltip.goetydelight.can_of_candy.candies": "红宝石硬糖：%s，翡翠硬糖：%s，阴影水晶糖：%s"
 }

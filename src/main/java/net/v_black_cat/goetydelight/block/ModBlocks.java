@@ -182,6 +182,50 @@ public class ModBlocks {
                     .noLootTable()
                     .pushReaction(PushReaction.DESTROY)), 1);
 
+    // 诡怪蛋糕：4 份，可切 3 片，幽匿块恢复 1 份
+    public static final RegistryObject<Block> GHOST_CAKE = registerBlock("ghost_cake", () ->
+            new GhostCakeBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion()
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY)), 1);
+
+    // 三色冰淇淋：3 份，模型由 BER 按基岩版格式绘制（任意角度旋转）
+    public static final RegistryObject<Block> TRIPLE_ICE_CREAM = registerTripleIceCream();
+
+    // 天空蛋糕：4 份，两种模型（model_a / model_b），可用诅咒注入器互相转化
+    public static final RegistryObject<Block> SKY_CAKE = registerBlock("sky_cake", () ->
+            new SkyCakeBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion()
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY)), 1);
+    public static final RegistryObject<Block> SKY_CAKE_B = registerBlock("sky_cake_b", () ->
+            new SkyCakeBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion()
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY)), 1);
+
+    private static RegistryObject<Block> registerTripleIceCream() {
+        RegistryObject<Block> block = BLOCKS.register("triple_ice_cream", () ->
+                new TripleIceCreamBlock(BlockBehaviour.Properties.of()
+                        .strength(0.5F)
+                        .sound(SoundType.WOOL)
+                        .noOcclusion()
+                        .noLootTable()
+                        .pushReaction(PushReaction.DESTROY)));
+        ModItems.ITEMS.register("triple_ice_cream", () ->
+                new net.v_black_cat.goetydelight.item.food.TripleIceCreamItem(block.get(),
+                        new Item.Properties().stacksTo(1).food(
+                                new net.minecraft.world.food.FoodProperties.Builder()
+                                        .alwaysEat().nutrition(0).saturationMod(0.0F).build())));
+        return block;
+    }
+
 
     public static final RegistryObject<Block> RENDER_BLOCK = registerBlock("render_block",() ->
             new RenderBlock(BlockBehaviour.Properties.of()

@@ -30,6 +30,11 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(SoulCageBlockEntity::new,
                             ModBlocks.SOUL_CAGE.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<TripleIceCreamBlockEntity>> TRIPLE_ICE_CREAM_BE =
+            BLOCK_ENTITIES.register("triple_ice_cream", () ->
+                    BlockEntityType.Builder.of(TripleIceCreamBlockEntity::new,
+                            ModBlocks.TRIPLE_ICE_CREAM.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<BlackIronPotBlockEntity>> BLACK_IRON_POT_BE =
             BLOCK_ENTITIES.register("black_iron_cooking_pot", () ->
                     BlockEntityType.Builder.of(BlackIronPotBlockEntity::new,

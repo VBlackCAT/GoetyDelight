@@ -73,6 +73,22 @@ public class ModBuffTypes {
     public static final RegistryObject<BuffType> WARDEN_DETECTED =
             registerWithEffect("warden_detected", new BuffType(-1, 0, false), (entity, amp) -> {});
 
+    /** 远地点（斯安威斯坦）：30 秒 */
+    public static final RegistryObject<BuffType> APOGEE =
+            registerWithEffect("apogee", new BuffType(20 * 30, 0, false), new ApogeeBuffEffect());
+
+    /** 赛博精神病：30 秒 */
+    public static final RegistryObject<BuffType> CYBERPSYCHOSIS =
+            registerWithEffect("cyberpsychosis", new BuffType(20 * 30, 0, false), new CyberpsychosisBuffEffect());
+
+    /** 天空蛋糕：雷雨上浮阶段 5 秒（上浮期间挨 50 道雷；普通上浮直接用原版飘浮效果） */
+    public static final RegistryObject<BuffType> SKY_CAKE_STORM_LIFT =
+            registerWithEffect("sky_cake_storm_lift", new BuffType(100, 0, false), new SkyCakeStormBuffEffect());
+
+    /** 天空蛋糕：鞘翅 + 烟花推进 60 秒 */
+    public static final RegistryObject<BuffType> SKY_CAKE_ELYTRA =
+            registerWithEffect("sky_cake_elytra", new BuffType(20 * 60, 0, false), new SkyCakeElytraBuffEffect());
+
     public static void register(IEventBus modEventBus) {
         BUFF_TYPES.register(modEventBus);
     }

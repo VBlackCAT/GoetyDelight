@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "servings=1": {
+      "model": "goetydelight:block/triple_ice_cream"
+    },
+    "servings=2": {
+      "model": "goetydelight:block/triple_ice_cream"
+    },
+    "servings=3": {
+      "model": "goetydelight:block/triple_ice_cream"
+    }
+  }
+}
