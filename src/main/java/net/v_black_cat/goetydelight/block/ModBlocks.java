@@ -194,6 +194,15 @@ public class ModBlocks {
     // 三色冰淇淋：3 份，模型由 BER 按基岩版格式绘制（任意角度旋转）
     public static final RegistryObject<Block> TRIPLE_ICE_CREAM = registerTripleIceCream();
 
+    // 大卫·马丁内斯（放置形态）：由 BER 按基岩版格式绘制，物品在 ModItems 里注册为 BlockItem
+    public static final RegistryObject<Block> DAVID_MARTINES = registerBlockWithoutBlockItem("david_martines", () ->
+            new DavidMartinesBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion()
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY)));
+
     // 天空蛋糕：4 份，两种模型（model_a / model_b），可用诅咒注入器互相转化
     public static final RegistryObject<Block> SKY_CAKE = registerBlock("sky_cake", () ->
             new SkyCakeBlock(BlockBehaviour.Properties.of()
@@ -209,6 +218,26 @@ public class ModBlocks {
                     .noOcclusion()
                     .noLootTable()
                     .pushReaction(PushReaction.DESTROY)), 1);
+
+    // 草莓蛋糕：7 份，可切/吃（同装了农夫乐事的原版蛋糕）
+    public static final RegistryObject<Block> STRAWBERRY_CAKE = registerBlock("strawberry_cake", () ->
+            new StrawberryCakeBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion()
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY)), 1);
+
+    // 猪咪蛋糕：隐藏变种，仅当游戏里存在名为 TachibanaHikari 的玩家时才注册
+    public static final RegistryObject<Block> ZHUMI_CAKE = net.v_black_cat.goetydelight.util.HiddenPlayerChecker.hasHiddenPlayer()
+            ? registerBlock("zhumi_cake", () ->
+                    new ZhumiCakeBlock(BlockBehaviour.Properties.of()
+                            .strength(0.5F)
+                            .sound(SoundType.WOOL)
+                            .noOcclusion()
+                            .noLootTable()
+                            .pushReaction(PushReaction.DESTROY)), 1)
+            : null;
 
     private static RegistryObject<Block> registerTripleIceCream() {
         RegistryObject<Block> block = BLOCKS.register("triple_ice_cream", () ->

@@ -35,6 +35,11 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(TripleIceCreamBlockEntity::new,
                             ModBlocks.TRIPLE_ICE_CREAM.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<DavidMartinesBlockEntity>> DAVID_MARTINES_BE =
+            BLOCK_ENTITIES.register("david_martines", () ->
+                    BlockEntityType.Builder.of(DavidMartinesBlockEntity::new,
+                            ModBlocks.DAVID_MARTINES.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<BlackIronPotBlockEntity>> BLACK_IRON_POT_BE =
             BLOCK_ENTITIES.register("black_iron_cooking_pot", () ->
                     BlockEntityType.Builder.of(BlackIronPotBlockEntity::new,

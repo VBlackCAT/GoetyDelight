@@ -1,5 +1,5 @@
 {
-  "credit": "converted from sky_cake bbmodel",
+  "credit": "sky_cake_b3",
   "parent": "minecraft:block/block",
   "textures": {
     "0": "goetydelight:block/sky_cake_b_3",

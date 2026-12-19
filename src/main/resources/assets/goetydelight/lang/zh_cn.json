@@ -80,6 +80,7 @@
   "item.goetydelight.soul_convergence_room": "聚魂室",
   "item.goetydelight.grape_slush": "葡萄冰沙",
   "item.goetydelight.david_martines": "大卫·马丁内斯",
+  "block.goetydelight.david_martines": "大卫·马丁内斯",
   "tooltip.goetydelight.david_martines.seizure_warning": "警告：包含强烈闪烁与快速变化的色彩效果，光敏性癫痫患者请勿使用。",
   "buff.goetydelight.apogee": "远地点",
   "buff.goetydelight.cyberpsychosis": "赛博精神病",
@@ -684,5 +685,10 @@
   "block.goetydelight.triple_ice_cream": "三色冰淇淋",
   "block.goetydelight.sky_cake": "天空蛋糕",
   "block.goetydelight.sky_cake_b": "天空蛋糕",
+  "block.goetydelight.strawberry_cake": "草莓蛋糕",
+  "item.goetydelight.strawberry_cake_slice": "草莓蛋糕切片",
+  "block.goetydelight.zhumi_cake": "猪咪蛋糕",
+  "item.goetydelight.zhumi_cake_slice": "猪咪草莓蛋糕切片",
+  "item.goetydelight.strawberry": "草莓",
   "tooltip.goetydelight.can_of_candy.candies": "红宝石硬糖：%s，翡翠硬糖：%s，阴影水晶糖：%s"
 }

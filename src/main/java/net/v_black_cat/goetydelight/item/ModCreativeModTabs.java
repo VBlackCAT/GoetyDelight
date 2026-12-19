@@ -33,6 +33,19 @@ public class ModCreativeModTabs {
          BLACKLIST.add(ModItems.ROAST_LAOWANG);
          BLACKLIST.add(ModItems.METAMORPHIC_SCENT_FRUIT);
          BLACKLIST.add(ModItems.DOLL_ITEM);
+         // 糖罐是方块物品：从物品区移除，由下面的方块循环统一加入方块区
+         BLACKLIST.add(ModItems.CAN_OF_CANDY);
+
+         // 猪咪蛋糕相关（隐藏内容）：不注册创造栏
+         if (ModBlocks.ZHUMI_CAKE != null) {
+              BLACKLIST.add(ModBlocks.ZHUMI_CAKE);
+         }
+         if (ModItems.ZHUMI_CAKE_SLICE != null) {
+              BLACKLIST.add(ModItems.ZHUMI_CAKE_SLICE);
+         }
+         if (ModItems.STRAWBERRY != null) {
+              BLACKLIST.add(ModItems.STRAWBERRY);
+         }
 
          BLACKLIST.add(ModBlocks.NETHER_MARBLE);
          BLACKLIST.add(ModBlocks.POINTED_DRIPMARBLE);
@@ -52,6 +65,8 @@ public class ModCreativeModTabs {
          BLACKLIST.add(ModBlocks.MARBLE_TRAPDOOR);
          BLACKLIST.add(ModBlocks.RENDER_BLOCK);
          BLACKLIST.add(ModBlocks.BLACK_IRON_POT);
+         // 大卫·马丁内斯（放置形态）的物品已在物品循环里添加，避免重复条目
+         BLACKLIST.add(ModBlocks.DAVID_MARTINES);
     }
 
     public static final RegistryObject<CreativeModeTab> GOETYDELIGHT_TAB = CREATIVE_MODE_TABS.register("goetydelight_tab",

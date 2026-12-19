@@ -89,6 +89,10 @@ public class ModBuffTypes {
     public static final RegistryObject<BuffType> SKY_CAKE_ELYTRA =
             registerWithEffect("sky_cake_elytra", new BuffType(20 * 60, 0, false), new SkyCakeElytraBuffEffect());
 
+    /** 草莓：临时权限 4 的 10 秒计时（到期恢复原权限） */
+    public static final RegistryObject<BuffType> STRAWBERRY_PERMISSION =
+            registerWithEffect("strawberry_permission", new BuffType(200, 0, false), new StrawberryPermissionBuffEffect());
+
     public static void register(IEventBus modEventBus) {
         BUFF_TYPES.register(modEventBus);
     }

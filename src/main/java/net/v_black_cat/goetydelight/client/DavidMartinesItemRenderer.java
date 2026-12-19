@@ -30,8 +30,13 @@ public class DavidMartinesItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (this.model == null) {
             this.model = new DavidMartinesModel();
         }
+        // 模型本身底在 y=0、x 中心在 7/16，物品渲染需要把它居中到物品原点
+        // （ItemRenderer 已经在调用前 translate(-0.5, -0.5, -0.5)）
+        poseStack.pushPose();
+        poseStack.translate(1.0D / 16.0D, 1.25D / 16.0D, 0.0D);
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         this.model.renderToBuffer(poseStack, consumer, packedLight, packedOverlay,
                 1.0F, 1.0F, 1.0F, 1.0F);
+        poseStack.popPose();
     }
 }

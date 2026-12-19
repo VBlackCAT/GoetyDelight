@@ -80,6 +80,7 @@
   "item.goetydelight.soul_convergence_room": "Soul Convergence Room",
   "item.goetydelight.grape_slush": "Grape Slush",
   "item.goetydelight.david_martines": "David Martinez",
+  "block.goetydelight.david_martines": "David Martinez",
   "tooltip.goetydelight.david_martines.seizure_warning": "WARNING: Contains intense flashing and rapidly changing colours. Not recommended for people with photosensitive epilepsy.",
   "buff.goetydelight.apogee": "Apogee",
   "buff.goetydelight.cyberpsychosis": "Cyberpsychosis",
@@ -683,5 +684,10 @@
   "block.goetydelight.triple_ice_cream": "Triple Ice Cream",
   "block.goetydelight.sky_cake": "Sky Cake",
   "block.goetydelight.sky_cake_b": "Sky Cake",
+  "block.goetydelight.strawberry_cake": "Strawberry Cake",
+  "item.goetydelight.strawberry_cake_slice": "Strawberry Cake Slice",
+  "block.goetydelight.zhumi_cake": "Zhumi Cake",
+  "item.goetydelight.zhumi_cake_slice": "Zhumi Strawberry Cake Slice",
+  "item.goetydelight.strawberry": "Strawberry",
   "tooltip.goetydelight.can_of_candy.candies": "Ruby Hard Candy: %s, Emerald Hard Candy: %s, Shadow Crystal Candy: %s"
 }

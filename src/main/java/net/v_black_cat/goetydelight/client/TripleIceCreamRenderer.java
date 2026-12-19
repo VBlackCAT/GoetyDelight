@@ -14,7 +14,7 @@ import net.v_black_cat.goetydelight.block.TripleIceCreamBlockEntity;
  */
 public class TripleIceCreamRenderer implements BlockEntityRenderer<TripleIceCreamBlockEntity> {
     public static final ResourceLocation TEXTURE =
-            new ResourceLocation("goetydelight", "block/triple_ice_cream");
+            new ResourceLocation("goetydelight", "textures/block/triple_ice_cream.png");
 
     private static TripleIceCreamModel model;
 
@@ -27,7 +27,9 @@ public class TripleIceCreamRenderer implements BlockEntityRenderer<TripleIceCrea
         if (model == null) {
             model = new TripleIceCreamModel();
         }
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        // yepian 组的零厚度叶片是双面的；启用背面剔除后，正反面各用自己那一侧的
+        // 法线/贴图，避免从背面看时因法线朝反而变黑。
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(TEXTURE));
         model.renderToBuffer(pose, consumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 }
