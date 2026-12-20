@@ -654,6 +654,8 @@
   "goetydelight.soul_cage.stop": "停止",
   "goetydelight.soul_cage.status_stopped": "未启动",
   "goetydelight.soul_cage.banned": "目标已禁用",
+  "goetydelight.soul_cage.slot_hint.soul_supply": "添加灵魂供应",
+  "goetydelight.soul_cage.slot_hint.mob_cage": "添加带生物的捕捉笼",
   "goetydelight.configuration.group.soul_cage": "灵魂之笼",
   "goetydelight.configuration.soul_cage.dummy_max_health": "靶子最大生命值",
   "goetydelight.configuration.soul_cage.dummy_max_health.tooltip": "靶子实体的最大生命值。",

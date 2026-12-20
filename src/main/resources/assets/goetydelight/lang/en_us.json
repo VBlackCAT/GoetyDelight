@@ -653,6 +653,8 @@
   "goetydelight.soul_cage.stop": "Stop",
   "goetydelight.soul_cage.status_stopped": "Stopped",
   "goetydelight.soul_cage.banned": "Target banned",
+  "goetydelight.soul_cage.slot_hint.soul_supply": "Add soul supply",
+  "goetydelight.soul_cage.slot_hint.mob_cage": "Add a capture cage containing a mob",
   "goetydelight.configuration.group.soul_cage": "Soul Cage",
   "goetydelight.configuration.soul_cage.dummy_max_health": "Dummy Max Health",
   "goetydelight.configuration.soul_cage.dummy_max_health.tooltip": "Max health of the target dummy entity.",

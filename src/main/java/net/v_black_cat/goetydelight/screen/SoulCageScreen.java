@@ -115,8 +115,28 @@ public class SoulCageScreen extends AbstractContainerScreen<SoulCageMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderSlotHints(graphics, mouseX, mouseY);
         this.renderDropTooltips(graphics, mouseX, mouseY);
         this.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    private void renderSlotHints(GuiGraphics graphics, int mouseX, int mouseY) {
+        int soulX = this.leftPos + SoulCageMenu.SOUL_SLOT_X;
+        int soulY = this.topPos + SoulCageMenu.SOUL_SLOT_Y;
+        if (mouseX >= soulX && mouseX < soulX + 16 && mouseY >= soulY && mouseY < soulY + 16
+                && this.menu.getSlot(SoulCageBlockEntity.SOUL_SLOT).getItem().isEmpty()) {
+            graphics.renderTooltip(this.font, Component.translatable(
+                    "goetydelight.soul_cage.slot_hint.soul_supply"), mouseX, mouseY);
+            return;
+        }
+
+        int mobX = this.leftPos + SoulCageMenu.MOB_SLOT_X;
+        int mobY = this.topPos + SoulCageMenu.MOB_SLOT_Y;
+        if (mouseX >= mobX && mouseX < mobX + 16 && mouseY >= mobY && mouseY < mobY + 16
+                && this.menu.getSlot(SoulCageBlockEntity.MOB_SLOT).getItem().isEmpty()) {
+            graphics.renderTooltip(this.font, Component.translatable(
+                    "goetydelight.soul_cage.slot_hint.mob_cage"), mouseX, mouseY);
+        }
     }
 
     private List<ItemStack> getPreviewDrops() {
