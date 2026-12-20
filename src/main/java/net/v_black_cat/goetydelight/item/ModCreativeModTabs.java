@@ -25,6 +25,33 @@ public class ModCreativeModTabs {
     // 阻止列表 - 包含不应该出现在创造模式标签页的物品
     private static final Set<RegistryObject<?>> BLACKLIST = new HashSet<>();
 
+    /**
+     * 这些物品只应存在于注册表/游戏逻辑中，不应被其他模组扫描注册表后展示。
+     * 除了本地创造栏跳过它们之外，JEI/EMI 和所有创造栏也会统一过滤。
+     */
+    public static boolean isHiddenFromRegistry(Item item) {
+        if (item == null || item == Items.AIR) {
+            return false;
+        }
+        for (RegistryObject<?> entry : BLACKLIST) {
+            if (!entry.isPresent()) {
+                continue;
+            }
+            Object value = entry.get();
+            if (value instanceof Item hiddenItem && hiddenItem == item) {
+                return true;
+            }
+            if (value instanceof Block block && block.asItem() == item) {
+                return true;
+            }
+        }
+        if (GoetyRevelationCompat.IS_LOADED) {
+            return item == RevelationCompatRegistry.SPECTRE_KNIFE.get()
+                    || item == RevelationCompatRegistry.VENOMOUS_SPIDER_KNIFE.get();
+        }
+        return false;
+    }
+
     static {
          BLACKLIST.add(ModItems.MARBLE_OP_SWORD);
          BLACKLIST.add(ModItems.GOETYDELIGHT_ICON);
@@ -52,7 +79,7 @@ public class ModCreativeModTabs {
          BLACKLIST.add(ModBlocks.MARBLE_TRAPDOOR);
          BLACKLIST.add(ModBlocks.RENDER_BLOCK);
          BLACKLIST.add(ModBlocks.BLACK_IRON_POT);
-         // 大卫·马丁内斯（放置形态）的物品已在物品循环里添加，避免重复条目
+         // 大卫·马丁内斯为隐藏物品，方块和物品形态都不展示
          BLACKLIST.add(ModBlocks.DAVID_MARTINES);
     }
 
@@ -67,9 +94,10 @@ public class ModCreativeModTabs {
                             if (item == ModItems.CAN_OF_CANDY) {
                                 return;
                             }
-                            if (item.isPresent() && !BLACKLIST.contains(item)) {
+                            if (item.isPresent()) {
                                 Item itemInstance = item.get();
-                                if (itemInstance != null && itemInstance != Items.AIR) {
+                                if (itemInstance != null && itemInstance != Items.AIR
+                                        && !isHiddenFromRegistry(itemInstance)) {
                                     output.accept(itemInstance);
                                 }
                             }
@@ -95,7 +123,8 @@ public class ModCreativeModTabs {
                             if (block.isPresent() && !BLACKLIST.contains(block)) {
                                 Block blockInstance = block.get();
                                 Item blockItem = blockInstance.asItem();
-                                if (blockItem != null && blockItem != Items.AIR) {
+                                if (blockItem != null && blockItem != Items.AIR
+                                        && !isHiddenFromRegistry(blockItem)) {
                                     output.accept(blockItem);
                                 }
                             }

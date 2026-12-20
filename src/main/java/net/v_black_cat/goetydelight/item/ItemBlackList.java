@@ -8,15 +8,18 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.config.Config;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -60,6 +63,24 @@ public class ItemBlackList {
     public static boolean isBlackListed(Item item) {
         String itemName = BuiltInRegistries.ITEM.getKey(item).toString();
         return isBlackListed(itemName);
+    }
+
+    /**
+     * 阻止其它模组直接扫描物品注册表后把隐藏物品塞进创造栏、JEI 或 EMI。
+     * 同时覆盖配置黑名单与 ModCreativeModTabs 中不应展示的物品。
+     */
+    public static boolean isHiddenFromRegistry(Item item) {
+        return isBlackListed(item) || ModCreativeModTabs.isHiddenFromRegistry(item);
+    }
+
+    public static List<Item> getRegistryHiddenItems() {
+        List<Item> hidden = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (isHiddenFromRegistry(item)) {
+                hidden.add(item);
+            }
+        }
+        return hidden;
     }
 
     public static void addToBlackList(String itemName) {
@@ -120,7 +141,7 @@ public class ItemBlackList {
     @Mod.EventBusSubscriber(modid = GoetyDelight.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class CreativeTabHandler {
 
-        @SubscribeEvent
+        @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void onBuildCreativeModeTabContents(BuildCreativeModeTabContentsEvent event) {
             var tab = event.getTab();
             if (tab == null) return;
@@ -134,7 +155,7 @@ public class ItemBlackList {
 
                 if (!stack.isEmpty()) {
                     Item item = stack.getItem();
-                    if (isBlackListed(item)) {
+                    if (isHiddenFromRegistry(item)) {
                         iterator.remove();
                     }
                 }

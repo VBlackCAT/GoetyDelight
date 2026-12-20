@@ -339,6 +339,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${mc_version}-forge-api:${jei_version}"
     // at runtime, use the full JEI jar for Forge
     modRuntimeOnly "mezz.jei:jei-${mc_version}-forge:${jei_version}"
+    // emi
+    compileOnly "curse.maven:emi-580555:8081375"
+    modRuntimeOnly "curse.maven:emi-580555:8081375"
     modRuntimeOnly "curse.maven:appleskin-248787:4770828" //appleskin-forge-mc1.20.1-2.5.1.jar
     modRuntimeOnly "curse.maven:lendercataclysm-551586:8246047" //L_Enders_Cataclysm-3.31.jar
     modRuntimeOnly "curse.maven:lionfish-api-1001614:8095554" //lionfishapi-3.0.jar
