@@ -2,23 +2,30 @@ package net.v_black_cat.goetydelight.compat.jei;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.block.CursedIngotPotBlockEntity;
 import net.v_black_cat.goetydelight.block.ModBlocks;
 import net.v_black_cat.goetydelight.compat.CompatManager;
 import net.v_black_cat.goetydelight.compat.goetyrevelation.RevelationCompatRegistry;
+import net.v_black_cat.goetydelight.recipe.GreenSugarRecipe;
 import net.v_black_cat.goetydelight.recipe.WorkstationCookingRecipe;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
@@ -134,6 +141,14 @@ public class GoetyDelightJeiPlugin implements IModPlugin {
     }
 
     @Override
+    public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
+        // 翡翠糖粉是 CustomRecipe，JEI 不会把它当成普通无序配方显示；
+        // 注册扩展后它会出现在原版工作台分类里，和 Goety 的贤者之石合成一样。
+        registration.getCraftingCategory().addCategoryExtension(
+                GreenSugarRecipe.class, GreenSugarExtension::new);
+    }
+
+    @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(
                 new ItemStack(ModBlocks.CURSED_INGOT_POT.get()), CURSED_COOKING);
@@ -141,6 +156,31 @@ public class GoetyDelightJeiPlugin implements IModPlugin {
 
         if (CompatManager.isGoetyRevelationLoaded()) {
             ApocCategory.addCatalysts(registration);
+        }
+    }
+
+    private static final class GreenSugarExtension implements ICraftingCategoryExtension {
+        private final GreenSugarRecipe recipe;
+
+        private GreenSugarExtension(GreenSugarRecipe recipe) {
+            this.recipe = recipe;
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper,
+                              IFocusGroup focuses) {
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level == null) {
+                return;
+            }
+            List<List<ItemStack>> inputs = new ArrayList<>();
+            for (Ingredient ingredient : recipe.getIngredients()) {
+                inputs.add(List.of(ingredient.getItems()));
+            }
+            ItemStack result = recipe.getResultItem(level.registryAccess());
+            craftingGridHelper.createAndSetOutputs(builder, List.of(result));
+            // 0x0 让 JEI 使用无序配方布局。
+            craftingGridHelper.createAndSetInputs(builder, inputs, 0, 0);
         }
     }
 
