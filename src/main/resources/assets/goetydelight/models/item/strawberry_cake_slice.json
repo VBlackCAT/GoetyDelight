@@ -2,5 +2,19 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "goetydelight:item/strawberry_cake_slice"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "goetydelight:zhumi": 1
+      },
+      "model": "goetydelight:item/zhumi_cake_slice"
+    },
+    {
+      "predicate": {
+        "goetydelight:strawberry": 1
+      },
+      "model": "goetydelight:item/strawberry"
+    }
+  ]
 }

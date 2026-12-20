@@ -22,6 +22,7 @@ import net.v_black_cat.goetydelight.network.SyncBuffPacket;
 
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.PriorityQueue;
 import java.util.Set;
@@ -151,7 +152,15 @@ public final class BuffSystem {
                 continue;
             }
 
+            // 记住到期前的类型：tickAllAndRemove 只处理服务端数据并调用 onRemove，
+            // 不会自己发包；这里补发移除包，否则客户端会一直保留这层 Buff。
+            Set<ResourceLocation> before = new HashSet<>(buffs.getActiveTypes());
             buffs.tickAllAndRemove(entity, gameTime);
+            for (ResourceLocation typeId : before) {
+                if (!buffs.hasBuff(typeId)) {
+                    syncToClients(entity, typeId, false);
+                }
+            }
             for (ResourceLocation typeId : buffs.getActiveTypes()) {
                 BuffEffect effect = ModBuffTypes.getEffect(typeId);
                 if (effect != null) {

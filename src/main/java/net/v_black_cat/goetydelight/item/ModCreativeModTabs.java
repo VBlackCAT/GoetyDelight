@@ -33,19 +33,6 @@ public class ModCreativeModTabs {
          BLACKLIST.add(ModItems.ROAST_LAOWANG);
          BLACKLIST.add(ModItems.METAMORPHIC_SCENT_FRUIT);
          BLACKLIST.add(ModItems.DOLL_ITEM);
-         // 糖罐是方块物品：从物品区移除，由下面的方块循环统一加入方块区
-         BLACKLIST.add(ModItems.CAN_OF_CANDY);
-
-         // 猪咪蛋糕相关（隐藏内容）：不注册创造栏
-         if (ModBlocks.ZHUMI_CAKE != null) {
-              BLACKLIST.add(ModBlocks.ZHUMI_CAKE);
-         }
-         if (ModItems.ZHUMI_CAKE_SLICE != null) {
-              BLACKLIST.add(ModItems.ZHUMI_CAKE_SLICE);
-         }
-         if (ModItems.STRAWBERRY != null) {
-              BLACKLIST.add(ModItems.STRAWBERRY);
-         }
 
          BLACKLIST.add(ModBlocks.NETHER_MARBLE);
          BLACKLIST.add(ModBlocks.POINTED_DRIPMARBLE);
@@ -76,6 +63,10 @@ public class ModCreativeModTabs {
                     .displayItems((parameters, output) -> {
                         // 添加所有物品，但排除阻止列表中的物品
                         ModItems.ITEMS.getEntries().forEach(item -> {
+                            // 糖罐是 BlockItem：不在物品区显示，由下面的方块循环加入方块区
+                            if (item == ModItems.CAN_OF_CANDY) {
+                                return;
+                            }
                             if (item.isPresent() && !BLACKLIST.contains(item)) {
                                 Item itemInstance = item.get();
                                 if (itemInstance != null && itemInstance != Items.AIR) {

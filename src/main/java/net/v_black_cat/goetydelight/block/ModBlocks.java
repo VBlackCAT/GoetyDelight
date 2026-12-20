@@ -18,6 +18,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.item.ModItems;
+import net.v_black_cat.goetydelight.item.food.StrawberryCakeBlockItem;
 
 import java.util.Arrays;
 import java.util.function.Supplier;
@@ -219,25 +220,17 @@ public class ModBlocks {
                     .noLootTable()
                     .pushReaction(PushReaction.DESTROY)), 1);
 
-    // 草莓蛋糕：7 份，可切/吃（同装了农夫乐事的原版蛋糕）
-    public static final RegistryObject<Block> STRAWBERRY_CAKE = registerBlock("strawberry_cake", () ->
+    // 草莓蛋糕：7 份，可切/吃（同装了农夫乐事的原版蛋糕）。
+    // 猪咪蛋糕是同一个方块/物品的 NBT/状态变种，不再额外注册方块或物品。
+    public static final RegistryObject<Block> STRAWBERRY_CAKE = BLOCKS.register("strawberry_cake", () ->
             new StrawberryCakeBlock(BlockBehaviour.Properties.of()
                     .strength(0.5F)
                     .sound(SoundType.WOOL)
                     .noOcclusion()
                     .noLootTable()
-                    .pushReaction(PushReaction.DESTROY)), 1);
-
-    // 猪咪蛋糕：隐藏变种，仅当游戏里存在名为 TachibanaHikari 的玩家时才注册
-    public static final RegistryObject<Block> ZHUMI_CAKE = net.v_black_cat.goetydelight.util.HiddenPlayerChecker.hasHiddenPlayer()
-            ? registerBlock("zhumi_cake", () ->
-                    new ZhumiCakeBlock(BlockBehaviour.Properties.of()
-                            .strength(0.5F)
-                            .sound(SoundType.WOOL)
-                            .noOcclusion()
-                            .noLootTable()
-                            .pushReaction(PushReaction.DESTROY)), 1)
-            : null;
+                    .pushReaction(PushReaction.DESTROY)));
+    public static final RegistryObject<Item> STRAWBERRY_CAKE_ITEM = ModItems.ITEMS.register("strawberry_cake",
+            () -> new StrawberryCakeBlockItem(STRAWBERRY_CAKE.get(), new Item.Properties().stacksTo(1)));
 
     private static RegistryObject<Block> registerTripleIceCream() {
         RegistryObject<Block> block = BLOCKS.register("triple_ice_cream", () ->

@@ -24,9 +24,9 @@ public class DavidMartinesBlockRenderer implements BlockEntityRenderer<DavidMart
             model = new DavidMartinesModel();
         }
         poseStack.pushPose();
-        // 模型 x 中心在 7/16，平移到方块中心（8/16）；底部本身在 y=0
-        poseStack.translate(1.0D / 16.0D, 0.0D, 0.0D);
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(DavidMartinesItemRenderer.TEXTURE));
+        // 模型坐标与方块碰撞箱都直接使用源模型的 x 4..10 / z 5..11，不再额外平移。
+        // 模型里的玻璃/液体壳是内翻的，必须启用背面剔除，否则外壳会变成不透明杯子。
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutout(DavidMartinesItemRenderer.TEXTURE));
         model.renderToBuffer(poseStack, consumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
     }

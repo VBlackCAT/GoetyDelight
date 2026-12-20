@@ -13,13 +13,15 @@ import net.v_black_cat.goetydelight.bedrock.pojo.FaceUVsItem;
  * 所以改用工作区里的基岩版渲染库（BedrockPart / BedrockCubePerFace），可以精确还原。
  */
 public class DavidMartinesModel extends BedrockModel {
+    // 源 bbmodel 的纹理是 32x32；下面的 UV 已按 1/2 缩放，所以这里用 16 归一化，
+    // 归一化结果与 32x32 源纹理的 UV 一致。
     private static final float TEX = 16.0F;
 
     public DavidMartinesModel() {
         super();
         cube(4.0000F, 0.0000F, 5.0000F, 10.0000F, 1.0000F, 11.0000F, 0.00000F, 0.00000F, 0.00000F, 7.00000F, 0.00000F, 8.00000F, face(0.0000F, 3.0000F, 3.0000F, 3.0000F), face(11.5000F, 6.5000F, 3.0000F, 0.5000F), face(2.5000F, 11.5000F, 3.0000F, 0.5000F), face(11.5000F, 6.0000F, 3.0000F, 0.5000F), face(0.0000F, 0.0000F, 3.0000F, 3.0000F), face(5.5000F, 11.5000F, 3.0000F, 0.5000F));
-        cube(4.0000F, 1.0000F, 5.0000F, 10.0000F, 7.0000F, 11.0000F, 0.00000F, 0.00000F, 0.00000F, 7.00000F, 2.00000F, 8.00000F, face(6.0000F, 3.0000F, 3.0000F, 3.0000F), face(6.0000F, 0.0000F, 3.0000F, 3.0000F), face(3.0000F, 0.0000F, 3.0000F, 3.0000F), face(0.0000F, 6.0000F, 3.0000F, 3.0000F), face(3.0000F, 6.0000F, 3.0000F, 3.0000F), face(3.0000F, 3.0000F, 3.0000F, 3.0000F));
-        cube(4.5000F, 1.5000F, 5.5000F, 9.5000F, 7.5000F, 10.5000F, 0.00000F, 0.00000F, 0.00000F, 6.50000F, 2.50000F, 7.50000F, face(9.0000F, 3.0000F, 2.5000F, 2.5000F), face(9.0000F, 0.0000F, 2.5000F, 3.0000F), face(6.0000F, 6.0000F, 2.5000F, 3.0000F), face(0.0000F, 9.0000F, 2.5000F, 3.0000F), face(2.5000F, 9.0000F, 2.5000F, 2.5000F), face(8.5000F, 6.0000F, 2.5000F, 3.0000F));
+        cube(10.0000F, 7.0000F, 11.0000F, 4.0000F, 1.0000F, 5.0000F, 0.00000F, 0.00000F, 0.00000F, 7.00000F, 2.00000F, 8.00000F, face(6.0000F, 3.0000F, 3.0000F, 3.0000F), face(6.0000F, 0.0000F, 3.0000F, 3.0000F), face(3.0000F, 0.0000F, 3.0000F, 3.0000F), face(0.0000F, 6.0000F, 3.0000F, 3.0000F), face(3.0000F, 6.0000F, 3.0000F, 3.0000F), face(3.0000F, 3.0000F, 3.0000F, 3.0000F));
+        cube(9.5000F, 7.5000F, 10.5000F, 4.5000F, 1.5000F, 5.5000F, 0.00000F, 0.00000F, 0.00000F, 6.50000F, 2.50000F, 7.50000F, face(9.0000F, 3.0000F, 2.5000F, 2.5000F), face(9.0000F, 0.0000F, 2.5000F, 3.0000F), face(6.0000F, 6.0000F, 2.5000F, 3.0000F), face(0.0000F, 9.0000F, 2.5000F, 3.0000F), face(2.5000F, 9.0000F, 2.5000F, 2.5000F), face(8.5000F, 6.0000F, 2.5000F, 3.0000F));
         cube(4.0000F, 7.0000F, 5.0000F, 5.0000F, 8.0000F, 11.0000F, 0.00000F, 0.00000F, 0.00000F, 4.00000F, 7.00000F, 5.00000F, face(8.5000F, 11.5000F, 0.5000F, 3.0000F), face(11.5000F, 7.5000F, 3.0000F, 0.5000F), face(11.5000F, 13.0000F, 0.5000F, 0.5000F), face(12.0000F, 13.0000F, 0.5000F, 0.5000F), face(11.5000F, 8.0000F, 0.5000F, 3.0000F), face(11.5000F, 7.0000F, 3.0000F, 0.5000F));
         cube(9.0000F, 7.0000F, 5.0000F, 10.0000F, 8.0000F, 11.0000F, 0.00000F, 0.00000F, 0.00000F, 9.00000F, 7.00000F, 5.00000F, face(9.5000F, 11.5000F, 0.5000F, 3.0000F), face(11.5000F, 11.0000F, 3.0000F, 0.5000F), face(12.5000F, 13.0000F, 0.5000F, 0.5000F), face(13.0000F, 13.0000F, 0.5000F, 0.5000F), face(9.0000F, 11.5000F, 0.5000F, 3.0000F), face(11.0000F, 11.5000F, 3.0000F, 0.5000F));
         cube(5.0000F, 7.0000F, 5.0000F, 9.0000F, 8.0000F, 6.0000F, 0.00000F, 0.00000F, 0.00000F, 5.00000F, 7.00000F, 4.00000F, face(0.0000F, 13.0000F, 2.0000F, 0.5000F), face(0.5000F, 13.5000F, 0.5000F, 0.5000F), face(9.0000F, 5.5000F, 2.0000F, 0.5000F), face(12.0000F, 12.0000F, 2.0000F, 0.5000F), face(12.0000F, 12.5000F, 2.0000F, 0.5000F), face(0.0000F, 13.5000F, 0.5000F, 0.5000F));
@@ -52,17 +54,30 @@ public class DavidMartinesModel extends BedrockModel {
                      float px, float py, float pz,
                      FaceItem up, FaceItem east, FaceItem north, FaceItem south,
                      FaceItem down, FaceItem west) {
+        // 源模型里玻璃外框和内部液体的两个 cube 的 from 大于 to。
+        // 这里保留负尺寸、不归一化；配合 entityCutout 的背面剔除，
+        // 只会显示玻璃/液体的内壁，从而看到杯子内部。
         BedrockPart part = new BedrockPart();
         part.setPos(px, py, pz);
         part.xRot = (float) Math.toRadians(rx);
         part.yRot = (float) Math.toRadians(ry);
         part.zRot = (float) Math.toRadians(rz);
         part.setInitRotationAngle(part.xRot, part.yRot, part.zRot);
-        // getFace 里 up/down、east/west 互换，传参时再换一次
-        FaceUVsItem faces = new FaceUVsItem(down, east, north, south, up, west);
+        // 基岩版 cube 的侧面顶点顺序和 Java 方块模型相反，侧面 UV 需要旋转 180°；
+        // 上下面的 UV 已按 bbmodel 的原始端点传入，不能再旋转。
+        FaceUVsItem faces = new FaceUVsItem(
+                down, rotate180(east), rotate180(north), rotate180(south),
+                up, rotate180(west));
         part.cubes.add(new BedrockCubePerFace(
                 x0 - px, y0 - py, z0 - pz, x1 - x0, y1 - y0, z1 - z0, 0.0F,
                 TEX, TEX, faces));
         this.shouldRender.add(part);
+    }
+
+    private static FaceItem rotate180(FaceItem item) {
+        float[] uv = item.getUv();
+        float[] size = item.getUvSize();
+        return new FaceItem(new float[]{uv[0] + size[0], uv[1] + size[1]},
+                new float[]{-size[0], -size[1]});
     }
 }

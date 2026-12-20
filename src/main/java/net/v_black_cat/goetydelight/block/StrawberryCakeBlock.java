@@ -23,19 +23,27 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.v_black_cat.goetydelight.item.ModItems;
 import net.v_black_cat.goetydelight.util.HiddenPlayerChecker;
+import net.v_black_cat.goetydelight.util.StrawberryCakeVariants;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static net.v_black_cat.goetydelight.util.TimeConverter.sToTick;
@@ -47,12 +55,17 @@ import static net.v_black_cat.goetydelight.util.TimeConverter.sToTick;
  *   <li>用小刀右键：切下一片「草莓蛋糕切片」，份数 -1（同农夫乐事切蛋糕）；</li>
  *   <li>满 7 份被破坏（工具为小刀）时掉落剩余份数的切片。</li>
  * </ul>
- * 当放置者是 TachibanaHikari 时，放置出来的会是隐藏的「猪咪蛋糕」。
+ * 猪咪蛋糕是同一个方块的隐藏状态（{@code zhumi=true}），不再是独立方块：
+ * 隐藏玩家正常右键放置普通蛋糕，按住 Shift 右键才放置猪咪蛋糕；带
+ * {@code zhumi:1b}（或旧版 {@code CustomModelData:1}）NBT 的蛋糕物品也会放置成猪咪蛋糕。
+ * 方块实体的 {@code zhumi} NBT 字段也会同步回 blockstate，便于用 NBT 编辑器切换模型。
  */
-public class StrawberryCakeBlock extends Block {
+public class StrawberryCakeBlock extends Block implements EntityBlock {
     public static final int MAX_BITES = 6;
     public static final int FULL_SERVINGS = MAX_BITES + 1;
     public static final IntegerProperty BITES = BlockStateProperties.BITES;
+    public static final BooleanProperty ZHUMI = BooleanProperty.create("zhumi");
+    public static final BooleanProperty STRAWBERRY = BooleanProperty.create("strawberry");
     protected static final TagKey<Item> KNIVES =
             TagKey.create(Registries.ITEM, new ResourceLocation("farmersdelight", "tools/knives"));
     /** 2 点饱食度 * 0.75 * 2 = 3 点饱和度 */
@@ -70,25 +83,51 @@ public class StrawberryCakeBlock extends Block {
 
     public StrawberryCakeBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(BITES, 0));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(BITES, 0)
+                .setValue(ZHUMI, false)
+                .setValue(STRAWBERRY, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BITES);
+        builder.add(BITES, ZHUMI, STRAWBERRY);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new StrawberryCakeBlockEntity(pos, state);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                  BlockEntityType<T> type) {
+        if (level.isClientSide || type != ModBlockEntities.STRAWBERRY_CAKE_BE.get()) {
+            return null;
+        }
+        return (BlockEntityTicker<T>) (BlockEntityTicker<StrawberryCakeBlockEntity>) StrawberryCakeBlockEntity::tick;
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Player player = context.getPlayer();
-        if (player != null && HiddenPlayerChecker.isHiddenPlayer(player) && ModBlocks.ZHUMI_CAKE != null) {
-            return ModBlocks.ZHUMI_CAKE.get().defaultBlockState();
+        boolean zhumi = StrawberryCakeVariants.isZhumi(context.getItemInHand());
+        if (!zhumi && player != null && HiddenPlayerChecker.isHiddenPlayer(player)
+                && context.isSecondaryUseActive()) {
+            zhumi = true;
         }
-        return this.defaultBlockState();
+        return this.defaultBlockState()
+                .setValue(ZHUMI, zhumi)
+                .setValue(STRAWBERRY, zhumi);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (state.getValue(ZHUMI)) {
+            int bites = state.getValue(BITES);
+            return Block.box(1.0D, 0.0D, 1.0D, 15.0D, 9.0D, 15.0D - 2.0D * bites);
+        }
         return SHAPE_BY_BITE[state.getValue(BITES)];
     }
 
@@ -108,6 +147,16 @@ public class StrawberryCakeBlock extends Block {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
+        if (state.getValue(ZHUMI) && state.getValue(STRAWBERRY)) {
+            if (level.isClientSide) {
+                return InteractionResult.SUCCESS;
+            }
+            Block.popResource(level, pos, sliceStack(StrawberryCakeVariants.STRAWBERRY, 1));
+            level.setBlock(pos, state.setValue(STRAWBERRY, false), 3);
+            level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+            return InteractionResult.CONSUME;
+        }
         ItemStack held = player.getItemInHand(hand);
         if (held.is(KNIVES)) {
             if (level.isClientSide) {
@@ -130,7 +179,7 @@ public class StrawberryCakeBlock extends Block {
     protected void eatBite(Level level, BlockPos pos, BlockState state, Player player) {
         player.awardStat(Stats.EAT_CAKE_SLICE);
         player.getFoodData().eat(2, SATURATION_MODIFIER);
-        this.applyEatEffects(player);
+        this.applyEatEffects(state, player);
         int bites = state.getValue(BITES);
         level.gameEvent(player, GameEvent.EAT, pos);
         if (bites < MAX_BITES) {
@@ -144,7 +193,8 @@ public class StrawberryCakeBlock extends Block {
 
     /** 用小刀切下一片 */
     protected void takeSlice(Level level, BlockPos pos, BlockState state, Player player) {
-        Block.popResource(level, pos, new ItemStack(this.sliceItem()));
+        int variant = state.getValue(ZHUMI) ? StrawberryCakeVariants.ZHUMI : StrawberryCakeVariants.NORMAL;
+        Block.popResource(level, pos, sliceStack(variant, 1));
         int bites = state.getValue(BITES);
         if (bites < MAX_BITES) {
             level.setBlock(pos, state.setValue(BITES, bites + 1), 3);
@@ -155,21 +205,47 @@ public class StrawberryCakeBlock extends Block {
         player.awardStat(Stats.ITEM_USED.get(player.getMainHandItem().getItem()));
     }
 
-    protected void applyEatEffects(LivingEntity entity) {
-        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, sToTick(15), 1));
+    protected void applyEatEffects(BlockState state, LivingEntity entity) {
+        if (state.getValue(ZHUMI)) {
+            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, sToTick(60), 1));
+            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, sToTick(30), 2));
+        } else {
+            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, sToTick(15), 1));
+        }
     }
 
-    protected Item sliceItem() {
-        return ModItems.STRAWBERRY_CAKE_SLICE.get();
+    private static ItemStack sliceStack(int variant, int count) {
+        ItemStack stack = new ItemStack(ModItems.STRAWBERRY_CAKE_SLICE.get(), count);
+        StrawberryCakeVariants.setVariant(stack, variant);
+        return stack;
     }
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
         ItemStack tool = builder.getOptionalParameter(LootContextParams.TOOL);
         if (tool != null && tool.is(KNIVES)) {
+            List<ItemStack> drops = new ArrayList<>();
             int remaining = FULL_SERVINGS - state.getValue(BITES);
-            return List.of(new ItemStack(this.sliceItem(), remaining));
+            if (remaining > 0) {
+                drops.add(sliceStack(state.getValue(ZHUMI)
+                        ? StrawberryCakeVariants.ZHUMI
+                        : StrawberryCakeVariants.NORMAL, remaining));
+            }
+            if (state.getValue(ZHUMI) && state.getValue(STRAWBERRY)) {
+                drops.add(sliceStack(StrawberryCakeVariants.STRAWBERRY, 1));
+            }
+            return drops;
         }
         return List.of();
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level,
+                                       BlockPos pos, Player player) {
+        ItemStack stack = new ItemStack(this);
+        if (state.getValue(ZHUMI)) {
+            StrawberryCakeVariants.setVariant(stack, StrawberryCakeVariants.ZHUMI);
+        }
+        return stack;
     }
 }

@@ -34,7 +34,7 @@ public class DavidMartinesItemRenderer extends BlockEntityWithoutLevelRenderer {
         // （ItemRenderer 已经在调用前 translate(-0.5, -0.5, -0.5)）
         poseStack.pushPose();
         poseStack.translate(1.0D / 16.0D, 1.25D / 16.0D, 0.0D);
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
         this.model.renderToBuffer(poseStack, consumer, packedLight, packedOverlay,
                 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();

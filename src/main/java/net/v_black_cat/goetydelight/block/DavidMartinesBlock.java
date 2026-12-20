@@ -23,7 +23,7 @@ import java.util.List;
 public class DavidMartinesBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.box(
             4.0D / 16.0D, 0.0D, 5.0D / 16.0D,
-            10.0D / 16.0D, 13.5D / 16.0D, 11.0D / 16.0D);
+            10.0D / 16.0D, 8.0D / 16.0D, 11.0D / 16.0D);
 
     public DavidMartinesBlock(Properties properties) {
         super(properties);

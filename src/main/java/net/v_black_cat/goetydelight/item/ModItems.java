@@ -112,8 +112,6 @@ public class ModItems {
     public static final RegistryObject<Item> GREEN_TEA;
     public static final RegistryObject<Item> GHOST_CAKE_SLICE;
     public static final RegistryObject<Item> STRAWBERRY_CAKE_SLICE;
-    public static final RegistryObject<Item> STRAWBERRY;
-    public static final RegistryObject<Item> ZHUMI_CAKE_SLICE;
     public static final RegistryObject<Item> CAN_OF_CANDY;
     public static final RegistryObject<Item> CRISP_BISCUIT;
     public static final RegistryObject<Item> ROTTEN_CORPSE_MAGGOT_FEAST;
@@ -638,35 +636,13 @@ public class ModItems {
                                 .effect(() -> new MobEffectInstance(ModEffects.HUNTING_DENIAL.get(), sToTick(600), 0), 1.0F)
                                 .build())));
 
-        // 草莓蛋糕切片：2 饱食度 / 3 饱和度，再生 II 15s
+        // 草莓蛋糕切片：2 饱食度 / 3 饱和度，再生 II 15s。
+        // 猪咪蛋糕切片(CustomModelData:1) 和草莓(CustomModelData:2) 是同一个物品的 NBT 变种。
         STRAWBERRY_CAKE_SLICE = ITEMS.register("strawberry_cake_slice",
-                () -> new Item(basicItem().stacksTo(64).food(
+                () -> new StrawberryCakeSliceItem(basicItem().stacksTo(64).food(
                         simpleFoodItemProperties(2, 1.5F)
                                 .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, sToTick(15), 1), 1.0F)
                                 .build())));
-
-        // 以下为猪咪蛋糕相关（隐藏内容）：仅当游戏里存在 TachibanaHikari 时才注册
-        boolean hiddenPlayer = net.v_black_cat.goetydelight.util.HiddenPlayerChecker.hasHiddenPlayer();
-        STRAWBERRY = hiddenPlayer ? ITEMS.register("strawberry",
-                () -> new StrawberryItem(basicItem().stacksTo(64).food(
-                        new FoodProperties.Builder()
-                                .alwaysEat()
-                                .nutrition(0)
-                                .saturationMod(0.0F)
-                                .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, sToTick(300), 14), 1.0F)
-                                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, sToTick(1), 254), 1.0F)
-                                .build()))) : null;
-
-        // 猪咪蛋糕切片：通用抗性 II 1 分钟 + 再生 III 30s（玩家相关效果在 ZhumiCakeSliceItem 里）
-        ZHUMI_CAKE_SLICE = hiddenPlayer ? ITEMS.register("zhumi_cake_slice",
-                () -> new ZhumiCakeSliceItem(basicItem().stacksTo(64).food(
-                        new FoodProperties.Builder()
-                                .alwaysEat()
-                                .nutrition(0)
-                                .saturationMod(0.0F)
-                                .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, sToTick(60), 1), 1.0F)
-                                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, sToTick(30), 2), 1.0F)
-                                .build()))) : null;
         CRISP_BISCUIT = ITEMS.register("crisp_biscuit",
                 () -> new CrispBiscuitItem(basicItem().stacksTo(64).food(
                         simpleFoodItemProperties(9, 6)

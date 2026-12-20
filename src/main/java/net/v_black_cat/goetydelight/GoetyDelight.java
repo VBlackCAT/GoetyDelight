@@ -6,6 +6,8 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -53,6 +55,7 @@ import net.v_black_cat.goetydelight.recipe.ModRecipeTypes;
 import net.v_black_cat.goetydelight.recipe.WorkstationRecipeManager;
 import net.v_black_cat.goetydelight.render.item.DollEntityRender;
 import net.v_black_cat.goetydelight.render.animation.RotationEffectHandler;
+import net.v_black_cat.goetydelight.util.StrawberryCakeVariants;
 
 import net.v_black_cat.goetydelight.ritual.DelightRitualType;
 import net.v_black_cat.goetydelight.screen.*;
@@ -219,13 +222,23 @@ public class GoetyDelight
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.SKY_CAKE.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.SKY_CAKE_B.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.STRAWBERRY_CAKE.get(), RenderType.cutout());
-            if (ModBlocks.ZHUMI_CAKE != null) {
-                ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZHUMI_CAKE.get(), RenderType.cutout());
-            }
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECTOPLASMIC_MELON_BLOCK.get(), RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.BOAT_STUFFED_ROASTED_WARDEN_BlOCK.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ROAST_LAOWANG_BLOCK.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.METAMORPHIC_SCENT_GRASS.get(), RenderType.cutout());
+            // 蛋糕/切片物品模型同时支持语义 NBT 字段（zhumi / strawberry）；
+            // 旧版的 CustomModelData 仍由读取函数兼容。
+            event.enqueueWork(() -> {
+                ItemProperties.register(ModBlocks.STRAWBERRY_CAKE_ITEM.get(),
+                        new ResourceLocation(MODID, "zhumi"),
+                        (stack, level, entity, seed) -> StrawberryCakeVariants.isZhumi(stack) ? 1.0F : 0.0F);
+                ItemProperties.register(ModItems.STRAWBERRY_CAKE_SLICE.get(),
+                        new ResourceLocation(MODID, "zhumi"),
+                        (stack, level, entity, seed) -> StrawberryCakeVariants.isZhumi(stack) ? 1.0F : 0.0F);
+                ItemProperties.register(ModItems.STRAWBERRY_CAKE_SLICE.get(),
+                        new ResourceLocation(MODID, "strawberry"),
+                        (stack, level, entity, seed) -> StrawberryCakeVariants.isStrawberry(stack) ? 1.0F : 0.0F);
+            });
             if (IS_LOADED) {
                 BlockEntityRenderers.register(
                         RevelationCompatRegistry.APOLLYON_CAKE_BE.get(),
