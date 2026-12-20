@@ -193,6 +193,7 @@ public class HiddenPancakeItem extends Item {
     public static boolean isIsHiddenPancakeCopy(ResourceLocation entityId) {
         boolean isHiddenPancakeCopy = false;
         if (entityId.equals(new ResourceLocation("goety:redstone_monstrosity")) ||
+                entityId.equals(new ResourceLocation("goety:grave_monstrosity")) ||
                 entityId.equals(new ResourceLocation("goety_cataclysm:netherite_monstrosity")) ||
                 entityId.equals(new ResourceLocation("goety_cataclysm:ancient_remnant"))
         ){isHiddenPancakeCopy = true;}else {isHiddenPancakeCopy = false;}
