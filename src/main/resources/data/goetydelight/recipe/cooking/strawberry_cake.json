@@ -1,0 +1,32 @@
+{
+  "type": "farmersdelight:cooking",
+  "ingredients": [
+    {
+      "item": "goety:mystic_core"
+    },
+    {
+      "item": "minecraft:chorus_fruit"
+    },
+    {
+      "item": "minecraft:beetroot"
+    },
+    {
+      "tag": "c:drinks/milk"
+    },
+    {
+      "tag": "c:crops/tomato"
+    },
+    {
+      "tag": "c:foods/berry"
+    }
+  ],
+  "container": {
+    "id": "minecraft:cake"
+  },
+  "result": {
+    "id": "goetydelight:strawberry_cake"
+  },
+  "experience": 1.5,
+  "cookingtime": 200,
+  "recipe_book_tab": "misc"
+}

@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.v_black_cat.goetydelight.init.ModItems;
@@ -50,6 +51,30 @@ public class GreenSugarRecipe extends CustomRecipe {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return new ItemStack(ModItems.GREEN_SUGAR.get(), RESULT_COUNT);
+    }
+
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
+        return new ItemStack(ModItems.GREEN_SUGAR.get(), RESULT_COUNT);
+    }
+
+    /**
+     * 提供给 JEI 展示的无序配方原料列表；实际匹配仍由 {@link #matches} 处理。
+     */
+    @Override
+    public NonNullList<Ingredient> getIngredients() {
+        NonNullList<Ingredient> ingredients = NonNullList.create();
+        addIngredient(ingredients, "goety:great_hammer");
+        addIngredient(ingredients, "goety:magic_emerald");
+        addIngredient(ingredients, "goety:jade");
+        return ingredients;
+    }
+
+    private static void addIngredient(NonNullList<Ingredient> ingredients, String id) {
+        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        if (item != null) {
+            ingredients.add(Ingredient.of(item));
+        }
     }
 
     @Override

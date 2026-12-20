@@ -1,0 +1,40 @@
+{
+  "type": "goety:ritual",
+  "ritual_type": "goety:craft",
+  "activation_item": {
+    "item": "goety:black_crystal"
+  },
+  "craftType": "forge",
+  "soulCost": 50,
+  "duration": 10,
+  "ingredients": [
+    {
+      "item": "goety:flame_capture"
+    },
+    {
+      "item": "minecraft:budding_amethyst"
+    },
+    {
+      "item": "goety:awakened_emerald_block"
+    },
+    {
+      "item": "minecraft:armor_stand"
+    },
+    {
+      "item": "minecraft:writable_book"
+    },
+    {
+      "item": "goety:ice_bouquet_trap"
+    },
+    {
+      "item": "goety:cursed_cage"
+    },
+    {
+      "item": "goety:soul_absorber"
+    }
+  ],
+  "result": {
+    "id": "goetydelight:soul_cage",
+    "count": 1
+  }
+}

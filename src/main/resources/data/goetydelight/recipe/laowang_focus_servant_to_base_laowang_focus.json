@@ -1,0 +1,10 @@
+{
+  "type": "goety:cursed_infuser_recipes",
+  "ingredient": {
+    "item": "goetydelight:laowang_focus_servant"
+  },
+  "result": {
+    "id": "goetydelight:laowang_focus"
+  },
+  "cookingTime": 100
+}
