@@ -138,6 +138,7 @@ dependencies {
     implementation "curse.maven:patchouli-306770:7730942"
     implementation "curse.maven:farmers-delight-398521:8083481"
     compileOnly "curse.maven:jade-324717:7545219"
+    implementation "curse.maven:emi-580555:8081408"
 
     runtimeOnly "curse.maven:appleskin-248787:7854442" //appleskin-neoforge-mc1.21-3.0.9.jar
     compileOnly "curse.maven:jei-238222:8417046"

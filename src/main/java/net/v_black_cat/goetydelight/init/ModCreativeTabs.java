@@ -1,10 +1,13 @@
 package net.v_black_cat.goetydelight.init;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -12,9 +15,57 @@ import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.item.CustomDollItem;
 import net.v_black_cat.goetydelight.init.ModBlocks;
 
+import java.util.Set;
+
 public class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GoetyDelight.MODID);
+
+    /**
+     * 这些物品只应存在于注册表/游戏逻辑中，不应被其他模组扫描注册表后展示。
+     * 除了本地创造栏跳过它们之外，JEI/EMI 和所有创造栏也会统一过滤。
+     */
+    private static final Set<String> HIDDEN_REGISTRY_ITEMS = Set.of(
+            "goetydelight:marble_op_sword",
+            "goetydelight:goetydelight_icon",
+            "goetydelight:promotion_hard_candy",
+            "goetydelight:not_anything",
+            "goetydelight:roast_laowang",
+            "goetydelight:metamorphic_scent_fruit",
+            "goetydelight:doll_item",
+            "goetydelight:nether_marble",
+            "goetydelight:pointed_dripmarble",
+            "goetydelight:dripmarble_block",
+            "goetydelight:marble_stairs",
+            "goetydelight:marble_slab",
+            "goetydelight:marble_button",
+            "goetydelight:marble",
+            "goetydelight:marble_pressure_plate",
+            "goetydelight:marble_fence",
+            "goetydelight:marble_wall",
+            "goetydelight:marble_fence_gate",
+            "goetydelight:marble_door",
+            "goetydelight:silt_marble_heavy",
+            "goetydelight:blue_marble",
+            "goetydelight:jungle_marble",
+            "goetydelight:marble_trapdoor",
+            "goetydelight:render_block",
+            "goetydelight:david_martines",
+            "goetydelight:apocalyptium_knife",
+            "goetydelight:venomous_spider_knife",
+            "goetydelight:spectre_knife",
+            "goetydelight:apocalyptium_ingot_brush",
+            "goetydelight:spider_egg_bubble_tea_2",
+            "goetydelight:ascension_mooncake",
+            "goetydelight:apocalyptium_pot"
+    );
+
+    public static boolean isHiddenFromRegistry(Item item) {
+        if (item == null || item == Items.AIR) {
+            return false;
+        }
+        return HIDDEN_REGISTRY_ITEMS.contains(BuiltInRegistries.ITEM.getKey(item).toString());
+    }
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB =
             CREATIVE_MODE_TABS.register("goetydelight_tab", () -> CreativeModeTab.builder()
@@ -63,7 +114,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SHADOW_CRYSTAL_CANDY.get());
                         output.accept(ModItems.GREEN_TEA.get());
                          output.accept(ModItems.GHOST_CAKE_SLICE.get());
-                         output.accept(ModItems.DAVID_MARTINES.get());
+//                         output.accept(ModItems.DAVID_MARTINES.get());
                          output.accept(ModBlocks.GHOST_CAKE.get());
                          output.accept(ModItems.STRAWBERRY_CAKE_SLICE.get());
                          output.accept(ModBlocks.STRAWBERRY_CAKE.get());

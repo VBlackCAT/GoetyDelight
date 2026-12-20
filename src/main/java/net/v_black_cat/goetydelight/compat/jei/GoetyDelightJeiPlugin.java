@@ -12,6 +12,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,13 +26,16 @@ import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.block.CursedIngotPotBlockEntity;
 import net.v_black_cat.goetydelight.compat.CompatManager;
 import net.v_black_cat.goetydelight.init.ModBlocks;
+import net.v_black_cat.goetydelight.item.ItemBlackList;
 import net.v_black_cat.goetydelight.recipe.GreenSugarRecipe;
 import net.v_black_cat.goetydelight.recipe.WorkstationCookingRecipe;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * JEI 分区：
@@ -53,9 +57,42 @@ public class GoetyDelightJeiPlugin implements IModPlugin {
     public static final RecipeType<RecipeHolder<CookingPotRecipe>> APOCALYPTIUM_BRAZIER =
             RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(GoetyDelight.MODID, "apocalyptium_brazier"));
 
+    private IJeiRuntime jeiRuntime;
+
     @Override
     public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(GoetyDelight.MODID, "jei");
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        this.jeiRuntime = runtime;
+        hideRegistryHiddenItems();
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        this.jeiRuntime = null;
+    }
+
+    private void hideRegistryHiddenItems() {
+        if (this.jeiRuntime == null) {
+            return;
+        }
+        Set<Item> hiddenItems = new HashSet<>(ItemBlackList.getRegistryHiddenItems());
+        if (hiddenItems.isEmpty()) {
+            return;
+        }
+        List<ItemStack> hiddenStacks = new ArrayList<>();
+        for (ItemStack stack : this.jeiRuntime.getIngredientManager().getAllItemStacks()) {
+            if (!stack.isEmpty() && hiddenItems.contains(stack.getItem())) {
+                hiddenStacks.add(stack);
+            }
+        }
+        if (!hiddenStacks.isEmpty()) {
+            this.jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(
+                    mezz.jei.api.constants.VanillaTypes.ITEM_STACK, hiddenStacks);
+        }
     }
 
     @Override

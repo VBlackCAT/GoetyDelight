@@ -17,16 +17,16 @@ public class AddCreativeHandler {
             event.accept(ModItems.EXAMPLE_ITEM);
         }
 
-        // 从创造模式标签页移除黑名单物品（对应 1.20.1 ItemBlackList.CreativeTabHandler）
+        // 从创造模式标签页移除隐藏物品（对应 1.20.1 ItemBlackList.CreativeTabHandler）
         List<ItemStack> parentEntries = new ArrayList<>(event.getParentEntries());
         for (ItemStack stack : parentEntries) {
-            if (ItemBlackList.isBlackListed(stack.getItem())) {
+            if (ItemBlackList.isHiddenFromRegistry(stack.getItem())) {
                 event.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             }
         }
         List<ItemStack> searchEntries = new ArrayList<>(event.getSearchEntries());
         for (ItemStack stack : searchEntries) {
-            if (ItemBlackList.isBlackListed(stack.getItem())) {
+            if (ItemBlackList.isHiddenFromRegistry(stack.getItem())) {
                 event.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             }
         }

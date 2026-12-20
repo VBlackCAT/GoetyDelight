@@ -9,10 +9,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.init.ModCommonConfig;
+import net.v_black_cat.goetydelight.init.ModCreativeTabs;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -47,6 +50,24 @@ public class ItemBlackList {
     public static boolean isBlackListed(Item item) {
         String itemName = BuiltInRegistries.ITEM.getKey(item).toString();
         return isBlackListed(itemName);
+    }
+
+    /**
+     * 阻止其它模组直接扫描物品注册表后把隐藏物品塞进创造栏、JEI 或 EMI。
+     * 同时覆盖配置黑名单与 ModCreativeTabs 中不应展示的物品。
+     */
+    public static boolean isHiddenFromRegistry(Item item) {
+        return isBlackListed(item) || ModCreativeTabs.isHiddenFromRegistry(item);
+    }
+
+    public static List<Item> getRegistryHiddenItems() {
+        List<Item> hidden = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (isHiddenFromRegistry(item)) {
+                hidden.add(item);
+            }
+        }
+        return hidden;
     }
 
     public static void addToBlackList(String itemName) {

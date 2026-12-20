@@ -149,6 +149,7 @@ public class HiddenPancakeItem extends ConsumableItem {
 
     public static boolean isIsHiddenPancakeCopy(ResourceLocation entityId) {
         return entityId.equals(ResourceLocation.parse("goety:redstone_monstrosity")) ||
+                entityId.equals(ResourceLocation.parse("goety:grave_monstrosity")) ||
                 entityId.equals(ResourceLocation.parse("goety_cataclysm:netherite_monstrosity")) ||
                 entityId.equals(ResourceLocation.parse("goety_cataclysm:ancient_remnant")) ||
                 entityId.equals(ResourceLocation.parse("goetyawaken:ender_keeper_servant")) ||

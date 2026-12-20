@@ -1,6 +1,7 @@
 package net.v_black_cat.goetydelight;
 
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -78,7 +79,7 @@ public class GoetyDelight {
     private void registerEvents(IEventBus modEventBus) {
         // Mod 总线事件
         modEventBus.addListener(CommonSetupHandler::onCommonSetup);
-        modEventBus.addListener(AddCreativeHandler::onAddCreative);
+        modEventBus.addListener(EventPriority.LOWEST, AddCreativeHandler::onAddCreative);
         modEventBus.addListener(RegisterPayloadHandlersEventHandler::register);
         modEventBus.addListener(ModEntityAttributesHandler::onEntityAttributeCreation);
         modEventBus.addListener(EdibleMarbleHandler::onModifyDefaultComponents);
