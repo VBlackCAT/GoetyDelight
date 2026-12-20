@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "goetydelight:item/strawberry_cake"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "goetydelight:zhumi": 1
+      },
+      "model": "goetydelight:item/zhumi_cake"
+    }
+  ]
+}

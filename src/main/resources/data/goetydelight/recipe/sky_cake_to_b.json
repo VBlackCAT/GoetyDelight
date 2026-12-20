@@ -1,0 +1,10 @@
+{
+  "type": "goety:cursed_infuser_recipes",
+  "ingredient": {
+    "item": "goetydelight:sky_cake"
+  },
+  "result": {
+    "id": "goetydelight:sky_cake_b"
+  },
+  "cookingTime": 100
+}

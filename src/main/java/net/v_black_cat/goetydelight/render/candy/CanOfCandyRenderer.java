@@ -14,6 +14,16 @@ public class CanOfCandyRenderer implements BlockEntityRenderer<CanOfCandyBlockEn
             ResourceLocation.fromNamespaceAndPath("goetydelight", "block/can_of_candy_3");
     public static final ResourceLocation GREEN_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("goetydelight", "block/can_of_candy_1");
+    public static final ResourceLocation SHADOW_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("goetydelight", "block/can_of_candy_4");
+
+    public static ResourceLocation textureFor(CandyType type) {
+        return switch (type) {
+            case RED -> RED_TEXTURE;
+            case GREEN -> GREEN_TEXTURE;
+            case SHADOW -> SHADOW_TEXTURE;
+        };
+    }
 
     public CanOfCandyRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -28,7 +38,7 @@ public class CanOfCandyRenderer implements BlockEntityRenderer<CanOfCandyBlockEn
                 continue;
             }
             CanOfCandySlots.Slot slot = CanOfCandySlots.SLOTS[i];
-            CandyCubeRenderer.renderSlot(pose, buffer, type == CandyType.RED ? RED_TEXTURE : GREEN_TEXTURE,
+            CandyCubeRenderer.renderSlot(pose, buffer, textureFor(type),
                     slot.minX(), slot.minY(), slot.minZ(), slot.maxX(), slot.maxY(), slot.maxZ(),
                     slot.rotX(), slot.rotY(), slot.rotZ(), slot.originX(), slot.originY(), slot.originZ(),
                     slot.uvs(), packedLight);

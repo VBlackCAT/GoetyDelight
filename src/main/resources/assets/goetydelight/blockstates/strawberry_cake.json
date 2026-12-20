@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "bites=0,zhumi=false,strawberry=false": {
+      "model": "goetydelight:block/strawberry_cake_0"
+    },
+    "bites=0,zhumi=false,strawberry=true": {
+      "model": "goetydelight:block/strawberry_cake_0"
+    },
+    "bites=0,zhumi=true,strawberry=false": {
+      "model": "goetydelight:block/zhumi_cake_0_0"
+    },
+    "bites=0,zhumi=true,strawberry=true": {
+      "model": "goetydelight:block/zhumi_cake_0_1"
+    },
+    "bites=1,zhumi=false,strawberry=false": {
+      "model": "goetydelight:block/strawberry_cake_1"
+    },
+    "bites=1,zhumi=false,strawberry=true": {
+      "model": "goetydelight:block/strawberry_cake_1"
+    },
+    "bites=1,zhumi=true,strawberry=false": {
+      "model": "goetydelight:block/zhumi_cake_1_0"
+    },
+    "bites=1,zhumi=true,strawberry=true": {
+      "model": "goetydelight:block/zhumi_cake_1_1"
+    },
+    "bites=2,zhumi=false,strawberry=false": {
+      "model": "goetydelight:block/strawberry_cake_2"
+    },
+    "bites=2,zhumi=false,strawberry=true": {
+      "model": "goetydelight:block/strawberry_cake_2"
+    },
+    "bites=2,zhumi=true,strawberry=false": {
+      "model": "goetydelight:block/zhumi_cake_2_0"
+    },
+    "bites=2,zhumi=true,strawberry=true": {
+      "model": "goetydelight:block/zhumi_cake_2_1"
+    },
+    "bites=3,zhumi=false,strawberry=false": {
+      "model": "goetydelight:block/strawberry_cake_3"
+    },
+    "bites=3,zhumi=false,strawberry=true": {
+      "model": "goetydelight:block/strawberry_cake_3"
+    },
+    "bites=3,zhumi=true,strawberry=false": {
+      "model": "goetydelight:block/zhumi_cake_3_0"
+    },
+    "bites=3,zhumi=true,strawberry=true": {
+      "model": "goetydelight:block/zhumi_cake_3_1"
+    },
+    "bites=4,zhumi=false,strawberry=false": {
+      "model": "goetydelight:block/strawberry_cake_4"
+    },
+    "bites=4,zhumi=false,strawberry=true": {
+      "model": "goetydelight:block/strawberry_cake_4"
+    },
+    "bites=4,zhumi=true,strawberry=false": {
+      "model": "goetydelight:block/zhumi_cake_4_0"
+    },
+    "bites=4,zhumi=true,strawberry=true": {
+      "model": "goetydelight:block/zhumi_cake_4_1"
+    },
+    "bites=5,zhumi=false,strawberry=false": {
+      "model": "goetydelight:block/strawberry_cake_5"
+    },
+    "bites=5,zhumi=false,strawberry=true": {
+      "model": "goetydelight:block/strawberry_cake_5"
+    },
+    "bites=5,zhumi=true,strawberry=false": {
+      "model": "goetydelight:block/zhumi_cake_5_0"
+    },
+    "bites=5,zhumi=true,strawberry=true": {
+      "model": "goetydelight:block/zhumi_cake_5_1"
+    },
+    "bites=6,zhumi=false,strawberry=false": {
+      "model": "goetydelight:block/strawberry_cake_6"
+    },
+    "bites=6,zhumi=false,strawberry=true": {
+      "model": "goetydelight:block/strawberry_cake_6"
+    },
+    "bites=6,zhumi=true,strawberry=false": {
+      "model": "goetydelight:block/zhumi_cake_6_0"
+    },
+    "bites=6,zhumi=true,strawberry=true": {
+      "model": "goetydelight:block/zhumi_cake_6_1"
+    }
+  }
+}

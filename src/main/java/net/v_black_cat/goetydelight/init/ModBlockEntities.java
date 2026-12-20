@@ -17,6 +17,9 @@ import net.v_black_cat.goetydelight.block.RenderBlockEntity;
 import net.v_black_cat.goetydelight.block.ShadeStoveBlockEntity;
 import net.v_black_cat.goetydelight.block.CursedIngotPotBlockEntity;
 import net.v_black_cat.goetydelight.block.SoulCageBlockEntity;
+import net.v_black_cat.goetydelight.block.TripleIceCreamBlockEntity;
+import net.v_black_cat.goetydelight.block.DavidMartinesBlockEntity;
+import net.v_black_cat.goetydelight.block.StrawberryCakeBlockEntity;
 import net.v_black_cat.goetydelight.events.DollRegisterEventHandler;
 
 import java.util.ArrayList;
@@ -62,6 +65,15 @@ public class ModBlockEntities {
                     SoulCageBlockEntity::new,
                     ModBlocks.SOUL_CAGE.get()
             ).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TripleIceCreamBlockEntity>> TRIPLE_ICE_CREAM_BE =
+            BLOCK_ENTITIES.register("triple_ice_cream", () -> BlockEntityType.Builder.of(
+                    TripleIceCreamBlockEntity::new, ModBlocks.TRIPLE_ICE_CREAM.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DavidMartinesBlockEntity>> DAVID_MARTINES_BE =
+            BLOCK_ENTITIES.register("david_martines", () -> BlockEntityType.Builder.of(
+                    DavidMartinesBlockEntity::new, ModBlocks.DAVID_MARTINES.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StrawberryCakeBlockEntity>> STRAWBERRY_CAKE_BE =
+            BLOCK_ENTITIES.register("strawberry_cake", () -> BlockEntityType.Builder.of(
+                    StrawberryCakeBlockEntity::new, ModBlocks.STRAWBERRY_CAKE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CustomDollBlockEntity>> DOLL_BLOCK =
             BLOCK_ENTITIES.register("custom_doll", () -> {

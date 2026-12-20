@@ -1,0 +1,25 @@
+{
+  "type": "farmersdelight:cooking",
+  "ingredients": [
+    {
+      "item": "goetydelight:green_sugar"
+    },
+    {
+      "item": "goetydelight:green_sugar"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "goety:ice_cube"
+    }
+  ],
+  "result": {
+    "id": "goetydelight:green_candy"
+  },
+  "experience": 1.2,
+  "cookingtime": 200
+}

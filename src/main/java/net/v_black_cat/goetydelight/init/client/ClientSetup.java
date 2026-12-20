@@ -30,6 +30,8 @@ import net.v_black_cat.goetydelight.screen.NightStoveScreen;
 import net.v_black_cat.goetydelight.screen.ShadeStoveScreen;
 import net.v_black_cat.goetydelight.screen.SoulCageScreen;
 import net.v_black_cat.goetydelight.block.SoulCageRenderer;
+import net.v_black_cat.goetydelight.client.TripleIceCreamRenderer;
+import net.v_black_cat.goetydelight.client.DavidMartinesBlockRenderer;
 import net.v_black_cat.goetydelight.entities.TargetDummyEntity;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 
@@ -83,5 +85,7 @@ public class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.BAKAHAOZI_BE.get(), CustomDollRender::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CAN_OF_CANDY_BE.get(), CanOfCandyRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SOUL_CAGE_BE.get(), SoulCageRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TRIPLE_ICE_CREAM_BE.get(), TripleIceCreamRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DAVID_MARTINES_BE.get(), DavidMartinesBlockRenderer::new);
     }
 }

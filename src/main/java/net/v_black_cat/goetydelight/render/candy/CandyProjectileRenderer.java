@@ -5,7 +5,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import net.v_black_cat.goetydelight.block.CandyType;
 import net.v_black_cat.goetydelight.entities.CandyProjectile;
 
 public class CandyProjectileRenderer extends EntityRenderer<CandyProjectile> {
@@ -20,8 +19,7 @@ public class CandyProjectileRenderer extends EntityRenderer<CandyProjectile> {
         pose.scale(0.6F, 0.6F, 0.6F);
         pose.translate(0.0F, 0.05F, 0.0F);
         CandyCubeRenderer.renderBox(pose, buffer,
-                entity.getCandyType() == CandyType.RED
-                        ? CanOfCandyRenderer.RED_TEXTURE : CanOfCandyRenderer.GREEN_TEXTURE,
+                CanOfCandyRenderer.textureFor(entity.getCandyType()),
                 -0.125F, -0.125F, -0.125F, 0.125F, 0.125F, 0.125F,
                 CandyCubeRenderer.CUBE_UVS, packedLight);
         pose.popPose();
@@ -30,7 +28,6 @@ public class CandyProjectileRenderer extends EntityRenderer<CandyProjectile> {
 
     @Override
     public ResourceLocation getTextureLocation(CandyProjectile entity) {
-        return entity.getCandyType() == CandyType.RED
-                ? CanOfCandyRenderer.RED_TEXTURE : CanOfCandyRenderer.GREEN_TEXTURE;
+        return CanOfCandyRenderer.textureFor(entity.getCandyType());
     }
 }

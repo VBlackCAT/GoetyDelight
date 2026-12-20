@@ -5,6 +5,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.v_black_cat.goetydelight.network.handler.ClientClickAirPayloadHandler;
 import net.v_black_cat.goetydelight.network.payload.ClientClickAirPayload;
 import net.v_black_cat.goetydelight.network.payload.CageActionPayload;
+import net.v_black_cat.goetydelight.network.payload.DashPayload;
+import net.v_black_cat.goetydelight.network.payload.SkyCakeBoostPacket;
 
 public class ModPayloadHandlers {
     private static final String VERSION = "1";
@@ -19,5 +21,7 @@ public class ModPayloadHandlers {
                 ClientClickAirPayloadHandler::handle
         );
         registrar.playToServer(CageActionPayload.TYPE, CageActionPayload.STREAM_CODEC, CageActionPayload::handle);
+        registrar.playToServer(DashPayload.TYPE, DashPayload.STREAM_CODEC, DashPayload::handle);
+        registrar.playToServer(SkyCakeBoostPacket.TYPE, SkyCakeBoostPacket.STREAM_CODEC, SkyCakeBoostPacket::handle);
     }
 }

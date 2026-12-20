@@ -10,6 +10,10 @@ import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.buff.BuffType;
 import net.v_black_cat.goetydelight.buff.effect.BuffEffect;
 import net.v_black_cat.goetydelight.buff.effect.impl.*;
+import net.v_black_cat.goetydelight.buff.effect.impl.ApogeeBuffEffect;
+import net.v_black_cat.goetydelight.buff.effect.impl.CyberpsychosisBuffEffect;
+import net.v_black_cat.goetydelight.buff.effect.impl.SkyCakeElytraBuffEffect;
+import net.v_black_cat.goetydelight.buff.effect.impl.SkyCakeStormBuffEffect;
 
 import java.util.*;
 
@@ -87,6 +91,16 @@ public class ModBuffTypes {
     // MinionBoost 比较特殊，使用 stackable = true，amplifier 代表累计层数
     public static final DeferredHolder<BuffType, BuffType> MINION_BOOST =
             registerWithEffect("minion_boost", new BuffType(-1, 1, true), new MinionBoostBuffEffect());
+    public static final DeferredHolder<BuffType, BuffType> APOGEE =
+            registerWithEffect("apogee", new BuffType(20 * 30, 0, false), new ApogeeBuffEffect());
+    public static final DeferredHolder<BuffType, BuffType> CYBERPSYCHOSIS =
+            registerWithEffect("cyberpsychosis", new BuffType(20 * 30, 0, false), new CyberpsychosisBuffEffect());
+    public static final DeferredHolder<BuffType, BuffType> SKY_CAKE_STORM_LIFT =
+            registerWithEffect("sky_cake_storm_lift", new BuffType(100, 0, false), new SkyCakeStormBuffEffect());
+    public static final DeferredHolder<BuffType, BuffType> SKY_CAKE_ELYTRA =
+            registerWithEffect("sky_cake_elytra", new BuffType(20 * 60, 0, false), new SkyCakeElytraBuffEffect());
+    public static final DeferredHolder<BuffType, BuffType> STRAWBERRY_PERMISSION =
+            registerWithEffect("strawberry_permission", new BuffType(200, 0, false), new StrawberryPermissionBuffEffect());
 
     public static void register(IEventBus modEventBus) {
         BUFF_TYPES.register(modEventBus);

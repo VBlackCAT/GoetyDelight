@@ -59,6 +59,15 @@ public class ModCreativeTabs {
                         output.accept(ModItems.PARASITIZED_WARDEN.get());
                         output.accept(ModItems.RUBY_HARD_CANDY.get());
                         output.accept(ModItems.GREEN_CANDY.get());
+                        output.accept(ModItems.GREEN_SUGAR.get());
+                        output.accept(ModItems.SHADOW_CRYSTAL_CANDY.get());
+                        output.accept(ModItems.GREEN_TEA.get());
+                         output.accept(ModItems.GHOST_CAKE_SLICE.get());
+                         output.accept(ModItems.DAVID_MARTINES.get());
+                         output.accept(ModBlocks.GHOST_CAKE.get());
+                         output.accept(ModItems.STRAWBERRY_CAKE_SLICE.get());
+                         output.accept(ModBlocks.STRAWBERRY_CAKE.get());
+                          output.accept(ModItems.TRIPLE_ICE_CREAM.get());
                         output.accept(ModItems.ECTOPLASM_JELLY.get());
                         output.accept(ModItems.WHITE_SHARK_SUGAR_PACK.get());
                         output.accept(ModItems.SUNSHINE_SUGAR_BUN.get());

@@ -13,6 +13,7 @@ import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.bus.api.IEventBus;
@@ -35,6 +36,7 @@ import static vectorwing.farmersdelight.common.registry.ModItems.basicItem;
 import vectorwing.farmersdelight.common.item.KnifeItem;
 import vectorwing.farmersdelight.common.item.ConsumableItem;
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.minToTick;
+import static net.v_black_cat.goetydelight.util.TickConverterUtil.sToTick;
 
 public class ModItems {
     // 创建专属于物品的 DeferredRegister，使用模组主类的 MODID
@@ -115,6 +117,13 @@ public class ModItems {
     public static final DeferredItem<Item> BONE_LORD_ASH_RICE;
     public static final DeferredItem<Item> RUBY_HARD_CANDY;
     public static final DeferredItem<Item> GREEN_CANDY;
+    public static final DeferredItem<Item> GREEN_SUGAR;
+    public static final DeferredItem<Item> SHADOW_CRYSTAL_CANDY;
+    public static final DeferredItem<Item> GREEN_TEA;
+    public static final DeferredItem<Item> GHOST_CAKE_SLICE;
+    public static final DeferredItem<Item> DAVID_MARTINES;
+    public static final DeferredItem<Item> STRAWBERRY_CAKE_SLICE;
+    public static final DeferredItem<Item> TRIPLE_ICE_CREAM;
     public static final DeferredItem<Item> CRISP_BISCUIT;
     public static final DeferredItem<Item> ROTTEN_CORPSE_MAGGOT_FEAST;
     public static final DeferredItem<Item> CORPSE_MAGGOT;
@@ -674,7 +683,30 @@ public class ModItems {
                                 .effect(() -> new MobEffectInstance(
                                         com.Polarice3.Goety.common.effects.GoetyEffects.VENOMOUS_HANDS,
                                         minToTick(5), 0), 1.0F)
-                                .build())));
+                                 .build())));
+         GREEN_SUGAR = ITEMS.register("green_sugar", () -> new ConsumableItem(basicItem().stacksTo(64)
+                .food(simpleFoodItemProperties(1, 2.0F)
+                        .effect(() -> new MobEffectInstance(vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT, 200, 0), 1.0F)
+                        .effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1), 1.0F).build())));
+        SHADOW_CRYSTAL_CANDY = ITEMS.register("shadow_crystal_candy", () -> new ShadowCrystalCandyItem(
+                basicItem().stacksTo(16).rarity(Rarity.UNCOMMON).food(new FoodProperties.Builder().alwaysEdible()
+                        .nutrition(0).saturationModifier(0.0F)
+                        .effect(() -> new MobEffectInstance(com.Polarice3.Goety.common.effects.GoetyEffects.CHILL_HIDE, sToTick(120), 1), 1.0F)
+                        .effect(() -> new MobEffectInstance(com.Polarice3.Goety.common.effects.GoetyEffects.CURSED, sToTick(1), 0), 1.0F)
+                        .effect(() -> new MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, sToTick(5), 3), 1.0F)
+                        .build())));
+        GREEN_TEA = ITEMS.register("green_tea", () -> new NoGlassBottleDrinkItem(basicItem().stacksTo(64)
+                .food(simpleFoodItemProperties(4, 6.0F).build())));
+        GHOST_CAKE_SLICE = ITEMS.register("ghost_cake_slice", () -> new GhostCakeSliceItem(basicItem().stacksTo(64)
+                .food(simpleFoodItemProperties(2, 4.0F).build())));
+        DAVID_MARTINES = ITEMS.register("david_martines", () -> new DavidMartinesItem(ModBlocks.DAVID_MARTINES.get(),
+                basicItem().stacksTo(16).food(simpleFoodItemProperties(4, 2.0F).build())));
+         STRAWBERRY_CAKE_SLICE = ITEMS.register("strawberry_cake_slice", () -> new StrawberryCakeSliceItem(basicItem().stacksTo(64)
+                 .food(simpleFoodItemProperties(2, 1.5F)
+                         .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 15 * 20, 1), 1.0F)
+                         .build())));
+        TRIPLE_ICE_CREAM = ITEMS.register("triple_ice_cream", () -> new net.v_black_cat.goetydelight.item.food.TripleIceCreamItem(
+                ModBlocks.TRIPLE_ICE_CREAM.get(), basicItem().stacksTo(1)));
 
         ROAST_LAOWANG_EAR = ITEMS.register("roast_laowang_ear",
                 () -> new ConsumableItem(basicItem().stacksTo(16).rarity(Rarity.COMMON).craftRemainder(Items.BOWL)

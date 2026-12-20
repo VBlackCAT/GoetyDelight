@@ -42,5 +42,8 @@ public class ModItemBlockRender {
                 ModBlocks.CAN_OF_CANDY.get(),
                 ChunkRenderTypeSet.of(RenderType.translucent())
         );
+        ItemBlockRenderTypes.setRenderLayer(ModBlocks.SKY_CAKE.get(), ChunkRenderTypeSet.of(RenderType.cutout()));
+        ItemBlockRenderTypes.setRenderLayer(ModBlocks.SKY_CAKE_B.get(), ChunkRenderTypeSet.of(RenderType.cutout()));
+        ItemBlockRenderTypes.setRenderLayer(ModBlocks.STRAWBERRY_CAKE.get(), ChunkRenderTypeSet.of(RenderType.cutout()));
     }
 }

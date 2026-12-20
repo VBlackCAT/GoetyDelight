@@ -15,13 +15,19 @@
         "SummonSpellMixin",
         "WightSpawnerMixin",
         "LivingEntityBuffMixin",
-        "ServerGamePacketListenerImplMixin"
+        "ServerGamePacketListenerImplMixin",
+        "EntityTickRateMixin",
+        "ServerLevelTickRateMixin",
+        "CakeBlockMixin",
+        "ItemSkyCakeElytraMixin",
+        "LightningBoltMixin"
     ],
     "client": [
         "BookContentResourceListenerLoaderMixin",
         "ItemRendererMixin",
         "PlayerSkinMixin",
-        "ScreenMixin"
+        "ScreenMixin",
+        "ClientLevelTickRateMixin"
     ],
     "injectors": {
         "defaultRequire": 1

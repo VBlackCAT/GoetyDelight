@@ -185,10 +185,10 @@ public class SoulCageScreen extends AbstractContainerScreen<SoulCageMenu> {
         LivingEntity entity = this.getPreviewEntity();
         if (entity != null) {
             float entitySize = Math.max(0.5F, Math.max(entity.getBbHeight(), entity.getBbWidth()));
-            int entityScale = Mth.clamp((int) (44.0F / entitySize), 4, 30);
+            int entityScale = Mth.clamp((int) (36.0F / entitySize), 4, 24);
             InventoryScreen.renderEntityInInventoryFollowsMouse(graphics,
                     x + 116, y + 30, x + 164, y + 94, entityScale,
-                    (float) (x + 140) - mouseX, (float) (y + 82) - mouseY, partialTick, entity);
+                    (float) (x + 140) - mouseX, (float) (y + 62) - mouseY, partialTick, entity);
         } else {
             graphics.drawCenteredString(this.font, Component.translatable("goetydelight.soul_cage.no_target"),
                     x + 140, y + 46, 0x776A86);

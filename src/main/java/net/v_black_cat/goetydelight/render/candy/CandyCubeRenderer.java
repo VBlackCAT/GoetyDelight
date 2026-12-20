@@ -13,11 +13,22 @@ import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Matrix4f;
 
 public final class CandyCubeRenderer {
+    /**
+     * UVs of one complete candy cube inside the 16x16 candy sprite.
+     * The sprite stores the six faces as 4x4 cells (a triangle-shaped net at 0,0-12,12),
+     * ordered down, up, north, south, west, east - the same order as {@code renderBox}.
+     */
     public static final float[][] CUBE_UVS = new float[][]{
             {8, 0, 12, 4}, {0, 8, 4, 12}, {0, 0, 4, 4},
             {4, 0, 8, 4}, {4, 4, 8, 8}, {0, 4, 4, 8}
     };
 
+    /**
+     * Edge length (in block-model units) that every candy cube is drawn at.
+     * can_of_candy.bbmodel mixed 4x4x4 and 2x2x2 cubes, so the slots alone produce candies of
+     * different sizes; drawing is normalised to this single edge length around each slot centre
+     * (the bottom row's centres are at y=2, so a 2-unit cube still stands on the y=1 floor).
+     */
     public static final float CANDY_EDGE = 2.0F;
 
     private CandyCubeRenderer() {
@@ -76,10 +87,16 @@ public final class CandyCubeRenderer {
                              float x2, float y2, float z2, float x3, float y3, float z3,
                              float[] uv, float nx, float ny, float nz,
                              TextureAtlasSprite sprite, int light, int overlay) {
+        // 1.21.1 的 TextureAtlasSprite#getU(float)/getV(float) 接收归一化坐标（0..1），
+        // 这里的 UV 是 16x16 贴图像素坐标，所以必须先除以 16。
         float u0 = uv == null ? 0.0F : sprite.getU(uv[0] / 16.0F);
         float v0 = uv == null ? 0.0F : sprite.getV(uv[1] / 16.0F);
         float u1 = uv == null ? 1.0F : sprite.getU(uv[2] / 16.0F);
         float v1 = uv == null ? 1.0F : sprite.getV(uv[3] / 16.0F);
+        // Minecraft culls back faces for RenderType.entityCutout (front face = counter-clockwise
+        // when viewed from outside). The corners below are listed clockwise when seen from
+        // outside, so emit them in reverse order, otherwise the cube is drawn inside-out and the
+        // player sees the inner side of the opposite faces.
         vertex(consumer, matrix, x3, y3, z3, u0, v1, nx, ny, nz, light, overlay);
         vertex(consumer, matrix, x2, y2, z2, u1, v1, nx, ny, nz, light, overlay);
         vertex(consumer, matrix, x1, y1, z1, u1, v0, nx, ny, nz, light, overlay);

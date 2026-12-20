@@ -18,6 +18,7 @@ import net.v_black_cat.goetydelight.block.*;
 import net.v_black_cat.goetydelight.item.CanOfCandyBlockItem;
 import net.v_black_cat.goetydelight.item.CursedIngotPotItem;
 import net.v_black_cat.goetydelight.item.SoulCageBlockItem;
+import net.v_black_cat.goetydelight.item.food.StrawberryCakeBlockItem;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
@@ -65,6 +66,12 @@ public class ModBlocks {
     public static final DeferredBlock<Block> CAN_OF_CANDY;
     public static final DeferredBlock<Block> SOUL_CAGE;
     public static final DeferredBlock<Block> SOUL_CAGE_SHUA;
+    public static final DeferredBlock<Block> GHOST_CAKE;
+    public static final DeferredBlock<Block> TRIPLE_ICE_CREAM;
+    public static final DeferredBlock<Block> DAVID_MARTINES;
+    public static final DeferredBlock<Block> SKY_CAKE;
+    public static final DeferredBlock<Block> SKY_CAKE_B;
+    public static final DeferredBlock<Block> STRAWBERRY_CAKE;
 
     public static final DeferredBlock<Block> ROTTEN_CORPSE_MAGGOT_FEAST_BLOCK;
     public static final DeferredBlock<Block> VOID_GEL_JELLY_BLOCK;
@@ -178,6 +185,26 @@ public class ModBlocks {
                         .noLootTable()
                         .isViewBlocking(ModBlocks::never)
                         .isSuffocating(ModBlocks::never)));
+
+        GHOST_CAKE = registerBlock("ghost_cake", () -> new GhostCakeBlock(BlockBehaviour.Properties.of()
+                .strength(0.5F).sound(SoundType.WOOL).noOcclusion().noLootTable()
+                .pushReaction(PushReaction.DESTROY)), 1);
+        TRIPLE_ICE_CREAM = registerBlockWithoutBlockItem("triple_ice_cream", () -> new TripleIceCreamBlock(BlockBehaviour.Properties.of()
+                .strength(0.5F).sound(SoundType.WOOL).noOcclusion().noLootTable()
+                .pushReaction(PushReaction.DESTROY)));
+        DAVID_MARTINES = registerBlockWithoutBlockItem("david_martines", () -> new DavidMartinesBlock(BlockBehaviour.Properties.of()
+                .strength(0.5F).sound(SoundType.GLASS).noOcclusion().noLootTable()
+                .pushReaction(PushReaction.DESTROY)));
+        SKY_CAKE = registerBlock("sky_cake", () -> new SkyCakeBlock(BlockBehaviour.Properties.of()
+                .strength(0.5F).sound(SoundType.WOOL).noOcclusion().noLootTable()
+                .pushReaction(PushReaction.DESTROY)), 1);
+        SKY_CAKE_B = registerBlock("sky_cake_b", () -> new SkyCakeBlock(BlockBehaviour.Properties.of()
+                .strength(0.5F).sound(SoundType.WOOL).noOcclusion().noLootTable()
+                .pushReaction(PushReaction.DESTROY)), 1);
+        STRAWBERRY_CAKE = registerBlock("strawberry_cake", () -> new StrawberryCakeBlock(BlockBehaviour.Properties.of()
+                .strength(0.5F).sound(SoundType.WOOL).noOcclusion().noLootTable()
+                .pushReaction(PushReaction.DESTROY)),
+                (block, properties) -> new StrawberryCakeBlockItem(block, properties.stacksTo(1)));
 
         CURSED_INGOT_POT = registerBlock("cursed_ingot_pot",
         () -> new CursedIngotPotBlock(BlockBehaviour.Properties.of()

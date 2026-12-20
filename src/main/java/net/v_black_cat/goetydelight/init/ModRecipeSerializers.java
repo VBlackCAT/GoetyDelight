@@ -14,6 +14,7 @@ import net.v_black_cat.goetydelight.recipe.PotionAmplifierRecipe;
 import net.v_black_cat.goetydelight.recipe.CanOfCandyEmptyRecipe;
 import net.v_black_cat.goetydelight.recipe.CanOfCandyRecipe;
 import net.v_black_cat.goetydelight.recipe.WorkstationCookingRecipe;
+import net.v_black_cat.goetydelight.recipe.GreenSugarRecipe;
 
 public class ModRecipeSerializers {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
@@ -45,6 +46,8 @@ public class ModRecipeSerializers {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<WorkstationCookingRecipe>> WORKSTATION_COOKING =
             RECIPE_SERIALIZERS.register("workstation_cooking", WorkstationCookingRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GreenSugarRecipe>> GREEN_SUGAR =
+            RECIPE_SERIALIZERS.register("green_sugar", () -> new SimpleCraftingRecipeSerializer<>(GreenSugarRecipe::new));
 
     public static void register(IEventBus modEventBus) {
         RECIPE_SERIALIZERS.register(modEventBus);

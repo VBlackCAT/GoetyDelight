@@ -153,15 +153,18 @@ public class CanOfCandyBlockItem extends BlockItem {
         super.appendHoverText(stack, context, tooltip, flag);
         int red = 0;
         int green = 0;
+        int shadow = 0;
         for (CandyType type : getCandies(stack)) {
             if (type == CandyType.RED) {
                 red++;
             } else if (type == CandyType.GREEN) {
                 green++;
+            } else if (type == CandyType.SHADOW) {
+                shadow++;
             }
         }
-        if (red + green > 0) {
-            tooltip.add(Component.translatable("tooltip.goetydelight.can_of_candy.candies", red, green));
+        if (red + green + shadow > 0) {
+            tooltip.add(Component.translatable("tooltip.goetydelight.can_of_candy.candies", red, green, shadow));
         }
     }
 }

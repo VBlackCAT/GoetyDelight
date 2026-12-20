@@ -1,23 +1,15 @@
 package net.v_black_cat.goetydelight.item.food;
 
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
 
-public class GreenCandyItem extends Item {
+/**
+ * 翡翠硬糖（原绿糖果）。
+ * <p>
+ * 食用效果（3 饱食度 / 4.5 饱和度 / 90s 滋养 / 120s 迅捷 II / 60s 法术精通 I）
+ * 由 {@code ModItems} 里的 FoodProperties 统一提供，这里不再额外加效果。
+ */
+public class GreenCandyItem extends ConsumableItem {
     public GreenCandyItem(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        ItemStack result = super.finishUsingItem(stack, level, entity);
-        if (!level.isClientSide) {
-            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 15, 0));
-        }
-        return result;
     }
 }

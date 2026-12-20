@@ -356,8 +356,10 @@ public class ModFoods {
                 .build();
 
         GREEN_CANDY = new FoodProperties.Builder()
-                .nutrition(6).saturationModifier(0.6667F).alwaysEdible()
-                .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, minToTick(1), 0), 1.0F)
+                .nutrition(3).saturationModifier(0.75F).alwaysEdible()
+                .effect(() -> new MobEffectInstance(vectorwing.farmersdelight.common.registry.ModEffects.NOURISHMENT, sToTick(90), 0), 1.0F)
+                .effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, sToTick(120), 1), 1.0F)
+                .effect(() -> new MobEffectInstance(ModEffects.SPELL_MASTERY, sToTick(60), 0), 1.0F)
                 .build();
 
         CRISP_BISCUIT = new FoodProperties.Builder()
