@@ -67,6 +67,11 @@ public class ActiveEntityVisualEffect {
         return data.contains(START_GAME_TIME, Tag.TAG_LONG) ? data.getLong(START_GAME_TIME) : -1L;
     }
 
+    /** 服务端全局 tick 时间，用于跨维度稳定判定到期。 */
+    public long startServerTick() {
+        return data.contains("StartServerTick", Tag.TAG_LONG) ? data.getLong("StartServerTick") : -1L;
+    }
+
     /**
      * 播放进度（0 = 刚开始，1 = 结束）。
      *

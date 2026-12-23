@@ -10,6 +10,7 @@
         "DarkAltarBlockEntityMixin",
         "EntityVisualEffectMixin",
         "ItemStackMixin",
+        "IngredientTagValueMixin",
         "LivingEntityAccessor",
         "MobMixin",
         "SummonSpellMixin",

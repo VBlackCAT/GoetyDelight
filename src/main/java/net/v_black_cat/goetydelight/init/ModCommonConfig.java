@@ -6,18 +6,14 @@ import java.util.stream.Collectors;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.v_black_cat.goetydelight.GoetyDelight;
 
 /**
  * 通用配置：客户端与服务端都必须一致、且不随存档变化的条目（否则会出现两端表现不一致）。
  * <p>
  * 对应配置文件：goetydelight-common.toml
  */
-@EventBusSubscriber(modid = GoetyDelight.MODID)
 public class ModCommonConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
@@ -48,8 +44,7 @@ public class ModCommonConfig {
     }
 
     // ==================== 事件监听 ====================
-    @SubscribeEvent
-    static void onLoad(final ModConfigEvent event) {
+    public static void onLoad(final ModConfigEvent event) {
         // 只处理本配置的事件：客户端/服务端/启动项各有自己的配置，混在一起会在未加载时读值报错
         if (event.getConfig().getSpec() != SPEC) {
             return;

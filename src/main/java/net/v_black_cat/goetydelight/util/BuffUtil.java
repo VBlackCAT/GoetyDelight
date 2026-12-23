@@ -61,7 +61,7 @@ public class BuffUtil {
             int oldAmplifier = buffs.getTotalAmplifier(typeId);
             BuffEffect oldEffect = ModBuffTypes.getEffect(typeId);
             if (oldEffect != null) {
-                oldEffect.onRemove(entity, oldAmplifier);
+                oldEffect.onReplace(entity, oldAmplifier);
             }
         }
 

@@ -135,7 +135,10 @@ public class ShadeStoveBlockEntity extends BaseContainerBlockEntity implements W
 
     @Override
     public void clearContent() {
-        items.clear();
+        for (int i = 0; i < items.size(); i++) {
+            items.set(i, ItemStack.EMPTY);
+        }
+        setChanged();
     }
 
     @Override

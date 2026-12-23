@@ -95,6 +95,11 @@ public class ApogeeBuffEffect implements BuffEffect {
         }
     }
 
+    @Override
+    public void onReplace(LivingEntity entity, int amplifier) {
+        TickRateManager.clear(entity);
+    }
+
     /**
      * 远地点结束 -> 赛博精神病（30 秒）。延迟到 tick 末尾，避免在 Buff 遍历期间修改 map。
      */

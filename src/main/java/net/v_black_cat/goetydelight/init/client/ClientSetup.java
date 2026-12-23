@@ -3,12 +3,8 @@ package net.v_black_cat.goetydelight.init.client;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.PigRenderer;
 import net.minecraft.client.resources.PlayerSkin;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.compat.curios.CuriosCompat;
 import net.v_black_cat.goetydelight.entities.ghostfarmer.GhostFarmerModel;
 import net.v_black_cat.goetydelight.entities.ghostfarmer.GhostFarmerRenderer;
@@ -35,10 +31,8 @@ import net.v_black_cat.goetydelight.client.DavidMartinesBlockRenderer;
 import net.v_black_cat.goetydelight.entities.TargetDummyEntity;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 
-@EventBusSubscriber(modid = GoetyDelight.MODID, value = Dist.CLIENT)
 public class ClientSetup {
 
-    @SubscribeEvent
     public static void registerMenuScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.NIGHT_STOVE.get(), NightStoveScreen::new);
         event.register(ModMenuTypes.SHADE_STOVE.get(), ShadeStoveScreen::new);
@@ -46,7 +40,6 @@ public class ClientSetup {
         event.register(ModMenuTypes.SOUL_CAGE.get(), SoulCageScreen::new);
     }
 
-    @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         // 物品栏/BEWLR 用的模型层（背部渲染层直接用物品模型，不需要额外的实体层）
         event.registerLayerDefinition(
@@ -57,7 +50,6 @@ public class ClientSetup {
         event.registerLayerDefinition(ModLayerDefinitions.SOUL_LICH, SoulLichModel::createBodyLayer);
     }
 
-    @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         for (PlayerSkin.Model skin : event.getSkins()) {
             var renderer = event.getSkin(skin);
@@ -68,7 +60,6 @@ public class ClientSetup {
         CuriosCompat.addEntityLayers(event);
     }
 
-    @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.GHOST_FARMER.get(), GhostFarmerRenderer::new);
         event.registerEntityRenderer(ModEntities.PIG_SERVANT.get(), PigRenderer::new);

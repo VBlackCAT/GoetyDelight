@@ -6,13 +6,13 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.v_black_cat.goetydelight.events.ClientSetupHandler;
 import net.v_black_cat.goetydelight.events.RegisterClientExtensionsEventHandler;
+import net.v_black_cat.goetydelight.init.client.ClientSetup;
 import net.v_black_cat.goetydelight.render.test.ModShaderReg;
 import net.v_black_cat.goetydelight.visual.client.EntityVisualEffectRenderDispatcher;
 import net.v_black_cat.goetydelight.visual.client.ScreenSpaceDepthEffectPostProcessor;
@@ -27,6 +27,10 @@ public class GoetyDelightClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         // 手动注册客户端设置事件监听器
+        modEventBus.addListener(ClientSetup::registerMenuScreens);
+        modEventBus.addListener(ClientSetup::registerLayerDefinitions);
+        modEventBus.addListener(ClientSetup::addLayers);
+        modEventBus.addListener(ClientSetup::registerRenderers);
         modEventBus.addListener(ClientSetupHandler::onClientSetup);
         modEventBus.addListener(ClientSetupHandler::onRegisterClientReloadListeners);
         modEventBus.addListener(RegisterClientExtensionsEventHandler::onRegisterClientExtensions);
@@ -37,8 +41,6 @@ public class GoetyDelightClient {
                 throw new IllegalStateException("Failed to register Goety Delight shaders", exception);
             }
         });
-        modEventBus.addListener((RegisterClientReloadListenersEvent event) ->
-                event.registerReloadListener(ScreenSpaceDepthEffectPostProcessor.reloadListener()));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,
                 EntityVisualEffectRenderDispatcher::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,

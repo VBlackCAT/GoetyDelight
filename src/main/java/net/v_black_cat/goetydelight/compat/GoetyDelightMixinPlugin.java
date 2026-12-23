@@ -20,6 +20,9 @@ public final class GoetyDelightMixinPlugin implements IMixinConfigPlugin {
             MIXIN_PACKAGE + ".BookContentResourceListenerLoaderMixin", "patchouli"
     );
 
+    private static final String LOG_EMPTY_INGREDIENT_TAGS_MIXIN =
+            MIXIN_PACKAGE + ".IngredientTagValueMixin";
+
     @Override
     public void onLoad(String mixinPackage) {
     }
@@ -31,6 +34,9 @@ public final class GoetyDelightMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (LOG_EMPTY_INGREDIENT_TAGS_MIXIN.equals(mixinClassName)) {
+            return readBooleanFromStartup("logEmptyIngredientTags", false);
+        }
         String modId = MIXIN_REQUIREMENTS.get(mixinClassName);
         return modId == null || isModPresent(modId);
     }

@@ -11,7 +11,6 @@ import net.v_black_cat.goetydelight.buff.effect.BuffEffect;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class ActiveBuffs implements INBTSerializable<CompoundTag> {
 
@@ -19,9 +18,6 @@ public class ActiveBuffs implements INBTSerializable<CompoundTag> {
     private final Map<ResourceLocation, List<BuffInstance>> buffs = new LinkedHashMap<>();
     // 放大器缓存：避免每次计算时 stream 遍历
     private final Map<ResourceLocation, Integer> amplifierCache = new HashMap<>();
-
-    // ==================== 全局计数器 ====================
-    public static final AtomicInteger ACTIVE_ENTITY_COUNT = new AtomicInteger(0);
 
     // ==================== 缓存更新辅助 ====================
     private void updateCache(ResourceLocation typeId) {
@@ -44,15 +40,13 @@ public class ActiveBuffs implements INBTSerializable<CompoundTag> {
 
     // ==================== 核心 API ====================
 
-    /** 添加 Buff 实例。若类型不可叠加，则覆盖原有实例。 当从无到有时，全局计数器增加。 */
+    /** 添加 Buff 实例。若类型不可叠加，则覆盖原有实例。 */
     public void addBuff(ResourceLocation typeId, int duration, int amplifier) {
         // 先用 containsKey 排除未知 id（旧存档残留、客户端/服务端版本不一致等），
         // 不能直接 get() —— 注册表对未知 id 会走默认值回落，默认值配置出错时会直接 NPE。
         if (typeId == null || !ModBuffTypes.BUFF_REGISTRY.containsKey(typeId)) return;
         BuffType type = ModBuffTypes.BUFF_REGISTRY.get(typeId);
         if (type == null) return;
-
-        boolean wasEmpty = buffs.isEmpty();
 
         if (!type.stackable()) {
             buffs.remove(typeId);
@@ -64,19 +58,13 @@ public class ActiveBuffs implements INBTSerializable<CompoundTag> {
 
         updateCache(typeId);
 
-        if (wasEmpty && !buffs.isEmpty()) {
-            ACTIVE_ENTITY_COUNT.incrementAndGet();
-        }
     }
 
-    /** 移除指定类型的所有 Buff 实例。 如果清空则全局计数器递减。 */
+    /** 移除指定类型的所有 Buff 实例。 */
     public void removeBuff(ResourceLocation typeId) {
         if (buffs.containsKey(typeId) && !buffs.get(typeId).isEmpty()) {
             buffs.remove(typeId);
             amplifierCache.remove(typeId);
-            if (buffs.isEmpty()) {
-                ACTIVE_ENTITY_COUNT.decrementAndGet();
-            }
         }
     }
 
@@ -116,18 +104,16 @@ public class ActiveBuffs implements INBTSerializable<CompoundTag> {
         return buffs.isEmpty();
     }
 
-    /** 清除所有 Buff，并递减全局计数器。 */
+    /** 清除所有 Buff。 */
     public void clear() {
         if (!buffs.isEmpty()) {
             buffs.clear();
             amplifierCache.clear();
-            ACTIVE_ENTITY_COUNT.decrementAndGet();
         }
     }
 
     // ==================== Tick 更新 ====================
     public boolean tickAllAndRemove(LivingEntity entity) {
-        boolean wasEmpty = buffs.isEmpty();
         boolean changed = false;
 
         Iterator<Map.Entry<ResourceLocation, List<BuffInstance>>> it = buffs.entrySet().iterator();
@@ -161,10 +147,6 @@ public class ActiveBuffs implements INBTSerializable<CompoundTag> {
             }
         }
 
-        boolean nowEmpty = buffs.isEmpty();
-        if (!wasEmpty && nowEmpty) {
-            ACTIVE_ENTITY_COUNT.decrementAndGet();
-        }
         return changed;
     }
 
@@ -209,10 +191,6 @@ public class ActiveBuffs implements INBTSerializable<CompoundTag> {
         }
         // 重建缓存
         rebuildCache();
-        // 如果反序列化后有数据但计数器为0，修正（因为反序列化时 addBuff 未触发递增）
-        if (!buffs.isEmpty() && ACTIVE_ENTITY_COUNT.get() == 0) {
-            ACTIVE_ENTITY_COUNT.incrementAndGet();
-        }
     }
 
     /** 用于网络同步的快照，与完整 NBT 相同（但可重写以裁剪数据）。 */

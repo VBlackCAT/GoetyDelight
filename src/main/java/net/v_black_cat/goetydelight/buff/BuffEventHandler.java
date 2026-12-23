@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.attachment.AttachmentSync;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.v_black_cat.goetydelight.buff.IBuffHolder;
 import net.v_black_cat.goetydelight.buff.effect.BuffEffect;
 import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
@@ -17,12 +18,15 @@ public class BuffEventHandler {
             return;
         }
 
-        if (ActiveBuffs.ACTIVE_ENTITY_COUNT.get() == 0) {
-            return;
-        }
-
-        ActiveBuffs buffs = BuffUtil.getBuffs(living);
-        if (buffs == null || buffs.isEmpty()) {
+        IBuffHolder holder = (IBuffHolder) living;
+        ActiveBuffs buffs = holder.goetydelight$getActiveBuffs();
+        if (buffs == null) {
+            buffs = living.getExistingDataOrNull(ModAttachments.ACTIVE_BUFFS);
+            if (buffs == null || buffs.isEmpty()) {
+                return;
+            }
+            holder.goetydelight$setActiveBuffs(buffs);
+        } else if (buffs.isEmpty()) {
             return;
         }
 

@@ -11,6 +11,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import vectorwing.farmersdelight.client.recipebook.CookingPotRecipeBookTab;
@@ -40,9 +41,20 @@ public final class WorkstationRecipeManager {
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
-        RecipeManager recipeManager = event.getServer().getRecipeManager();
-        HolderLookup.Provider registries = event.getServer().registryAccess();
+        convert(event.getServer().getRecipeManager(), event.getServer().registryAccess());
+    }
 
+    /**
+     * 数据包同步前执行转换，覆盖服务端启动后的首次同步以及 /reload 后的再次同步。
+     * 此时标签已经由 updateRegistryTags() 绑定到注册表，配方原料解析不会再拿到空标签。
+     */
+    @SubscribeEvent
+    public static void onDatapackSync(OnDatapackSyncEvent event) {
+        var server = event.getPlayerList().getServer();
+        convert(server.getRecipeManager(), server.registryAccess());
+    }
+
+    private static void convert(RecipeManager recipeManager, HolderLookup.Provider registries) {
         List<RecipeHolder<?>> convertedRecipes = new ArrayList<>();
         Set<ResourceLocation> ids = new HashSet<>();
         boolean changed = false;
