@@ -1,6 +1,8 @@
 
 # License
 
+## Assets
+
 **ALL RIGHTS RESERVED**
 
 Copyright (C) 2026 Goetydelight art and models contributors
