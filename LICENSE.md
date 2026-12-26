@@ -1,15 +1,13 @@
 
 # License
 
-## Assets
-
 **ALL RIGHTS RESERVED**
 
-Copyright (C) 2026 
+Copyright (C) 2026 Goetydelight art and models contributors
 
-For the purposes of this notice, “Assets” means all original assets made for this mod, including but not limited to textures, item models, block models, blockstates, model JSON/geometry/animation files, and other visual or model assets. “Rights Holder” means the owner of the relevant Asset.
+For the purposes of this notice, “Assets” means all original assets made for this mod, including but not limited to textures, item models, block models, blockstates, model JSON/geometry/animation files, and other visual or model assets. “Rights Holder” means the owner of the relevant Asset; for textures and models (including item/block models and model JSON/geometry/animation files), “Rights Holder” means the author of the corresponding texture or model.
 
-Without the Rights Holder's permission, any use of the Assets for AI training or direct verbatim copying into other projects is strictly prohibited.
+Without prior permission from the corresponding Rights Holder—and, for textures and models, from the author of the corresponding texture or model—no Asset may be used for AI training. Without the Rights Holder's permission, direct verbatim copying of the Assets into other projects is strictly prohibited.
 
 Tracing or other secondary adaptations of the Assets are permitted, but only for use within this project (i.e., this mod). Such adaptations may not be distributed independently or used in any other project. Proper attribution to the original Asset source must be clearly given, and no claim of originality may be made.
 
