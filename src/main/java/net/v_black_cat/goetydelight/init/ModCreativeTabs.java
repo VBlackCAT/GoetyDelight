@@ -206,6 +206,8 @@ public class ModCreativeTabs {
                         //刷怪蛋
                         output.accept(ModItems.GHOST_FARMER_SPAWN_EGG.get());
                         output.accept(ModItems.PIG_SERVANT_SPAWN_EGG.get());
+                        //杂项物品
+                        output.accept(ModItems.BOAT_PLATE.get());
                         //卷轴
                         output.accept(ModItems.VIZIERS_COOKBOOK.get());
                         // 种子

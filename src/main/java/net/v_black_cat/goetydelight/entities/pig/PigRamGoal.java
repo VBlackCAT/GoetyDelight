@@ -39,7 +39,7 @@ final class PigRamGoal extends Goal {
         target = pig.getTarget();
         ticks = 0;
         destination = null;
-        pig.playSound(SoundEvents.GOAT_PREPARE_RAM);
+        pig.playSound(SoundEvents.EMPTY);
     }
 
     @Override
@@ -75,7 +75,7 @@ final class PigRamGoal extends Goal {
                 pig.doHurtTarget(target);
                 float force = pig.isBaby() ? GoatAi.BABY_RAM_KNOCKBACK_FORCE : GoatAi.ADULT_RAM_KNOCKBACK_FORCE;
                 target.knockback(speed * force, -direction.x, -direction.z);
-                pig.playSound(SoundEvents.GOAT_RAM_IMPACT);
+                pig.playSound(SoundEvents.EMPTY);
             }
             target = null;
         } else if (pig.horizontalCollision || pig.getNavigation().isDone()) {

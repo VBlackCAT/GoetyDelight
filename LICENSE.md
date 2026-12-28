@@ -7,7 +7,7 @@
 
 Copyright (C) 2026 Goetydelight art and models contributors
 
-For the purposes of this notice, “Assets” means all original assets made for this mod, including but not limited to textures, item models, block models, blockstates, model JSON/geometry/animation files, and other visual or model assets. “Rights Holder” means the owner of the relevant Asset; for textures and models (including item/block models and model JSON/geometry/animation files), “Rights Holder” means the author of the corresponding texture or model.
+For the purposes of this notice, “Assets” means all original assets made for this mod, including but not limited to textures, item models, block models, blockstates, model JSON/geometry/animation files, structure NBT files, structure templates, jigsaw/structure JSON files, template pools, and other building or structure-related data assets, and other visual, model, or structure assets. “Rights Holder” means the owner of the relevant Asset; for textures and models (including item/block models and model JSON/geometry/animation files), “Rights Holder” means the author of the corresponding texture or model; for structure NBT files, structure templates, jigsaw/structure JSON files, template pools, and other building or structure-related assets, “Rights Holder” means the author of the corresponding structure or building asset.
 
 Without prior permission from the corresponding Rights Holder—and, for textures and models, from the author of the corresponding texture or model—no Asset may be used for AI training. Without the Rights Holder's permission, direct verbatim copying of the Assets into other projects is strictly prohibited.
 
@@ -15,7 +15,7 @@ Tracing or other secondary adaptations of the Assets are permitted, but only for
 
 If the adapted work is used for commercial purposes, separate written permission from the Rights Holder is required.
 
-Special Exception: Textures and models from this mod (including item/block models and model JSON files) may be uploaded to the mod's dedicated page on MC百科 (https://www.mcmod.cn/class/22582.html) solely for use as icons, entry illustrations, or other wiki-related display purposes. They may not be offered as standalone downloadable asset packs or reused outside the wiki. Such use shall not be deemed a violation of the above terms.
+Special Exception: Textures, models, and structure/building assets from this mod (including item/block models, model JSON files, structure NBT files, structure templates, jigsaw/structure JSON files, and template pools) may be uploaded to the mod's dedicated page on MC百科 (https://www.mcmod.cn/class/22582.html) solely for use as icons, entry illustrations, structure previews, or other wiki-related display purposes. They may not be offered as standalone downloadable asset packs or reused outside the wiki. Such use shall not be deemed a violation of the above terms.
 
 ## Code
 
