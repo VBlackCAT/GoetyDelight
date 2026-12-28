@@ -50,7 +50,10 @@ public final class HealthModifyEvents {
     public static float firePreSetHealth(LivingEntity entity, @Nullable DamageSource source, float health) {
         PreSetHealthEvent event = new PreSetHealthEvent(entity, source, health);
         MinecraftForge.EVENT_BUS.post(event);
-        return clamp(entity, event.getHealth());
+        // 试验假人等实体用当前血量减去 setHealth 参数来统计伤害，需保留溢出部分。
+        // 原版 setHealth 在实际写入血量时会将负值归零。
+        float result = event.getHealth();
+        return Float.isFinite(result) ? Math.min(result, entity.getMaxHealth()) : 0.0F;
     }
 
     /**

@@ -17,7 +17,7 @@ import javax.annotation.Nullable;
  * {@link #setAmount(float)}；不要在监听器里再次调用 {@code entity.setHealth(...)}，
  * 否则会重新进入本事件。</p>
  *
- * <p>最终血量会被 clamp 到 {@code [0, maxHealth]}，因此伤害量不会把血量压到负数。</p>
+ * <p>溢出伤害可使传给 {@code setHealth} 的值为负。原版在写入时将血量限制在 {@code [0, maxHealth]}。</p>
  */
 public class PreSetHealthEvent extends Event {
 
