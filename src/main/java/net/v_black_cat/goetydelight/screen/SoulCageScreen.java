@@ -65,6 +65,7 @@ public class SoulCageScreen extends AbstractContainerScreen<SoulCageMenu> {
                 button -> this.sendAction(CageActionPayload.ACTION_TOGGLE_DUMMY, 0), false);
         this.recordsButton = this.addButton("records", CONTENT_X, 43, 89,
                 button -> this.openRecords(), false);
+        this.recordsButton.setTooltip(Tooltip.create(message("records.tooltip")));
         this.claimXpButton = this.addButton("claim_xp", 103, 43, 69,
                 button -> this.sendAction(CageActionPayload.ACTION_CLAIM_EXPERIENCE, 0), false);
 
@@ -98,12 +99,22 @@ public class SoulCageScreen extends AbstractContainerScreen<SoulCageMenu> {
 
     private void refreshButtons() {
         SoulCageBlockEntity cage = this.menu.getBlockEntity();
-        this.dummyButton.setMessage(message(this.menu.getDataValue(10) != 0 ? "dummy_on" : "dummy_off"));
+        String dummyAction = this.menu.getDataValue(10) != 0 ? "dummy_on" : "dummy_off";
+        updateButton(this.dummyButton, message(dummyAction), message(dummyAction + ".tooltip"));
         this.recordsButton.setMessage(message("records", this.menu.getDataValue(11)));
         int experience = cage.getStoredExperience();
-        this.claimXpButton.setMessage(message("claim_xp", experience));
+        updateButton(this.claimXpButton, message("claim_xp", experience),
+                experience > 0 ? message("claim_xp.tooltip", experience) : message("claim_xp.empty_tooltip"));
         this.claimXpButton.active = experience > 0;
-        this.startButton.setMessage(message(cage.isRunning() ? "stop" : "start"));
+        String runningAction = cage.isRunning() ? "stop" : "start";
+        updateButton(this.startButton, message(runningAction), message(runningAction + ".tooltip"));
+    }
+
+    private static void updateButton(Button button, Component label, Component description) {
+        if (button.getTooltip() == null || !button.getMessage().equals(label)) {
+            button.setMessage(label);
+            button.setTooltip(Tooltip.create(description));
+        }
     }
 
     @Override

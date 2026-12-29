@@ -1,28 +1,38 @@
 package net.v_black_cat.goetydelight.screen;
 
+import net.minecraft.client.InputType;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.v_black_cat.goetydelight.block.SoulCageBlockEntity;
 import net.v_black_cat.goetydelight.screen.SoulCageGui.CageButton;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 import java.util.Locale;
 
 public class SoulCageRecordsScreen extends Screen {
-    private static final int PANEL_WIDTH = 258;
-    private static final int PANEL_HEIGHT = 138;
+    private static final int MAX_PANEL_WIDTH = 300;
+    private static final int MAX_PANEL_HEIGHT = 220;
+    private static final int PADDING = 10;
+    private static final int LIST_TOP = 42;
+    private static final int LIST_BOTTOM_MARGIN = 30;
+    private static final int LIST_FRAME_INSET = 1;
+    private static final int ROW_HEIGHT = 24;
+    private static final int ATTACKER_OFFSET = 28;
+    private static final int DAMAGE_INSET = 7;
     private static final Component NO_VALUE = Component.literal("—");
 
     private final Screen parent;
     private final List<SoulCageBlockEntity.AttackRecord> records;
-    private int page;
-    private CageButton previous;
-    private CageButton next;
+    private AttackList attackList;
     private int left;
     private int top;
-    private Component clippedText;
+    private int panelWidth;
+    private int panelHeight;
 
     public SoulCageRecordsScreen(Screen parent, List<SoulCageBlockEntity.AttackRecord> records) {
         super(SoulCageScreen.message("records.title"));
@@ -32,79 +42,65 @@ public class SoulCageRecordsScreen extends Screen {
 
     @Override
     protected void init() {
-        this.left = (this.width - PANEL_WIDTH) / 2;
-        this.top = (this.height - PANEL_HEIGHT) / 2;
-        if (this.records.size() > 1) {
-            int buttonY = this.top + PANEL_HEIGHT - 24;
-            this.previous = this.addRenderableWidget(new CageButton(this.left + 10, buttonY,
-                    20, 17, Component.literal("<"), button -> this.changePage(-1), false));
-            this.next = this.addRenderableWidget(new CageButton(this.left + 142, buttonY,
-                    20, 17, Component.literal(">"), button -> this.changePage(1), false));
-            this.changePage(0);
-        }
-        this.addRenderableWidget(new CageButton(this.left + PANEL_WIDTH - 74, this.top + PANEL_HEIGHT - 24,
-                64, 17, Component.translatable("gui.done"), button -> this.onClose(), true));
-    }
+        this.setFocused(null);
+        this.setDragging(false);
+        this.panelWidth = Math.min(MAX_PANEL_WIDTH, this.width - 2 * PADDING);
+        this.panelHeight = Math.min(MAX_PANEL_HEIGHT, this.height - 2 * PADDING);
+        this.left = (this.width - this.panelWidth) / 2;
+        this.top = (this.height - this.panelHeight) / 2;
 
-    private void changePage(int offset) {
-        this.page = Mth.clamp(this.page + offset, 0, this.records.size() - 1);
-        this.previous.active = this.page > 0;
-        this.next.active = this.page < this.records.size() - 1;
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.clippedText = null;
-        super.render(graphics, mouseX, mouseY, partialTick);
-        if (this.clippedText != null) {
-            SoulCageGui.renderTextTooltip(graphics, this.font, this.clippedText, mouseX, mouseY);
+        if (!this.records.isEmpty()) {
+            double scrollAmount = this.attackList == null ? 0.0 : this.attackList.getScrollAmount();
+            this.attackList = this.addRenderableWidget(new AttackList());
+            this.attackList.setScrollAmount(scrollAmount);
         }
+        this.addRenderableWidget(new CageButton(this.left + this.panelWidth - PADDING - 64,
+                this.top + this.panelHeight - 24, 64, 17, Component.translatable("gui.done"),
+                button -> this.onClose(), true));
     }
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        SoulCageGui.panel(graphics, this.left, this.top, PANEL_WIDTH, PANEL_HEIGHT);
-        graphics.fill(this.left + 1, this.top + 1, this.left + PANEL_WIDTH - 1, this.top + 3, 0xFF8E62B5);
-        graphics.drawString(this.font, SoulCageGui.fit(this.font, this.title, PANEL_WIDTH - 20),
-                this.left + 10, this.top + 10, SoulCageGui.ACCENT, false);
+        int right = this.left + this.panelWidth - PADDING;
+        int contentLeft = this.left + PADDING;
+        SoulCageGui.panel(graphics, this.left, this.top, this.panelWidth, this.panelHeight);
+        graphics.fill(this.left + 1, this.top + 1, this.left + this.panelWidth - 1, this.top + 3, 0xFF8E62B5);
 
-        if (this.records.isEmpty()) {
+        Component count = SoulCageScreen.message("records.total", this.records.size());
+        int countX = right - this.font.width(count);
+        graphics.drawString(this.font, SoulCageGui.fit(this.font, this.title, countX - contentLeft - 8),
+                contentLeft, this.top + 10, SoulCageGui.ACCENT, false);
+        graphics.drawString(this.font, count, countX, this.top + 10, SoulCageGui.MUTED, false);
+
+        int listHeight = this.panelHeight - LIST_TOP - LIST_BOTTOM_MARGIN;
+        SoulCageGui.frame(graphics, contentLeft, this.top + LIST_TOP, right - contentLeft, listHeight,
+                SoulCageGui.BORDER, SoulCageGui.RECESS);
+        if (this.attackList == null) {
             graphics.drawCenteredString(this.font, SoulCageScreen.message("records.empty"),
-                    this.left + PANEL_WIDTH / 2, this.top + 64, SoulCageGui.MUTED);
-        } else {
-            SoulCageBlockEntity.AttackRecord record = this.records.get(this.page);
-            Component kind = SoulCageScreen.message(record.player ? "records.player" : "records.mob");
-            Component attacker = Component.literal(record.attackerName).append(" / ").append(kind);
-            this.drawRow(graphics, 0, "attacker", attacker, mouseX, mouseY);
-            this.drawRow(graphics, 1, "damage", Component.literal(String.format(Locale.ROOT, "%.1f", record.damage)),
-                    mouseX, mouseY);
-            this.drawRow(graphics, 2, "weapon", record.weapon.isEmpty() ? NO_VALUE : record.weapon.getHoverName(),
-                    mouseX, mouseY);
-            this.drawRow(graphics, 3, "effects", record.effects.isEmpty() ? NO_VALUE
-                    : Component.literal(String.join(", ", record.effects)), mouseX, mouseY);
-            this.drawRow(graphics, 4, "type", Component.literal(record.attackerType.toString()), mouseX, mouseY);
-            if (this.records.size() > 1) {
-                graphics.drawCenteredString(this.font, Component.literal((this.page + 1) + " / " + this.records.size()),
-                        this.left + 86, this.top + PANEL_HEIGHT - 19, SoulCageGui.MUTED);
-            }
+                    this.left + this.panelWidth / 2, this.top + LIST_TOP + (listHeight - this.font.lineHeight) / 2,
+                    SoulCageGui.MUTED);
+            return;
         }
+
+        int headingY = this.top + LIST_TOP - 12;
+        int damageRight = this.attackList.getRowRight() - DAMAGE_INSET;
+        Component damageHeading = SoulCageScreen.message("records.label.damage");
+        int damageX = damageRight - this.font.width(damageHeading);
+        int attackerX = this.attackList.getRowLeft() + ATTACKER_OFFSET;
+        graphics.drawString(this.font, SoulCageGui.fit(this.font, SoulCageScreen.message("records.label.attacker"),
+                        damageX - attackerX - 8), attackerX, headingY, SoulCageGui.MUTED, false);
+        graphics.drawString(this.font, damageHeading, damageX, headingY, SoulCageGui.MUTED, false);
+
+        graphics.drawString(this.font, SoulCageGui.fit(this.font, SoulCageScreen.message("records.hint"),
+                        this.panelWidth - 2 * PADDING - 72),
+                contentLeft, this.top + this.panelHeight - 20, SoulCageGui.MUTED, false);
     }
 
-    private void drawRow(GuiGraphics graphics, int row, String key, Component value, int mouseX, int mouseY) {
-        int x = this.left + 10;
-        int y = this.top + 26 + row * 16;
-        graphics.fill(x, y, x + PANEL_WIDTH - 20, y + 15, row % 2 == 0 ? SoulCageGui.RECESS : 0xFF291F35);
-        this.drawCell(graphics, SoulCageScreen.message("records.label." + key), x + 5, y + 3, 60,
-                SoulCageGui.MUTED, mouseX, mouseY);
-        this.drawCell(graphics, value, x + 70, y + 3, PANEL_WIDTH - 95, SoulCageGui.TEXT, mouseX, mouseY);
-    }
-
-    private void drawCell(GuiGraphics graphics, Component text, int x, int y, int width, int color, int mouseX, int mouseY) {
-        graphics.drawString(this.font, SoulCageGui.fit(this.font, text, width), x, y, color, false);
-        if (this.font.width(text) > width && SoulCageGui.contains(mouseX, mouseY, x, y, width, this.font.lineHeight)) {
-            this.clippedText = text;
-        }
+    @Override
+    public void mouseMoved(double mouseX, double mouseY) {
+        this.minecraft.setLastInputType(InputType.MOUSE);
+        super.mouseMoved(mouseX, mouseY);
     }
 
     @Override
@@ -117,5 +113,136 @@ public class SoulCageRecordsScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    private class AttackList extends ObjectSelectionList<AttackEntry> {
+        AttackList() {
+            super(SoulCageRecordsScreen.this.minecraft, panelWidth - 2 * (PADDING + LIST_FRAME_INSET),
+                    panelHeight - LIST_TOP - LIST_BOTTOM_MARGIN - 2 * LIST_FRAME_INSET,
+                    top + LIST_TOP + LIST_FRAME_INSET, ROW_HEIGHT);
+            this.setX(left + PADDING + LIST_FRAME_INSET);
+            for (SoulCageBlockEntity.AttackRecord record : records) {
+                this.addEntry(new AttackEntry(record));
+            }
+        }
+
+        @Override
+        public int getRowWidth() {
+            return this.getWidth() - 20;
+        }
+
+        @Override
+        public int getRowLeft() {
+            return this.getX() + this.getWidth() / 2 - this.getRowWidth() / 2;
+        }
+
+        @Override
+        protected int getScrollbarPosition() {
+            return this.getRight() - 8;
+        }
+
+        @Override
+        protected void renderListBackground(GuiGraphics graphics) {
+        }
+
+        @Override
+        protected void renderListSeparators(GuiGraphics graphics) {
+        }
+
+        @Override
+        public boolean isMouseOver(double mouseX, double mouseY) {
+            return mouseX >= this.getX() && mouseX < this.getRight()
+                    && mouseY >= this.getY() && mouseY < this.getBottom();
+        }
+
+        @Override
+        protected void renderSelection(GuiGraphics graphics, int top, int width, int height, int outer, int inner) {
+            if (this.isFocused() && this.minecraft.getLastInputType().isKeyboard()) {
+                super.renderSelection(graphics, top, width, height, SoulCageGui.ACCENT, SoulCageGui.RECESS);
+            }
+        }
+
+        @Override
+        public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+            this.minecraft.setLastInputType(InputType.MOUSE);
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+
+        @Override
+        protected void renderDecorations(GuiGraphics graphics, int mouseX, int mouseY) {
+            int tooltipWidth = Math.min(224, SoulCageRecordsScreen.this.width - 24);
+            AttackEntry focused = this.getFocused();
+            if (focused != null && this.minecraft.getLastInputType().isKeyboard()) {
+                int rowTop = this.getRowTop(this.children().indexOf(focused));
+                int visibleTop = Math.max(rowTop, this.getY());
+                int visibleBottom = Math.min(rowTop + ROW_HEIGHT - 4, this.getBottom());
+                if (visibleBottom > visibleTop) {
+                    ScreenRectangle row = new ScreenRectangle(this.getRowLeft(), visibleTop,
+                            this.getRowWidth(), visibleBottom - visibleTop);
+                    setTooltipForNextRenderPass(font.split(focused.details, tooltipWidth),
+                            new BelowOrAboveWidgetTooltipPositioner(row), true);
+                    return;
+                }
+            }
+
+            AttackEntry hovered = this.getHovered();
+            if (hovered != null && this.isOverRow(mouseX, mouseY, this.getRowTop(this.children().indexOf(hovered)))) {
+                setTooltipForNextRenderPass(font.split(hovered.details, tooltipWidth));
+            }
+        }
+
+        private boolean isOverRow(int mouseX, int mouseY, int rowTop) {
+            return mouseY < this.getBottom()
+                    && SoulCageGui.contains(mouseX, mouseY, this.getRowLeft(), rowTop, this.getRowWidth(), ROW_HEIGHT - 4);
+        }
+    }
+
+    private class AttackEntry extends ObjectSelectionList.Entry<AttackEntry> {
+        private final SoulCageBlockEntity.AttackRecord record;
+        private final Component attacker;
+        private final Component damage;
+        private final Component details;
+
+        AttackEntry(SoulCageBlockEntity.AttackRecord record) {
+            this.record = record;
+            this.attacker = Component.literal(record.attackerName);
+            this.damage = Component.literal(String.format(Locale.ROOT, "%.1f", record.damage));
+            Component kind = SoulCageScreen.message(record.player ? "records.player" : "records.mob");
+            this.details = CommonComponents.joinLines(
+                    SoulCageScreen.message("records.attacker", this.attacker, kind),
+                    SoulCageScreen.message("records.damage", this.damage),
+                    SoulCageScreen.message("records.weapon", record.weapon.isEmpty() ? NO_VALUE : record.weapon.getHoverName()),
+                    SoulCageScreen.message("records.effects", record.effects.isEmpty() ? NO_VALUE
+                            : Component.literal(String.join(", ", record.effects))),
+                    SoulCageScreen.message("records.type", record.attackerType.toString()));
+        }
+
+        @Override
+        public void render(GuiGraphics graphics, int index, int top, int left, int width, int height,
+                           int mouseX, int mouseY, boolean hovering, float partialTick) {
+            boolean highlighted = hovering && attackList.isOverRow(mouseX, mouseY, top);
+            graphics.fill(left, top, left + width, top + height, highlighted ? 0xFF4B365F
+                    : index % 2 == 0 ? 0xFF261D30 : 0xFF2D2239);
+
+            int textY = top + (height - font.lineHeight) / 2;
+            int iconX = left + 6;
+            if (this.record.weapon.isEmpty()) {
+                graphics.drawString(font, NO_VALUE, iconX + (16 - font.width(NO_VALUE)) / 2,
+                        textY, SoulCageGui.MUTED, false);
+            } else {
+                graphics.renderItem(this.record.weapon, iconX, top + (height - 16) / 2);
+            }
+
+            int attackerX = left + ATTACKER_OFFSET;
+            int damageX = left + width - DAMAGE_INSET - font.width(this.damage);
+            graphics.drawString(font, SoulCageGui.fit(font, this.attacker, damageX - attackerX - 8),
+                    attackerX, textY, SoulCageGui.TEXT, false);
+            graphics.drawString(font, this.damage, damageX, textY, SoulCageGui.ACCENT, false);
+        }
+
+        @Override
+        public Component getNarration() {
+            return this.details;
+        }
     }
 }

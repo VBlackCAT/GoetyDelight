@@ -3,7 +3,6 @@ package net.v_black_cat.goetydelight.item;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,7 +10,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -50,27 +48,13 @@ public class CustomDrinkItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        super.finishUsingItem(stack,level,entity);
-        if (!level.isClientSide) {
-            ModDataComponents.BuffData buffData = stack.get(ModDataComponents.ITEM_BUFF);
-            if (buffData != null && entity instanceof ServerPlayer player) {
-                BuffUtil.applyBuff(player, buffData.buffTypeId(), buffData.duration(), buffData.amplifier());
-            }
-        }
-
-        if (entity instanceof Player player) {
-            player.awardStat(Stats.ITEM_USED.get(this));
-            stack.consume(1, player);
-
-            if (!player.hasInfiniteMaterials()) {
-                if (stack.isEmpty()) {
-                    return new ItemStack(Items.GLASS_BOTTLE);
-                }
-                player.getInventory().add(new ItemStack(Items.GLASS_BOTTLE));
-            }
+        ModDataComponents.BuffData buffData = stack.get(ModDataComponents.ITEM_BUFF);
+        ItemStack result = super.finishUsingItem(stack, level, entity);
+        if (!level.isClientSide && buffData != null && entity instanceof ServerPlayer player) {
+            BuffUtil.applyBuff(player, buffData.buffTypeId(), buffData.duration(), buffData.amplifier());
         }
 
         entity.gameEvent(GameEvent.DRINK);
-        return stack;
+        return result;
     }
 }

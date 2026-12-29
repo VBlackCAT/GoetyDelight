@@ -35,6 +35,7 @@ import net.v_black_cat.goetydelight.spell.TreeGrowthSpell;
 import static vectorwing.farmersdelight.common.registry.ModItems.basicItem;
 import vectorwing.farmersdelight.common.item.KnifeItem;
 import vectorwing.farmersdelight.common.item.ConsumableItem;
+import vectorwing.farmersdelight.common.item.DrinkableItem;
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.minToTick;
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.sToTick;
 
@@ -296,7 +297,7 @@ public class ModItems {
                 () -> new ServantSpawnEggItem(ModEntities.PIG_SERVANT, 15771042, 14377823, new Item.Properties()));
 
         REJECTED_DARK_MEAT_SOUP = ITEMS.register("rejected_dark_meat_soup",
-                () -> new RejectedDarkMeatSoupItem(basicItem().stacksTo(16).food(
+                () -> new RejectedDarkMeatSoupItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).food(
                         ModFoods.REJECTED_DARK_MEAT_SOUP
                 )));
 //
@@ -304,7 +305,7 @@ public class ModItems {
                 () -> new ConsumableItem(basicItem().stacksTo(1).food(ModFoods.PROMOTION_HARD_CANDY)));
 //
         TOXIC_MEAL = ITEMS.register("toxic_meal",
-                () -> new ToxicMealItem(basicItem().stacksTo(16).food(
+                () -> new ToxicMealItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).food(
                         ModFoods.TOXIC_MEAL
                 )));
         POACHED_NETHER_WART_EGG = ITEMS.register("poached_nether_wart_egg",
@@ -347,12 +348,12 @@ public class ModItems {
                 )));
 //
         EXOTIC_BREAKFAST = ITEMS.register("exotic_breakfast",
-                () -> new ConsumableItem(basicItem().stacksTo(16).food(
+                () -> new ConsumableItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).food(
                         ModFoods.EXOTIC_BREAKFAST
                 )));
 //
         VILLAGERS_FEAST = ITEMS.register("villagers_feast",
-                () -> new ConsumableItem(basicItem().stacksTo(16).food(
+                () -> new ConsumableItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).food(
                         ModFoods.VILLAGERS_FEAST
                 )));
 //
@@ -414,7 +415,7 @@ public class ModItems {
                 )));
 //
         GRAPE_SLUSH = ITEMS.register("grape_slush",
-                () -> new NoGlassBottleDrinkItem(basicItem().stacksTo(64).food(
+                () -> new DrinkableItem(basicItem().craftRemainder(Items.BOWL).stacksTo(64).food(
                         ModFoods.GRAPE_SLUSH
                 )));
 //
@@ -464,7 +465,7 @@ public class ModItems {
                         ModFoods.ECTOPLASMIC_MELON
                 )));
         BLUE_ECTOPLASMIC_SUNDAE = ITEMS.register("blue_ectoplasmic_sundae",
-                () -> new ConsumableItem(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().craftRemainder(Items.BOWL).stacksTo(64).food(
                         ModFoods.BLUE_ECTOPLASMIC_SUNDAE
                 )));
 //
@@ -478,7 +479,7 @@ public class ModItems {
                         ModFoods.NIGHT_HEART_PEA_SOUP
                 )));
         POACHED_SPIDER_EGG = ITEMS.register("poached_spider_egg",
-                () -> new ConsumableItem(basicItem().stacksTo(64).food(
+                () -> new ConsumableItem(basicItem().craftRemainder(Items.BOWL).stacksTo(64).food(
                         ModFoods.POACHED_SPIDER_EGG
                 )));
         GRILL_FROG_LEG = ITEMS.register("grill_frog_leg",
@@ -514,7 +515,7 @@ public class ModItems {
                         ModFoods.CRISP_BISCUIT
                 )));
         ROTTEN_CORPSE_MAGGOT_FEAST = ITEMS.register("rotten_corpse_maggot_feast",
-                () -> new RottenCorpseMaggotFeastItem(basicItem().stacksTo(16).food(
+                () -> new RottenCorpseMaggotFeastItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).food(
                         ModFoods.ROTTEN_CORPSE_MAGGOT_FEAST
                 )));
         NETHER_WART_OMELETTE = ITEMS.register("nether_wart_omelette",
@@ -542,7 +543,7 @@ public class ModItems {
                         ModFoods.MAGIC_QUARTZ_COOKIE
                 )));
         SNAP_UNHOLY_TRIPE = ITEMS.register("snap_unholy_tripe",
-                () -> new SnapUnholyTripeItem(basicItem().stacksTo(16).rarity(Rarity.RARE).food(
+                () -> new SnapUnholyTripeItem(basicItem().craftRemainder(Items.BOWL).stacksTo(16).rarity(Rarity.RARE).food(
                         ModFoods.SNAP_UNHOLY_TRIPE
                 )));
         HAO_ZI = ITEMS.register("hao_zi",

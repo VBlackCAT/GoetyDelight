@@ -4,6 +4,7 @@ import com.Polarice3.Goety.common.effects.GoetyEffects;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Items;
 import net.v_black_cat.goetydelight.init.ModEffects;
 
 import static net.v_black_cat.goetydelight.util.TickConverterUtil.minToTick;
@@ -112,8 +113,10 @@ public class ModFoods {
 
     static {
         // ========== 饮品 ==========
+        // 瓶子在饮用后返还，不改变烹饪锅配方的分装容器。
         TAINTED_DRINK = new FoodProperties.Builder()
                 .nutrition(4).saturationModifier(0.25F).alwaysEdible()
+                .usingConvertsTo(Items.GLASS_BOTTLE)
                 .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 150, 1), 1.0F)
                 .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 300, 1), 1.0F)
                 .effect(() -> new MobEffectInstance(ModEffects.THE_PALE_MESSENGER, 3600, 0), 1.0F)
@@ -123,6 +126,7 @@ public class ModFoods {
         // PURE_DRINK 单独定义，营养 4，期望总饱和度 8 → 修正值 = 8/(4×2) = 1.0F
         PURE_DRINK = new FoodProperties.Builder()
                 .nutrition(4).saturationModifier(1.0F).alwaysEdible()
+                .usingConvertsTo(Items.GLASS_BOTTLE)
                 .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 600, 3), 1.0F)
                 .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1200, 3), 1.0F)
                 .effect(() -> new MobEffectInstance(ModEffects.THE_PALE_MESSENGER, minToTick(15), 0), 1.0F)
@@ -131,12 +135,14 @@ public class ModFoods {
 
         BOILING_BLOOD_BREW = new FoodProperties.Builder()
                 .nutrition(6).saturationModifier(0.6667F).alwaysEdible()
+                .usingConvertsTo(Items.GLASS_BOTTLE)
                 .effect(() -> new MobEffectInstance(GoetyEffects.FIERY_AURA, minToTick(5), 0), 1.0F)
                 .effect(() -> new MobEffectInstance(vectorwing.farmersdelight.common.registry.ModEffects.COMFORT, minToTick(5), 0), 1.0F)
                 .build();
 
         SPIDER_EGG_BUBBLE_TEA = new FoodProperties.Builder()
                 .nutrition(6).saturationModifier(0.6667F).alwaysEdible()
+                .usingConvertsTo(Items.GLASS_BOTTLE)
                 .effect(() -> new MobEffectInstance(GoetyEffects.CLIMBING, minToTick(7), 0), 1.0F)
                 .build();
 
