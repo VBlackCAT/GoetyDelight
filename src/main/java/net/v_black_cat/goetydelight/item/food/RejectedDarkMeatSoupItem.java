@@ -64,7 +64,7 @@ public class RejectedDarkMeatSoupItem extends DrinkableItem {
         if (attacker instanceof Player player) {
 
 
-            throwSoup(stack, player);
+            launchSoupProjectile(stack, player);
 
 
             if (!player.getAbilities().instabuild) {
@@ -83,7 +83,7 @@ public class RejectedDarkMeatSoupItem extends DrinkableItem {
     /**
      * 投掷汤主体逻辑
      */
-    private void throwSoup(ItemStack stack, Player player) {
+    protected void launchSoupProjectile(ItemStack stack, Player player) {
 
 
         Level level = player.level();
@@ -157,7 +157,7 @@ public class RejectedDarkMeatSoupItem extends DrinkableItem {
         if (entity instanceof Player player) {
 
 
-            throwSoup(stack, player);
+            launchSoupProjectile(stack, player);
 
 
             if (!player.getAbilities().instabuild) {

@@ -3,6 +3,9 @@ package net.v_black_cat.goetydelight.item.food;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,18 +36,35 @@ public class EternalRefusalOfBlackMeatSoupItem extends RejectedDarkMeatSoupItem 
         super(properties);
     }
 
-    // ----- 重写投掷方法，加入冷却 -----
     @Override
     public void throwSoup(ItemStack stack, LivingEntity entity) {
-        if (!(entity instanceof Player player)) return;
+        if (entity instanceof Player player) {
+            tryThrowSoup(stack, player);
+        }
+    }
+
+    @Override
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        return attacker instanceof Player player && tryThrowSoup(stack, player);
+    }
+
+    private boolean tryThrowSoup(ItemStack stack, Player player) {
         Level level = player.level();
-        if (isOnCooldown(stack, level)) return;
-
-        // 调用父类投掷逻辑（父类已改为实例方法）
-        super.throwSoup(stack, entity);
-
-        // 设置投掷冷却
+        if (level.isClientSide || isOnCooldown(stack, level)) {
+            return false;
+        }
+        launchSoupProjectile(stack, player);
         setCooldown(stack, level, THROW_COOLDOWN);
+        return true;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (isOnCooldown(stack, level)) {
+            return InteractionResultHolder.fail(stack);
+        }
+        return super.use(level, player, hand);
     }
 
     @Override
@@ -58,11 +78,7 @@ public class EternalRefusalOfBlackMeatSoupItem extends RejectedDarkMeatSoupItem 
             applyConsumeEffects(player);
             // 设置食用冷却
             setCooldown(stack, level, CONSUME_COOLDOWN);
-            // 消耗物品
-            if (!player.getAbilities().instabuild) {
-                stack.shrink(1);
-            }
-            player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
+            player.awardStat(Stats.ITEM_USED.get(this));
         }
         return stack;
     }
