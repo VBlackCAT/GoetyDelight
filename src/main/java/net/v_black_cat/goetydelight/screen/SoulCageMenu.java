@@ -25,15 +25,16 @@ import java.util.Objects;
 public class SoulCageMenu extends AbstractContainerMenu {
     public static final int STORAGE_COLUMNS = 9;
     public static final int STORAGE_ROWS = 3;
-    public static final int STORAGE_START_X = 8;
-    public static final int STORAGE_START_Y = 104;
-    public static final int SOUL_SLOT_X = 8;
-    public static final int SOUL_SLOT_Y = 74;
-    public static final int MOB_SLOT_X = 32;
-    public static final int MOB_SLOT_Y = 74;
-    public static final int PLAYER_START_X = 8;
-    public static final int PLAYER_START_Y = 166;
-    public static final int HOTBAR_Y = 224;
+    public static final int SLOT_SPACING = 18;
+    public static final int STORAGE_START_X = 11;
+    public static final int STORAGE_START_Y = 96;
+    public static final int SOUL_SLOT_X = 11;
+    public static final int SOUL_SLOT_Y = 63;
+    public static final int MOB_SLOT_X = 55;
+    public static final int MOB_SLOT_Y = 63;
+    public static final int PLAYER_START_X = 11;
+    public static final int PLAYER_START_Y = 164;
+    public static final int HOTBAR_Y = 219;
 
     private final SoulCageBlockEntity blockEntity;
     private final ItemStackHandler inventory;
@@ -42,7 +43,7 @@ public class SoulCageMenu extends AbstractContainerMenu {
 
     public SoulCageMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
         this(containerId, playerInventory, getBlockEntity(playerInventory, buffer),
-                playerInventory.player.level().isClientSide ? new SimpleContainerData(12) : null);
+                playerInventory.player.level().isClientSide ? new SimpleContainerData(SoulCageBlockEntity.DATA_COUNT) : null);
     }
 
     public SoulCageMenu(int containerId, Inventory playerInventory, SoulCageBlockEntity blockEntity) {
@@ -53,14 +54,14 @@ public class SoulCageMenu extends AbstractContainerMenu {
         super(ModMenuTypes.SOUL_CAGE.get(), containerId);
         this.blockEntity = blockEntity;
         this.inventory = blockEntity.getInventory();
-        this.data = data == null ? new SimpleContainerData(12) : data;
+        this.data = data == null ? new SimpleContainerData(SoulCageBlockEntity.DATA_COUNT) : data;
         this.access = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
 
         for (int row = 0; row < STORAGE_ROWS; row++) {
             for (int col = 0; col < STORAGE_COLUMNS; col++) {
                 int index = row * STORAGE_COLUMNS + col;
                 this.addSlot(new SlotItemHandler(this.inventory, index,
-                        STORAGE_START_X + col * 18, STORAGE_START_Y + row * 18));
+                        STORAGE_START_X + col * SLOT_SPACING, STORAGE_START_Y + row * SLOT_SPACING));
             }
         }
 
@@ -81,11 +82,11 @@ public class SoulCageMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
-                        PLAYER_START_X + col * 18, PLAYER_START_Y + row * 18));
+                        PLAYER_START_X + col * SLOT_SPACING, PLAYER_START_Y + row * SLOT_SPACING));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, PLAYER_START_X + col * 18, HOTBAR_Y));
+            this.addSlot(new Slot(playerInventory, col, PLAYER_START_X + col * SLOT_SPACING, HOTBAR_Y));
         }
 
         this.addDataSlots(this.data);
@@ -111,7 +112,9 @@ public class SoulCageMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(this.access, player, ModBlocks.SOUL_CAGE.get());
+        return player.level() == this.blockEntity.getLevel()
+                && player.level().getBlockEntity(this.blockEntity.getBlockPos()) == this.blockEntity
+                && stillValid(this.access, player, ModBlocks.SOUL_CAGE.get());
     }
 
     @Override

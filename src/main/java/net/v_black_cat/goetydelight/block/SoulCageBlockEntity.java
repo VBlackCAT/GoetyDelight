@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -62,6 +64,7 @@ import net.v_black_cat.goetydelight.screen.SoulCageMenu;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -75,18 +78,25 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     public static final int MOB_SLOT = 28;
     public static final int SLOT_COUNT = 29;
 
-    private static final int DATA_COUNT = 12;
+    public static final int DATA_COUNT = 13;
+    private static final int MAX_STORED_RECORDS = 128;
+    private static final int PREVIEW_DROP_LIMIT = 12;
+    private static final int PREVIEW_ROLLS = 16;
+    private static final GameProfile PREVIEW_PLAYER = new GameProfile(
+            UUID.fromString("29d6719b-5ba5-4c33-a646-c73f999b6b93"), "SoulCagePreview");
     private static final int SHUA_ANIM_TICKS = 10;
+    private static final int PAID_WORK_TICKS = 20;
 
     private static final String TAG_INVENTORY = "Inventory";
     private static final String TAG_PENDING = "PendingOutput";
     private static final String TAG_PREVIEW = "PreviewDrops";
     private static final String TAG_LAST_ATTACK = "LastAttack";
+    private static final String TAG_ATTACK_HISTORY = "AttackHistory";
     private static final String TAG_SPAWN_DUMMY = "SpawnDummy";
     private static final String TAG_RUNNING = "Running";
     private static final String TAG_INTERVAL = "AttackInterval";
     private static final String TAG_COOLDOWN = "AttackCooldown";
-    private static final String TAG_SOUL_TIMER = "SoulTimer";
+    private static final String TAG_PAID_WORK_TICKS = "PaidWorkTicks";
     private static final String TAG_FAKE_TARGET_DATA = "FakeTarget";
     private static final String TAG_EXPERIENCE = "StoredExperience";
     private static final String TAG_DUMMY_UUID = "DummyUUID";
@@ -126,6 +136,9 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
 
     private final List<ItemStack> pendingOutput = new ArrayList<>();
     private final List<ItemStack> previewDrops = new ArrayList<>();
+    private final List<AttackRecord> attackHistory = new ArrayList<>();
+    private boolean previewDirty = true;
+    private boolean lastAttackProvisional;
 
     @Nullable
     private AttackRecord lastAttack;
@@ -137,10 +150,10 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     private boolean fallbackDamage;
     private boolean targetDeathHandled;
     private int targetDeathTicks;
-    private float lastLoggedMaxHealth = -1.0F;
     private boolean fallbackLogged;
     private int attackCount;
-    private boolean dropsCollected;
+    @Nullable
+    private List<ItemEntity> capturedTargetDrops;
     private static final java.util.Map<Class<?>, java.lang.reflect.Field> REDUCED_DAMAGE_FIELDS = new java.util.HashMap<>();
     private static final java.util.Map<Class<?>, java.lang.reflect.Field> DAMAGE_BUCKET_FIELDS = new java.util.HashMap<>();
     private static final java.util.Map<Class<?>, java.lang.reflect.Method> DPS_CAP_METHODS = new java.util.HashMap<>();
@@ -160,7 +173,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     private Entity replayDirect;
     @Nullable
     private DamageSource lastAttackSource;
-    private int soulTimer;
+    private int paidWorkTicks;
 
     private boolean shuaRaised;
     private long shuaAnimStart;
@@ -413,7 +426,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
 
     public void setRunning(boolean running) {
         this.running = running;
-        this.attackCooldown = 0;
+        this.resetTargetTracking();
         if (running) {
             // 闁告凹鍨版慨鈺呭籍閼稿灚鏆柛銉у仱濠㈠繒鈧稒鍔曢悿鍕媴閹炬墎鍋?
         this.spawnDummy = false;
@@ -438,6 +451,24 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         return this.lastAttack;
     }
 
+    public List<AttackRecord> getAttackRecords() {
+        List<AttackRecord> records = new ArrayList<>(this.attackHistory.size() + 1);
+        if (this.lastAttack != null) {
+            records.add(this.lastAttack);
+            records.addAll(this.attackHistory);
+        }
+        return List.copyOf(records);
+    }
+
+    private boolean trimAttackHistory() {
+        int limit = ModServerConfig.getSoulCageMaxRecords() - 1;
+        if (this.attackHistory.size() > limit) {
+            this.attackHistory.subList(limit, this.attackHistory.size()).clear();
+            return true;
+        }
+        return false;
+    }
+
     public List<ItemStack> getPreviewDrops() {
         return this.previewDrops;
     }
@@ -445,11 +476,11 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     public int getSoulCostPerSecond() {
         int base = ModServerConfig.getSoulCageSoulCostBase();
         int step = Math.max(1, ModServerConfig.getSoulCageSoulCostHealthStep());
-        int cost = base + this.getMobMaxHealth() / step;
+        double cost = (long) base + this.getMobMaxHealth() / step;
         if (this.isBossTarget()) {
-            cost = (int) Math.ceil(cost * ModServerConfig.getSoulCageBossSoulMultiplier());
+            cost = Math.ceil(cost * ModServerConfig.getSoulCageBossSoulMultiplier());
         }
-        return Math.max(1, cost);
+        return (int) Math.max(1, cost);
     }
 
     public float getShuaProgress(float partialTick) {
@@ -462,11 +493,15 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         return this.shuaRaised ? eased : 1.0F - eased;
     }
 
+    private boolean hasSoulPayment() {
+        return isSoulSource(this.getSoulStack())
+                && (this.paidWorkTicks > 0 || this.getSoulsStored() >= this.getSoulCostPerSecond());
+    }
+
     public boolean canWork() {
         return this.running
                 && !this.isBannedTarget()
-                && isSoulSource(this.getSoulStack())
-                && this.getSoulsStored() > 0
+                && this.hasSoulPayment()
                 && this.getMobType() != null
                 && this.lastAttack != null
                 && this.pendingOutput.isEmpty()
@@ -493,6 +528,9 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     public void serverTick() {
         if (this.level == null || this.level.isClientSide) {
             return;
+        }
+        if (this.trimAttackHistory()) {
+            this.sync();
         }
         boolean raised = isSoulSource(this.getSoulStack());
         if (raised != this.shuaRaised) {
@@ -529,102 +567,70 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             return;
         }
 
-        LivingEntity target = this.getOrSpawnTarget();
+        LivingEntity target = this.fakeTarget;
+        if (target != null && (target.isDeadOrDying() || target.isRemoved())) {
+            this.advanceTargetDeath(target);
+            return;
+        }
+        if (!this.canWork()) {
+            this.resetTargetTracking();
+            return;
+        }
+
+        target = this.getOrSpawnTarget();
         if (target == null) {
             return;
         }
+        if (this.paidWorkTicks == 0) {
+            if (!this.consumeSouls(this.getSoulCostPerSecond())) {
+                return;
+            }
+            this.paidWorkTicks = PAID_WORK_TICKS;
+        }
+        this.paidWorkTicks--;
+        this.level.blockEntityChanged(this.worldPosition);
 
-        if (target.isRemoved()) {
-            this.collectNearbyItems();
-            this.fakeTarget = null;
-            this.fakeTargetData = null;
-            this.attackCooldown = 0;
-            this.targetDeathHandled = false;
-            this.resetTargetTracking();
-            this.sync();
-            return;
-        }
-
-        // Keep ticking while dying: Apostle only super.die()s from tickDeath.
-        if (target.isDeadOrDying()) {
-            if (!this.targetDeathHandled) {
-                this.targetDeathHandled = true;
-                if (target.deathTime == 0) {
-                    target.deathTime = 1;
-                }
-                this.finishTargetDeath(target);
-            }
-            this.tickDetachedTarget(target);
-            this.targetDeathTicks++;
-            this.collectNearbyItems();
-            Vec3 deathPos = Vec3.atCenterOf(this.worldPosition).add(0.0D, 1.0D, 0.0D);
-            target.setPos(deathPos.x, deathPos.y, deathPos.z);
-            target.setDeltaMovement(Vec3.ZERO);
-            if (target.isRemoved()) {
-                this.collectNearbyItems();
-                this.grantLootIfMissing(target);
-                this.fakeTarget = null;
-                this.fakeTargetData = null;
-                this.attackCooldown = 0;
-                this.targetDeathHandled = false;
-                this.targetDeathTicks = 0;
-                this.resetTargetTracking();
-                this.sync();
-            } else if (this.targetDeathTicks > 220) {
-                if (target.deathTime == 0) {
-                    target.deathTime = 1;
-                }
-                this.finishTargetDeath(target);
-                this.collectNearbyItems();
-                this.grantLootIfMissing(target);
-                target.discard();
-                this.fakeTarget = null;
-                this.fakeTargetData = null;
-                this.attackCooldown = 0;
-                this.targetDeathHandled = false;
-                this.targetDeathTicks = 0;
-                this.resetTargetTracking();
-                this.sync();
-            }
-            return;
-        }
-        this.targetDeathHandled = false;
-        this.tickDetachedTarget(target);
-        if (this.lastLoggedMaxHealth < 0.0F || Math.abs(target.getMaxHealth() - this.lastLoggedMaxHealth) > 0.01F) {
-            this.lastLoggedMaxHealth = target.getMaxHealth();
-        }
-        if (target.isDeadOrDying() || target.isRemoved()) {
-            if (!this.targetDeathHandled) {
-                this.targetDeathHandled = true;
-                if (target.deathTime == 0) {
-                    target.deathTime = 1;
-                }
-                this.finishTargetDeath(target);
-            }
+        LivingEntity activeTarget = target;
+        this.captureTargetDrops(target, () -> this.tickDetachedTarget(activeTarget));
+        if (!target.isAlive()) {
             return;
         }
         Vec3 targetPos = Vec3.atCenterOf(this.worldPosition).add(0.0D, 1.0D, 0.0D);
         target.setPos(targetPos.x, targetPos.y, targetPos.z);
         target.setDeltaMovement(Vec3.ZERO);
-        if (!this.canWork()) {
-            this.lastTargetHealthDrop = this.level.getGameTime();
-            this.fallbackDamage = false;
-            return;
-        }
         this.updateTargetHealthTracking(target);
-
-        if (++this.soulTimer >= 20) {
-            this.soulTimer = 0;
-            if (!this.consumeSouls(this.getSoulCostPerSecond())) {
-                this.sync();
-                return;
-            }
-        }
 
         if (--this.attackCooldown <= 0) {
             this.attackCooldown = Math.max(1, this.getInterval());
-            this.performAttack(target);
+            this.captureTargetDrops(target, () -> this.performAttack(activeTarget));
         }
+    }
+
+    private void advanceTargetDeath(LivingEntity target) {
+        if (!target.isRemoved()) {
+            this.captureTargetDrops(target, () -> {
+                if (!this.targetDeathHandled) {
+                    this.targetDeathHandled = true;
+                    if (target.deathTime == 0) {
+                        target.deathTime = 1;
+                    }
+                    this.finishTargetDeath(target);
+                }
+                if (!target.isRemoved()) {
+                    this.tickDetachedTarget(target);
+                }
+            });
+            if (!target.isRemoved() && ++this.targetDeathTicks <= 220) {
+                Vec3 deathPos = Vec3.atCenterOf(this.worldPosition).add(0.0D, 1.0D, 0.0D);
+                target.setPos(deathPos.x, deathPos.y, deathPos.z);
+                target.setDeltaMovement(Vec3.ZERO);
+                return;
+            }
+        }
+        this.discardFakeTarget();
+        this.fakeTargetData = null;
+        this.resetTargetTracking();
+        this.sync();
     }
 
     private void updateTargetHealthTracking(LivingEntity target) {
@@ -695,7 +701,6 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         } catch (Exception exception) {
             net.v_black_cat.goetydelight.GoetyDelight.LOGGER.warn("[SoulCage] die failed: {}", exception.toString());
         }
-        this.collectNearbyItems();
     }
 
     /**
@@ -865,52 +870,30 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         }
     }
 
-    /** 闁衡偓閸洘鑲犲ù婊冾儎濞?婵☆垽绱曠划宥夋儎鐎涙ê澶?spawnAtLocation 濞存籂鍛櫢闁汇劌瀚敮鈧柦鈧悾灞解挅闁挎稑婀vingDropsEvent 濞戞柨顑呴ˇ濠氭儍閸曨垰鍔ラ柛鎺戞４缁辨岸濡?*/
-    private void collectNearbyItems() {
-        if (!(this.level instanceof ServerLevel serverLevel)) {
-            return;
-        }
+    // Loose modded drops emitted through the simulated entity's spawnAtLocation.
+    private void captureTargetDrops(LivingEntity target, Runnable operation) {
+        List<ItemEntity> captured = new ArrayList<>();
+        Collection<ItemEntity> previous = target.captureDrops(captured);
+        this.capturedTargetDrops = captured;
         try {
-            List<net.minecraft.world.entity.item.ItemEntity> items = serverLevel.getEntitiesOfClass(
-                    net.minecraft.world.entity.item.ItemEntity.class,
-                    new AABB(this.worldPosition).inflate(2.5D),
-                    item -> item.getAge() <= 10 && !item.isRemoved());
-            for (net.minecraft.world.entity.item.ItemEntity item : items) {
-                ItemStack stack = item.getItem();
-                if (!stack.isEmpty()) {
-                    this.pendingOutput.add(stack.copy());
-                }
-                item.discard();
+            operation.run();
+        } finally {
+            target.captureDrops(previous);
+            this.capturedTargetDrops = null;
+            if (!captured.isEmpty()) {
+                this.collectDropsFromDeath(captured);
             }
-            if (!items.isEmpty()) {
-                this.dropsCollected = true;
-                this.flushPendingOutput();
-                this.sync();
-            }
-        } catch (Exception ignored) {
         }
     }
 
-    /**
-     * 闁稿繑绮岀花鎶藉箳婢跺孩鍎伴柨娑欒壘椤┭囧几濠婂嫷鍔ュù婧锯偓鑼殤濞?闁瑰搫顦抽幆銈嗙鐎ｂ晜顐介梺顔垮Г閻ュ懘寮垫径澶愮崜闁汇垻鍠撴晶鍧楀传娓氬﹦绀勫ù锝呯仢缁额剛绮垫径搴℃閻庤鐭粻鐔奉潰鐠佹娊顎楅悘蹇撳船瑜版煡鎳楅崐鐔虹闁哄秴鍤栫槐姘舵晬?     * 闁烩晛鐡ㄧ敮鎾偨閵娿儳鏉藉ù锝嗘尵鐞氼偊宕圭€ｎ剚鐣卞娑欘焾椤撳骞嬪Ο鍝勭労闁告繀娴囬妴鍐磼閹惧墎鏆☉鎾亾婵炲棌妲勭槐婵堟兜椤旇崵绠介柤宄板暱閻垶鎳楅挊澶婄厱闁告垿缂氶妴鍐煂瀹€鈧▓鎴炵▔濠婂棎鍋柕?     */
-    private void grantLootIfMissing(LivingEntity target) {
-        if (this.dropsCollected || !(this.level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        AttackRecord record = this.lastAttack;
-        LivingEntity attacker = null;
-        Entity direct = null;
-        DamageSource source = serverLevel.damageSources().generic();
-        if (record != null) {
-            attacker = this.recreateAttacker(serverLevel, record);
-            direct = this.recreateDirect(serverLevel, record, attacker);
-            source = this.buildDamageSource(serverLevel, record, attacker, direct);
-        }
-        List<ItemStack> loot = this.rollDrops(serverLevel, attacker, direct, source);
-        if (!loot.isEmpty()) {
-            this.dropsCollected = true;
-            this.pendingOutput.addAll(loot);
-            this.flushPendingOutput();
+    public boolean ownsSimulatedTarget(LivingEntity target) {
+        return this.fakeTarget == target && this.level == target.level();
+    }
+
+    public void resumeTargetDropCapture(LivingEntity target) {
+        // LivingEntity clears its own capture list before posting LivingDropsEvent.
+        if (this.capturedTargetDrops != null && target.captureDrops() == null) {
+            target.captureDrops(this.capturedTargetDrops);
         }
     }
 
@@ -1027,10 +1010,8 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         target.invulnerableTime = 0;
         this.targetDeathHandled = false;
         this.targetDeathTicks = 0;
-        this.lastLoggedMaxHealth = -1.0F;
         this.fallbackLogged = false;
         this.attackCount = 0;
-        this.dropsCollected = false;
         if (target instanceof net.minecraft.world.entity.Mob mob) {
             mob.setNoAi(false);
             mob.setPersistenceRequired();
@@ -1057,7 +1038,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             } catch (Exception ignored) {
             }
         }
-        return this.fakeTargetData;
+        return this.fakeTarget == null ? this.fakeTargetData : null;
     }
 
     public void discardFakeTarget() {
@@ -1083,20 +1064,19 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         return this.storedExperience;
     }
 
-    public void collectDropsFromDeath(java.util.Collection<net.minecraft.world.entity.item.ItemEntity> drops) {
-        int count = 0;
-        for (net.minecraft.world.entity.item.ItemEntity drop : drops) {
+    public void collectDropsFromDeath(Collection<ItemEntity> drops) {
+        boolean changed = false;
+        for (ItemEntity drop : drops) {
             ItemStack stack = drop.getItem();
             if (!stack.isEmpty()) {
                 this.pendingOutput.add(stack.copy());
-                count++;
+                changed = true;
             }
         }
-        if (count > 0) {
-            this.dropsCollected = true;
+        if (changed) {
+            this.flushPendingOutput();
+            this.sync();
         }
-        this.flushPendingOutput();
-        this.sync();
     }
 
     private void flushPendingOutput() {
@@ -1118,42 +1098,6 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         }
         this.inserting = false;
         this.setChanged();
-    }
-
-    private List<ItemStack> rollDrops(ServerLevel serverLevel, @Nullable LivingEntity attacker, @Nullable Entity direct, DamageSource source) {
-        EntityType<?> type = this.getMobType();
-        LivingEntity probe = this.getMobProbe();
-        if (type == null || probe == null) {
-            return List.of();
-        }
-        ResourceKey<LootTable> lootId = type.getDefaultLootTable();
-        if (lootId == null) {
-            return List.of();
-        }
-        LootTable table = serverLevel.getServer().reloadableRegistries().getLootTable(lootId);
-        if (table == LootTable.EMPTY) {
-            return List.of();
-        }
-        try {
-            Player playerKiller = attacker instanceof Player player ? player : null;
-            LootParams.Builder builder = new LootParams.Builder(serverLevel)
-                    .withParameter(LootContextParams.THIS_ENTITY, probe)
-                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(this.worldPosition))
-                    .withParameter(LootContextParams.DAMAGE_SOURCE, source)
-                    .withLuck(playerKiller == null ? 0.0F : playerKiller.getLuck());
-            if (attacker != null) {
-                builder.withOptionalParameter(LootContextParams.ATTACKING_ENTITY, attacker);
-            }
-            if (direct != null) {
-                builder.withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, direct);
-            }
-            if (playerKiller != null) {
-                builder.withOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER, playerKiller);
-            }
-            return table.getRandomItems(builder.create(LootContextParamSets.ENTITY));
-        } catch (Exception exception) {
-            return List.of();
-        }
     }
 
     @Nullable
@@ -1274,6 +1218,16 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         if (!(attacker instanceof LivingEntity living) || this.level == null) {
             return;
         }
+        long time = this.level.getGameTime();
+        boolean sameInteraction = this.lastAttack != null && this.lastAttack.gameTime == time
+                && this.lastAttack.attackerUUID.equals(living.getUUID());
+        if (source == null && sameInteraction) {
+            return;
+        }
+        if (this.lastAttack != null && !(sameInteraction && this.lastAttackProvisional)) {
+            this.attackHistory.add(0, this.lastAttack.forHistory());
+        }
+        this.lastAttackProvisional = source == null;
         CompoundTag attackerTag;
         try {
             attackerTag = living.saveWithoutId(new CompoundTag());
@@ -1329,7 +1283,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
                 living instanceof Player,
                 living.getUUID(),
                 Math.max(0.1F, amount),
-                this.level.getGameTime(),
+                time,
                 effects,
                 living.getMainHandItem().copy(),
                 attackerTag,
@@ -1337,6 +1291,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
                 damageType,
                 bypassMask
         );
+        this.trimAttackHistory();
         this.sync();
     }
 
@@ -1348,6 +1303,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
 
     public void clearRecords() {
         this.lastAttack = null;
+        this.attackHistory.clear();
         this.sync();
     }
 
@@ -1422,9 +1378,12 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         switch (action) {
             case 0 -> this.setSpawnDummy(!this.spawnDummy);
             case 1 -> {
+                if (value != -5 && value != 5) {
+                    return;
+                }
                 int min = ModServerConfig.getSoulCageMinAttackInterval();
                 int max = Math.max(min, ModServerConfig.getSoulCageMaxAttackInterval());
-                this.attackInterval = Math.max(min, Math.min(max, this.getInterval() + value));
+                this.attackInterval = (int) Mth.clamp((long) this.getInterval() + value, min, max);
                 this.sync();
             }
             case 2 -> this.clearRecords();
@@ -1445,6 +1404,9 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         if (this.loading || this.inserting) {
             return;
         }
+        if (slot == SOUL_SLOT || slot == MOB_SLOT) {
+            this.paidWorkTicks = 0;
+        }
         if (slot == MOB_SLOT) {
             this.cachedMobId = null;
             this.cachedMobType = null;
@@ -1452,21 +1414,74 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             this.discardFakeTarget();
             this.fakeTargetData = null;
             this.attackCooldown = 0;
+            this.previewDirty = true;
             this.refreshPreviewDrops();
         }
         this.sync();
     }
 
     private void refreshPreviewDrops() {
-        this.previewDrops.clear();
-        if (!(this.level instanceof ServerLevel serverLevel) || this.getMobType() == null) {
+        if (!(this.level instanceof ServerLevel serverLevel) || !this.previewDirty) {
             return;
         }
-        List<ItemStack> rolled = this.rollDrops(serverLevel, null, null, serverLevel.damageSources().generic());
-        for (ItemStack stack : rolled) {
-            if (!stack.isEmpty() && this.previewDrops.size() < 12) {
-                this.previewDrops.add(stack.copy());
+        this.previewDirty = false;
+        this.previewDrops.clear();
+        LivingEntity probe = this.getMobProbe();
+        if (probe == null) {
+            return;
+        }
+        LootTable table = serverLevel.getServer().reloadableRegistries().getLootTable(probe.getLootTable());
+        if (table == LootTable.EMPTY) {
+            return;
+        }
+        FakePlayer player = new FakePlayer(serverLevel, PREVIEW_PLAYER);
+        player.setPos(probe.getX(), probe.getY(), probe.getZ());
+        RandomSource random = RandomSource.create(31L * this.worldPosition.asLong()
+                + probe.getType().hashCode());
+        List<ItemStack> ordinaryDrops = this.samplePreviewDrops(table, probe,
+                serverLevel.damageSources().generic(), null, random);
+        List<ItemStack> playerDrops = this.samplePreviewDrops(table, probe,
+                serverLevel.damageSources().playerAttack(player), player, random);
+        // Alternate the two samples so player-kill drops are not crowded out.
+        for (int i = 0; i < Math.max(ordinaryDrops.size(), playerDrops.size())
+                && this.previewDrops.size() < PREVIEW_DROP_LIMIT; i++) {
+            if (i < ordinaryDrops.size()) {
+                addPreviewItem(this.previewDrops, ordinaryDrops.get(i));
             }
+            if (i < playerDrops.size()) {
+                addPreviewItem(this.previewDrops, playerDrops.get(i));
+            }
+        }
+    }
+
+    private List<ItemStack> samplePreviewDrops(LootTable table, LivingEntity probe, DamageSource source,
+                                               @Nullable Player player, RandomSource random) {
+        List<ItemStack> sample = new ArrayList<>();
+        try {
+            LootParams.Builder builder = new LootParams.Builder((ServerLevel) probe.level())
+                    .withParameter(LootContextParams.THIS_ENTITY, probe)
+                    .withParameter(LootContextParams.ORIGIN, probe.position())
+                    .withParameter(LootContextParams.DAMAGE_SOURCE, source)
+                    .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
+                    .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity())
+                    .withOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER, player);
+            LootParams params = builder.create(LootContextParamSets.ENTITY);
+            for (int i = 0; i < PREVIEW_ROLLS; i++) {
+                for (ItemStack stack : table.getRandomItems(params, random)) {
+                    addPreviewItem(sample, stack);
+                }
+            }
+        } catch (Exception exception) {
+            net.v_black_cat.goetydelight.GoetyDelight.LOGGER.debug(
+                    "Could not sample Soul Cage loot for {}", probe.getType(), exception);
+        }
+        return sample;
+    }
+
+    private static void addPreviewItem(List<ItemStack> sample, ItemStack stack) {
+        if (sample.size() < PREVIEW_DROP_LIMIT && !stack.isEmpty()
+                && sample.stream().noneMatch(existing -> ItemStack.isSameItemSameComponents(existing, stack))) {
+            sample.add(stack.copyWithCount(1));
         }
     }
 
@@ -1528,12 +1543,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        this.saveAdditional(tag, registries);
-        tag.remove(TAG_FAKE_TARGET_DATA);
-        if (tag.contains(TAG_LAST_ATTACK, Tag.TAG_COMPOUND)) {
-            AttackRecord record = AttackRecord.load(tag.getCompound(TAG_LAST_ATTACK), registries);
-            tag.put(TAG_LAST_ATTACK, record.saveClient(registries));
-        }
+        this.writeData(tag, registries, false);
         return tag;
     }
 
@@ -1557,6 +1567,10 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        this.writeData(tag, registries, true);
+    }
+
+    private void writeData(CompoundTag tag, HolderLookup.Provider registries, boolean full) {
         tag.put(TAG_INVENTORY, this.inventory.serializeNBT(registries));
         ListTag pending = new ListTag();
         for (ItemStack stack : this.pendingOutput) {
@@ -1569,18 +1583,23 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         }
         tag.put(TAG_PREVIEW, preview);
         if (this.lastAttack != null) {
-            tag.put(TAG_LAST_ATTACK, this.lastAttack.save(registries));
+            tag.put(TAG_LAST_ATTACK, full ? this.lastAttack.save(registries) : this.lastAttack.saveClient(registries));
         }
+        ListTag history = new ListTag();
+        for (AttackRecord record : this.attackHistory) {
+            history.add(record.saveClient(registries));
+        }
+        tag.put(TAG_ATTACK_HISTORY, history);
         tag.putBoolean(TAG_SPAWN_DUMMY, this.spawnDummy);
         tag.putBoolean(TAG_RUNNING, this.running);
         tag.putInt(TAG_INTERVAL, this.getInterval());
         tag.putInt(TAG_COOLDOWN, this.attackCooldown);
-        CompoundTag targetTag = this.saveTargetData();
+        CompoundTag targetTag = full ? this.saveTargetData() : null;
         if (targetTag != null) {
             tag.put(TAG_FAKE_TARGET_DATA, targetTag);
         }
         tag.putInt(TAG_EXPERIENCE, this.storedExperience);
-        tag.putInt(TAG_SOUL_TIMER, this.soulTimer);
+        tag.putInt(TAG_PAID_WORK_TICKS, this.paidWorkTicks);
         tag.putBoolean(TAG_SHUA_RAISED, this.shuaRaised);
         tag.putLong(TAG_SHUA_ANIM_START, this.shuaAnimStart);
         if (this.dummyUUID != null) {
@@ -1603,6 +1622,13 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
         this.lastAttack = tag.contains(TAG_LAST_ATTACK, Tag.TAG_COMPOUND)
                 ? AttackRecord.load(tag.getCompound(TAG_LAST_ATTACK), registries)
                 : null;
+        this.attackHistory.clear();
+        ListTag history = tag.getList(TAG_ATTACK_HISTORY, Tag.TAG_COMPOUND);
+        for (int i = 0; this.lastAttack != null && i < Math.min(history.size(), MAX_STORED_RECORDS - 1); i++) {
+            this.attackHistory.add(AttackRecord.load(history.getCompound(i), registries).forHistory());
+        }
+        this.lastAttackProvisional = false;
+        this.previewDirty = true;
         this.previewDrops.clear();
         ListTag preview = tag.getList(TAG_PREVIEW, Tag.TAG_COMPOUND);
         for (int i = 0; i < preview.size(); i++) {
@@ -1617,7 +1643,7 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
                 : null;
         this.fakeTarget = null;
         this.storedExperience = tag.getInt(TAG_EXPERIENCE);
-        this.soulTimer = tag.getInt(TAG_SOUL_TIMER);
+        this.paidWorkTicks = Mth.clamp(tag.getInt(TAG_PAID_WORK_TICKS), 0, PAID_WORK_TICKS - 1);
         this.shuaRaised = tag.getBoolean(TAG_SHUA_RAISED);
         this.shuaAnimStart = tag.getLong(TAG_SHUA_ANIM_START);
         this.dummyUUID = tag.hasUUID(TAG_DUMMY_UUID) ? tag.getUUID(TAG_DUMMY_UUID) : null;
@@ -1636,6 +1662,10 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        if (this.previewDirty) {
+            this.refreshPreviewDrops();
+            this.sync();
+        }
         return new SoulCageMenu(containerId, playerInventory, this);
     }
 
@@ -1656,7 +1686,8 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             case 8 -> Math.round(this.getMobToughness() * 10.0F);
             case 9 -> this.getMobType() != null ? 1 : 0;
             case 10 -> this.spawnDummy ? 1 : 0;
-            case 11 -> this.lastAttack != null ? 1 : 0;
+            case 11 -> this.lastAttack != null ? 1 + this.attackHistory.size() : 0;
+            case 12 -> this.hasSoulPayment() ? 1 : 0;
             default -> 0;
             };
         } catch (Exception ignored) {
@@ -1710,6 +1741,11 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             this.bypassMask = bypassMask;
         }
 
+        private AttackRecord forHistory() {
+            return new AttackRecord(this.attackerName, this.attackerType, this.player, this.attackerUUID, this.damage,
+                    this.gameTime, this.effects, this.weapon, null, null, this.damageType, this.bypassMask);
+        }
+
         public CompoundTag save(HolderLookup.Provider registries) {
             return this.write(true, registries);
         }
@@ -1728,7 +1764,9 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
             tag.putLong("Time", this.gameTime);
             tag.putString("DamageType", this.damageType.toString());
             tag.putInt("BypassMask", this.bypassMask);
-            tag.put("Weapon", this.weapon.save(registries));
+            if (!this.weapon.isEmpty()) {
+                tag.put("Weapon", this.weapon.save(registries));
+            }
             ListTag effectList = new ListTag();
             for (String effect : this.effects) {
                 CompoundTag effectTag = new CompoundTag();
@@ -1762,7 +1800,9 @@ public class SoulCageBlockEntity extends BlockEntity implements MenuProvider, Co
                     tag.getFloat("Damage"),
                     tag.getLong("Time"),
                     effects,
-                    ItemStack.parse(registries, tag.getCompound("Weapon")).orElse(ItemStack.EMPTY),
+                    tag.contains("Weapon", Tag.TAG_COMPOUND)
+                            ? ItemStack.parse(registries, tag.getCompound("Weapon")).orElse(ItemStack.EMPTY)
+                            : ItemStack.EMPTY,
                     tag.contains("AttackerTag", Tag.TAG_COMPOUND) ? tag.getCompound("AttackerTag") : null,
                     tag.contains("DirectTag", Tag.TAG_COMPOUND) ? tag.getCompound("DirectTag") : null,
                     damageType == null ? ResourceLocation.fromNamespaceAndPath("minecraft", "generic") : damageType,

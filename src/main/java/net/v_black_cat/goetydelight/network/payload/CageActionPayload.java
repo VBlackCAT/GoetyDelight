@@ -7,9 +7,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import net.v_black_cat.goetydelight.block.SoulCageBlockEntity;
+import net.v_black_cat.goetydelight.screen.SoulCageMenu;
 
 /** 客户端到服务端：灵魂之笼 GUI 操作。 */
 public record CageActionPayload(BlockPos pos, int action, int value) implements CustomPacketPayload {
@@ -34,11 +33,10 @@ public record CageActionPayload(BlockPos pos, int action, int value) implements 
     public static void handle(CageActionPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
-            if (player.distanceToSqr(payload.pos().getX() + 0.5D, payload.pos().getY() + 0.5D,
-                    payload.pos().getZ() + 0.5D) > 64.0D) return;
-            BlockEntity blockEntity = player.level().getBlockEntity(payload.pos());
-            if (blockEntity instanceof SoulCageBlockEntity cage) {
-                cage.handleAction(player, payload.action(), payload.value());
+            if (player.containerMenu instanceof SoulCageMenu menu
+                    && menu.getBlockEntity().getBlockPos().equals(payload.pos())
+                    && menu.stillValid(player)) {
+                menu.getBlockEntity().handleAction(player, payload.action(), payload.value());
             }
         });
     }

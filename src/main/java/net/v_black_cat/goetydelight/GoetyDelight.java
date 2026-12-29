@@ -116,7 +116,8 @@ public class GoetyDelight {
         NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onProjectileImpact);
         NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingHurt);
-        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingDrops);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true,
+                net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingHeal);
         NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onLivingExperienceDrop);
         NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onExplosionStart);
