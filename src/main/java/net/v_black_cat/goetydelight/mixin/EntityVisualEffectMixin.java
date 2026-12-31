@@ -32,9 +32,7 @@ public abstract class EntityVisualEffectMixin implements IVisualEffectHolder {
 
     @Inject(method = "remove", at = @At("HEAD"))
     private void goetydelight$onRemove(CallbackInfo ci) {
-        if (this.goetydelight$effects != null) {
-            this.goetydelight$effects.clear();
-            this.goetydelight$effects = null;
-        }
+        // 附件还要用于保存和重生复制，只丢弃快速访问引用。
+        this.goetydelight$effects = null;
     }
 }

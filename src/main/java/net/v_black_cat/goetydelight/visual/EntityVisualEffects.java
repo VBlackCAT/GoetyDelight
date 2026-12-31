@@ -34,6 +34,21 @@ public class EntityVisualEffects {
         return activeEffects.get(id);
     }
 
+    long nextExpiry() {
+        long next = Long.MAX_VALUE;
+        for (var effect : activeEffects.values()) {
+            if (effect.initialDuration() > 0) {
+                next = Math.min(next, effect.startServerTick() + effect.initialDuration());
+            }
+        }
+        return next;
+    }
+
+    boolean removeExpired(long now) {
+        return activeEffects.values().removeIf(effect -> effect.initialDuration() > 0
+                && effect.startServerTick() + effect.initialDuration() <= now);
+    }
+
     public boolean isEmpty() {
         return activeEffects.isEmpty();
     }

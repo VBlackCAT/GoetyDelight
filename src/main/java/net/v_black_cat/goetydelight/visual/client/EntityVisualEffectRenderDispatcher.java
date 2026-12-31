@@ -123,12 +123,8 @@ public final class EntityVisualEffectRenderDispatcher {
             }
 
 
-            if (!shouldRender(
-                    minecraft,
-                    event,
-                    entity,
-                    type
-            )) {
+            if (!shouldRender(minecraft, event, entity, type)) {
+                effect.clearTrail();
                 continue;
             }
 

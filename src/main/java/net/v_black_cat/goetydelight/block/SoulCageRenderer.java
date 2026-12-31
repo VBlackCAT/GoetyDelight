@@ -27,6 +27,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.v_black_cat.goetydelight.init.ModBlocks;
 import org.joml.Quaternionf;
 
+import java.lang.ref.WeakReference;
+
 /**
  * 灵魂之笼的方块实体渲染：灵魂槽物品悬浮旋转 + 生物槽目标模型显示。
  * <p>
@@ -71,7 +73,8 @@ public class SoulCageRenderer implements BlockEntityRenderer<SoulCageBlockEntity
     private final EntityRenderDispatcher entityDispatcher;
 
     private String previewMobId;
-    private LivingEntity previewMob;
+    // 渲染器在退回标题界面后仍存在，不能通过预览实体保留旧 ClientLevel。
+    private WeakReference<LivingEntity> previewMob = new WeakReference<>(null);
 
     public SoulCageRenderer(BlockEntityRendererProvider.Context context) {
         this.itemRenderer = context.getItemRenderer();
@@ -122,12 +125,13 @@ public class SoulCageRenderer implements BlockEntityRenderer<SoulCageBlockEntity
         String mobId = blockEntity.getMobId();
         if (mobId == null) {
             this.previewMobId = null;
-            this.previewMob = null;
+            this.previewMob.clear();
             return null;
         }
-        if (!mobId.equals(this.previewMobId) || this.previewMob == null || this.previewMob.level() != level) {
+        LivingEntity preview = this.previewMob.get();
+        if (!mobId.equals(this.previewMobId) || preview == null || preview.level() != level) {
             this.previewMobId = mobId;
-            this.previewMob = null;
+            preview = null;
             ResourceLocation id = ResourceLocation.tryParse(mobId);
             EntityType<?> type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.get(id);
             if (type != null) {
@@ -135,14 +139,15 @@ public class SoulCageRenderer implements BlockEntityRenderer<SoulCageBlockEntity
                     Entity entity = type.create(level);
                     if (entity instanceof LivingEntity living) {
                         living.setPos(0.0D, 0.0D, 0.0D);
-                        this.previewMob = living;
+                        preview = living;
                     }
                 } catch (Exception exception) {
-                    this.previewMob = null;
+                    preview = null;
                 }
             }
+            this.previewMob = new WeakReference<>(preview);
         }
-        return this.previewMob;
+        return preview;
     }
 
     private void renderMob(LivingEntity entity, double baseY, float time, float partialTick,

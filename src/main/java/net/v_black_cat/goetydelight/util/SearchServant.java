@@ -14,7 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.v_black_cat.goetydelight.GoetyDelight;
@@ -53,7 +54,7 @@ public class SearchServant {
         }
 
         public void addServant(UUID servantUUID) {
-            servantUUIDs.add(servantUUID);
+            if (servantUUIDs.size() < maxServants) servantUUIDs.add(servantUUID);
         }
 
         public void removeServant(UUID servantUUID) {
@@ -223,6 +224,7 @@ public class SearchServant {
         }
 
         public void addOrUpdateServant(LivingEntity entity) {
+            if (servantDetails.size() >= maxServants && !servantDetails.containsKey(entity.getUUID())) return;
             ServantDetailData detail = servantDetails.computeIfAbsent(
                     entity.getUUID(),
                     uuid -> new ServantDetailData(uuid)
@@ -277,6 +279,7 @@ public class SearchServant {
     }
 
     public static void scanServantsForPlayer(MinecraftServer server, ServerPlayer player) {
+        if (server.getPlayerList().getPlayer(player.getUUID()) != player) return;
         ServantData data = PLAYER_SERVANT_CACHE.computeIfAbsent(player.getUUID(), ServantData::new);
         EnhancedServantData enhancedData = ENHANCED_PLAYER_CACHE.computeIfAbsent(player.getUUID(), EnhancedServantData::new);
 
@@ -290,43 +293,34 @@ public class SearchServant {
             );
 
             for (LivingEntity livingEntity : entities) {
-                UUID ownerUUID = null;
-
-                if (livingEntity instanceof OwnableEntity ownableEntity) {
-                    ownerUUID = ownableEntity.getOwnerUUID();
-                } else if (livingEntity instanceof IOwned iOwned) {
-                    if (iOwned.getTrueOwner() != null) {
-                        ownerUUID = iOwned.getTrueOwner().getUUID();
-                    }
-                }
-
-                if (ownerUUID != null && ownerUUID.equals(player.getUUID())) {
+                if (player.getUUID().equals(ownerId(livingEntity))) {
                     currentServants.add(livingEntity.getUUID());
-
-                    if (!data.hasServant(livingEntity.getUUID())) {
-                        data.addServant(livingEntity.getUUID());
-                        enhancedData.addOrUpdateServant(livingEntity);
-                    } else {
-                        enhancedData.addOrUpdateServant(livingEntity);
-                    }
+                    data.addServant(livingEntity.getUUID());
+                    enhancedData.addOrUpdateServant(livingEntity);
                 }
             }
         }
+        reconcile(data, enhancedData, currentServants);
+    }
 
-        Set<UUID> removedServants = new HashSet<>(data.servantUUIDs);
-        removedServants.removeAll(currentServants);
-
-        for (UUID removedUUID : removedServants) {
-            data.removeServant(removedUUID);
-            enhancedData.removeServant(removedUUID);
+    private static UUID ownerId(LivingEntity servant) {
+        if (servant instanceof OwnableEntity ownable) return ownable.getOwnerUUID();
+        if (servant instanceof IOwned owned && owned.getTrueOwner() instanceof Player player) {
+            return player.getUUID();
         }
+        return null;
+    }
 
+    private static void reconcile(ServantData data, EnhancedServantData details, Set<UUID> current) {
+        data.servantUUIDs.retainAll(current);
+        details.servantDetails.keySet().retainAll(current);
         data.lastScanTick = globalTickCounter;
-        enhancedData.lastScanTick = globalTickCounter;
+        details.lastScanTick = globalTickCounter;
     }
 
     public static void scanAllPlayersOptimized(MinecraftServer server) {
         if (isScanning) {
+            scanDirty = true;
             return;
         }
 
@@ -342,7 +336,7 @@ public class SearchServant {
     }
 
     private static void processNextFrame() {
-        if (levelIterator == null || !levelIterator.hasNext()) {
+        if (currentLevel == null && (levelIterator == null || !levelIterator.hasNext())) {
             finishScanning();
             return;
         }
@@ -367,30 +361,9 @@ public class SearchServant {
             LivingEntity livingEntity = entityIterator.next();
             processedCount++;
 
-            UUID ownerUUID = null;
-
-            if (livingEntity instanceof OwnableEntity ownableEntity) {
-                ownerUUID = ownableEntity.getOwnerUUID();
-            } else if (livingEntity instanceof IOwned iOwned) {
-                if (iOwned.getTrueOwner() != null) {
-                    ownerUUID = iOwned.getTrueOwner().getUUID();
-                }
-            }
-
-            if (ownerUUID != null) {
-                scanningPlayerServants.computeIfAbsent(ownerUUID, k -> new HashSet<>())
-                        .add(livingEntity.getUUID());
-
-                ServantData data = PLAYER_SERVANT_CACHE.computeIfAbsent(ownerUUID, ServantData::new);
-                EnhancedServantData enhancedData = ENHANCED_PLAYER_CACHE.computeIfAbsent(ownerUUID, EnhancedServantData::new);
-
-                if (!data.hasServant(livingEntity.getUUID())) {
-                    data.addServant(livingEntity.getUUID());
-                    enhancedData.addOrUpdateServant(livingEntity);
-                } else {
-                    enhancedData.addOrUpdateServant(livingEntity);
-                }
-            }
+            if (livingEntity.isRemoved() || !livingEntity.isAlive()) continue;
+            UUID owner = ownerId(livingEntity);
+            if (owner != null) trackServant(owner, livingEntity);
         }
 
         if (entityIterator == null || !entityIterator.hasNext()) {
@@ -400,33 +373,21 @@ public class SearchServant {
     }
 
     private static void finishScanning() {
-        for (Map.Entry<UUID, Set<UUID>> entry : scanningPlayerServants.entrySet()) {
-            UUID playerUUID = entry.getKey();
-            Set<UUID> currentServants = entry.getValue();
+        // 主人最后一个仆从消失时，本轮没有对应条目，也必须清空旧快照。
+        PLAYER_SERVANT_CACHE.forEach((owner, data) -> {
+            EnhancedServantData details = ENHANCED_PLAYER_CACHE.get(owner);
+            if (details != null) reconcile(data, details, scanningPlayerServants.getOrDefault(owner, Set.of()));
+        });
+        resetScan();
+        lastScanTick = globalTickCounter;
+    }
 
-            ServantData data = PLAYER_SERVANT_CACHE.get(playerUUID);
-            EnhancedServantData enhancedData = ENHANCED_PLAYER_CACHE.get(playerUUID);
-
-            if (data != null && enhancedData != null) {
-                Set<UUID> removedServants = new HashSet<>(data.servantUUIDs);
-                removedServants.removeAll(currentServants);
-
-                for (UUID removedUUID : removedServants) {
-                    data.removeServant(removedUUID);
-                    enhancedData.removeServant(removedUUID);
-                }
-
-                data.lastScanTick = globalTickCounter;
-                enhancedData.lastScanTick = globalTickCounter;
-            }
-        }
-
+    private static void resetScan() {
         isScanning = false;
         levelIterator = null;
         currentLevel = null;
         entityIterator = null;
         scanningPlayerServants.clear();
-        lastScanTick = globalTickCounter;
     }
 
 
@@ -439,34 +400,32 @@ public class SearchServant {
     }
 
     public static void onServantJoin(Player player, LivingEntity servant) {
-        if (!PLAYER_SERVANT_CACHE.containsKey(player.getUUID())) {
-            // 增量路径依赖已存在的缓存条目；这里没有条目，只能交给下一次全量扫积分帧建立
-            scanDirty = true;
-        }
+        trackServant(player.getUUID(), servant);
+    }
 
-        // 【优化】不用 ifPresent(捕获 lambda)：那会为每次调用分配一个 lambda 实例
-        ServantData data = PLAYER_SERVANT_CACHE.get(player.getUUID());
-        if (data != null) {
-            data.addServant(servant.getUUID());
+    private static void trackServant(UUID owner, LivingEntity servant) {
+        // 仅登录事件建立条目，扫描期间退出的玩家不会被重新加入。
+        ServantData data = PLAYER_SERVANT_CACHE.get(owner);
+        EnhancedServantData details = ENHANCED_PLAYER_CACHE.get(owner);
+        if (data == null || details == null) return;
+        if (isScanning) {
+            scanningPlayerServants.computeIfAbsent(owner, k -> new HashSet<>()).add(servant.getUUID());
         }
-
-        EnhancedServantData enhancedData = ENHANCED_PLAYER_CACHE.get(player.getUUID());
-        if (enhancedData != null) {
-            enhancedData.addOrUpdateServant(servant);
-        }
+        data.addServant(servant.getUUID());
+        details.addOrUpdateServant(servant);
     }
 
     public static void onServantDeath(Player player, UUID servantUUID) {
-        // 【优化】同上：去掉捕获 lambda 的分配
-        ServantData data = PLAYER_SERVANT_CACHE.get(player.getUUID());
-        if (data != null) {
-            data.removeServant(servantUUID);
-        }
+        forgetServant(player.getUUID(), servantUUID);
+    }
 
-        EnhancedServantData enhancedData = ENHANCED_PLAYER_CACHE.get(player.getUUID());
-        if (enhancedData != null) {
-            enhancedData.removeServant(servantUUID);
-        }
+    private static void forgetServant(UUID owner, UUID servantUUID) {
+        ServantData data = PLAYER_SERVANT_CACHE.get(owner);
+        if (data != null) data.removeServant(servantUUID);
+        EnhancedServantData details = ENHANCED_PLAYER_CACHE.get(owner);
+        if (details != null) details.removeServant(servantUUID);
+        Set<UUID> scanned = scanningPlayerServants.get(owner);
+        if (scanned != null) scanned.remove(servantUUID);
     }
 
     public static void updateServantData(LivingEntity servant) {
@@ -492,13 +451,7 @@ public class SearchServant {
                 return;
             }
 
-            // 没有任何仆从数据、也没有 dirty 时直接跳过：不再每 6 分钟白走一遍全世界实体
-            // （全量扫只能发现「已加载」的实体，而它们加载时都会走 EntityJoinLevelEvent，
-            //  因此缓存为空时跳过是安全的；dirty 情况见 onServantJoin）
-            boolean nothingToMaintain = PLAYER_SERVANT_CACHE.isEmpty() && ENHANCED_PLAYER_CACHE.isEmpty();
-            if (nothingToMaintain && !scanDirty) {
-                return;
-            }
+            if (PLAYER_SERVANT_CACHE.isEmpty()) return;
 
             int sinceLast = globalTickCounter - lastScanTick;
             boolean dirtyDue = scanDirty && sinceLast >= MIN_RESCAN_INTERVAL_TICKS;
@@ -522,6 +475,8 @@ public class SearchServant {
 
         @SubscribeEvent
         public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+            if (event.getEntity().level().isClientSide()) return;
+            scanningPlayerServants.remove(event.getEntity().getUUID());
             PLAYER_SERVANT_CACHE.remove(event.getEntity().getUUID());
             ENHANCED_PLAYER_CACHE.remove(event.getEntity().getUUID());
         }
@@ -532,24 +487,24 @@ public class SearchServant {
                 return;
             }
 
-            if (livingEntity instanceof IOwned owned) {
-                if (owned.getTrueOwner() instanceof Player ownerPlayer) {
-                    onServantJoin(ownerPlayer, livingEntity);
-                }
-            }
+            UUID owner = ownerId(livingEntity);
+            if (owner != null) trackServant(owner, livingEntity);
         }
 
         @SubscribeEvent
-        public static void onLivingDeath(LivingDeathEvent event) {
-            if (event.getEntity().level().isClientSide()) return;
+        public static void onEntityLeave(EntityLeaveLevelEvent event) {
+            if (event.getLevel().isClientSide() || !(event.getEntity() instanceof LivingEntity living)) return;
+            UUID owner = ownerId(living);
+            if (owner != null) forgetServant(owner, living.getUUID());
+        }
 
-            LivingEntity deadEntity = event.getEntity();
-
-            if (deadEntity instanceof IOwned owned) {
-                if (owned.getTrueOwner() instanceof Player ownerPlayer) {
-                    onServantDeath(ownerPlayer, deadEntity.getUUID());
-                }
-            }
+        @SubscribeEvent
+        public static void onServerStopped(ServerStoppedEvent event) {
+            resetScan();
+            PLAYER_SERVANT_CACHE.clear();
+            ENHANCED_PLAYER_CACHE.clear();
+            globalTickCounter = lastScanTick = 0;
+            scanDirty = false;
         }
     }
 }

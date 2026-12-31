@@ -13,12 +13,12 @@ import net.v_black_cat.goetydelight.visual.ActiveEntityVisualEffect;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Iterator;
 
 public final class DepthVisualEffectRenderer {
     private static final int TRAIL_POINTS = 22;
     private static final double TRAIL_MIN_STEP = 0.018D;
-    private static final Map<UUID, ArrayDeque<TrailPoint>> SOFT_TRAILS = new HashMap<>();
 
     private DepthVisualEffectRenderer() {
     }
@@ -41,9 +41,9 @@ public final class DepthVisualEffectRenderer {
 
     public static void renderSoftTrail(RenderLevelStageEvent event, Entity entity, ActiveEntityVisualEffect effect) {
         float renderTime = event.getCamera().getEntity().level().getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(true);
-        recordSoftTrail(entity, event.getPartialTick().getGameTimeDeltaPartialTick(true), renderTime);
-
-        withDepthShader(event, 2, 0.95F, shader -> drawSoftTrail(event, entity.getUUID(), renderTime));
+        Vec3 center = entityCenter(entity, event.getPartialTick().getGameTimeDeltaPartialTick(true), 0.48D);
+        var points = effect.recordTrail(center, TRAIL_MIN_STEP, TRAIL_POINTS);
+        withDepthShader(event, 2, 0.95F, shader -> drawSoftTrail(event, points, renderTime));
     }
 
     public static void renderScreenSpaceShockwave(RenderLevelStageEvent event, Entity entity, ActiveEntityVisualEffect effect) {
@@ -209,21 +209,8 @@ public final class DepthVisualEffectRenderer {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    private static void recordSoftTrail(Entity entity, float partialTick, float renderTime) {
-        ArrayDeque<TrailPoint> points = SOFT_TRAILS.computeIfAbsent(entity.getUUID(), uuid -> new ArrayDeque<>());
-        Vec3 center = entityCenter(entity, partialTick, 0.48D);
-        if (points.isEmpty() || points.peekFirst().position.distanceToSqr(center) > TRAIL_MIN_STEP) {
-            points.addFirst(new TrailPoint(center, renderTime));
-        }
-
-        while (points.size() > TRAIL_POINTS) {
-            points.removeLast();
-        }
-    }
-
-    private static void drawSoftTrail(RenderLevelStageEvent event, UUID entityId, float renderTime) {
-        ArrayDeque<TrailPoint> points = SOFT_TRAILS.get(entityId);
-        if (points == null || points.size() < 2) {
+    private static void drawSoftTrail(RenderLevelStageEvent event, ArrayDeque<Vec3> points, float renderTime) {
+        if (points.size() < 2) {
             return;
         }
 
@@ -237,13 +224,13 @@ public final class DepthVisualEffectRenderer {
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         int index = 0;
-        Iterator<TrailPoint> iterator = points.iterator();
+        Iterator<Vec3> iterator = points.iterator();
         while (iterator.hasNext()) {
-            TrailPoint point = iterator.next();
+            Vec3 point = iterator.next();
             float age = index / (float) Math.max(1, TRAIL_POINTS - 1);
             float fade = 1.0F - age;
             double swirl = renderTime * 0.18D + index * 0.74D;
-            Vec3 center = point.position
+            Vec3 center = point
                     .add(Math.cos(swirl) * 0.18D * fade, Math.sin(swirl * 1.4D) * 0.12D * fade, Math.sin(swirl) * 0.18D * fade)
                     .subtract(cameraPos);
             float size = 0.18F * fade + 0.035F;
@@ -310,7 +297,5 @@ public final class DepthVisualEffectRenderer {
         void render(ShaderInstance shader);
     }
 
-    private record TrailPoint(Vec3 position, float time) {
-    }
 }
 

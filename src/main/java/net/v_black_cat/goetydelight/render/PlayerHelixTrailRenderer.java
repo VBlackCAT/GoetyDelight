@@ -13,14 +13,13 @@ import net.v_black_cat.goetydelight.visual.ActiveEntityVisualEffect;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Iterator;
 
 public final class PlayerHelixTrailRenderer {
     private static final int HELIX_STEPS = 44;
     private static final int TRAIL_POINTS = 18;
-    private static final double TRACK_DISTANCE = 48.0D;
     private static final double TRAIL_SCALE = 2.0D;
-    private static final Map<UUID, ArrayDeque<TrailPoint>> TRAILS = new HashMap<>();
 
     private PlayerHelixTrailRenderer() {
     }
@@ -30,11 +29,6 @@ public final class PlayerHelixTrailRenderer {
         float renderTime = entity.level().getGameTime() + partialTick;
         Camera camera = event.getCamera();
         Vec3 cameraPos = camera.getPosition();
-
-        if (entity.distanceToSqr(cameraPos) > TRACK_DISTANCE * TRACK_DISTANCE) {
-            TRAILS.remove(entity.getUUID());
-            return;
-        }
 
         Matrix4f oldProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
         VertexSorting oldSorting = RenderSystem.getVertexSorting();
@@ -54,8 +48,11 @@ public final class PlayerHelixTrailRenderer {
 
         PoseStack poseStack = event.getPoseStack();
         Vec3 entityPos = entity.getPosition(partialTick);
-        recordTrailPoint(entity, entityPos, renderTime);
-        renderEntityEffect(poseStack, shader, camera, cameraPos, entity, renderTime);
+        Vec3 center = entityPos.add(0.0D, entity.getBbHeight() * 0.52D, 0.0D);
+        var points = effect.recordTrail(center, 0.012D, TRAIL_POINTS);
+        if (points.size() >= 2) {
+            renderEntityEffect(poseStack, shader, camera, cameraPos, points, renderTime);
+        }
 
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
@@ -63,35 +60,18 @@ public final class PlayerHelixTrailRenderer {
         RenderSystem.setProjectionMatrix(oldProjection, oldSorting);
     }
 
-    private static void recordTrailPoint(Entity entity, Vec3 entityPos, float renderTime) {
-        ArrayDeque<TrailPoint> points = TRAILS.computeIfAbsent(entity.getUUID(), uuid -> new ArrayDeque<>());
-        Vec3 center = entityPos.add(0.0D, entity.getBbHeight() * 0.52D, 0.0D);
-
-        if (points.isEmpty() || points.peekFirst().position.distanceToSqr(center) > 0.012D) {
-            points.addFirst(new TrailPoint(center, renderTime));
-        }
-
-        while (points.size() > TRAIL_POINTS) {
-            points.removeLast();
-        }
-    }
-
-    private static void renderEntityEffect(PoseStack poseStack, ShaderInstance shader, Camera camera, Vec3 cameraPos, Entity entity, float renderTime) {
+    private static void renderEntityEffect(PoseStack poseStack, ShaderInstance shader, Camera camera,
+                                           Vec3 cameraPos, ArrayDeque<Vec3> points, float renderTime) {
         shader.safeGetUniform("EffectMode").set(0);
-        drawHelixTrail(poseStack.last().pose(), cameraPos, entity, renderTime, 0.0F);
-        drawHelixTrail(poseStack.last().pose(), cameraPos, entity, renderTime, (float) Math.PI);
+        Vec3[] trail = points.toArray(Vec3[]::new);
+        drawHelixTrail(poseStack.last().pose(), cameraPos, trail, renderTime, 0.0F);
+        drawHelixTrail(poseStack.last().pose(), cameraPos, trail, renderTime, (float) Math.PI);
 
         shader.safeGetUniform("EffectMode").set(1);
-        drawSparkTrail(poseStack.last().pose(), camera, cameraPos, entity.getUUID(), renderTime);
+        drawSparkTrail(poseStack.last().pose(), camera, cameraPos, points, renderTime);
     }
 
-    private static void drawHelixTrail(Matrix4f matrix, Vec3 cameraPos, Entity entity, float renderTime, float phaseOffset) {
-        ArrayDeque<TrailPoint> points = TRAILS.get(entity.getUUID());
-        if (points == null || points.size() < 2) {
-            return;
-        }
-
-        TrailPoint[] trail = points.toArray(new TrailPoint[0]);
+    private static void drawHelixTrail(Matrix4f matrix, Vec3 cameraPos, Vec3[] trail, float renderTime, float phaseOffset) {
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         int segments = Math.min(HELIX_STEPS, (trail.length - 1) * 4);
@@ -104,7 +84,7 @@ public final class PlayerHelixTrailRenderer {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    private static void addTrailRibbonSegment(BufferBuilder buffer, Matrix4f matrix, Vec3 cameraPos, TrailPoint[] trail, float renderTime, float phaseOffset, float t0, float t1) {
+    private static void addTrailRibbonSegment(BufferBuilder buffer, Matrix4f matrix, Vec3 cameraPos, Vec3[] trail, float renderTime, float phaseOffset, float t0, float t1) {
         HelixSample a = sampleTrailHelix(trail, renderTime, phaseOffset, t0);
         HelixSample b = sampleTrailHelix(trail, renderTime, phaseOffset, t1);
         Vec3 sideA = ribbonSide(a.position, cameraPos, a.radial, 0.055D * TRAIL_SCALE);
@@ -121,7 +101,7 @@ public final class PlayerHelixTrailRenderer {
         putVertex(buffer, matrix, b.position.add(sideB).subtract(cameraPos), colorB, alphaB, t1, 0.0F);
     }
 
-    private static HelixSample sampleTrailHelix(TrailPoint[] trail, float renderTime, float phaseOffset, float t) {
+    private static HelixSample sampleTrailHelix(Vec3[] trail, float renderTime, float phaseOffset, float t) {
         TrailFrame frame = sampleTrailFrame(trail, t);
         double ageFade = 1.0D - t;
         double radiusScale = trailHelixRadiusScale(t);
@@ -133,13 +113,13 @@ public final class PlayerHelixTrailRenderer {
         return new HelixSample(position, radial);
     }
 
-    private static TrailFrame sampleTrailFrame(TrailPoint[] trail, float t) {
+    private static TrailFrame sampleTrailFrame(Vec3[] trail, float t) {
         float scaled = Mth.clamp(t, 0.0F, 1.0F) * (trail.length - 1);
         int index = Math.min((int) scaled, trail.length - 2);
         float local = scaled - index;
 
-        Vec3 newer = trail[index].position;
-        Vec3 older = trail[index + 1].position;
+        Vec3 newer = trail[index];
+        Vec3 older = trail[index + 1];
         Vec3 center = newer.lerp(older, local);
         Vec3 tangent = older.subtract(newer);
         if (tangent.lengthSqr() < 1.0E-5D) {
@@ -173,12 +153,7 @@ public final class PlayerHelixTrailRenderer {
         return 0.10D + middleBulge * 0.90D;
     }
 
-    private static void drawSparkTrail(Matrix4f matrix, Camera camera, Vec3 cameraPos, UUID playerId, float renderTime) {
-        ArrayDeque<TrailPoint> points = TRAILS.get(playerId);
-        if (points == null || points.size() < 2) {
-            return;
-        }
-
+    private static void drawSparkTrail(Matrix4f matrix, Camera camera, Vec3 cameraPos, ArrayDeque<Vec3> points, float renderTime) {
         Vector3f left = camera.getLeftVector();
         Vector3f up = camera.getUpVector();
         Vec3 cameraLeft = new Vec3(left.x(), left.y(), left.z());
@@ -186,14 +161,14 @@ public final class PlayerHelixTrailRenderer {
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         int index = 0;
-        Iterator<TrailPoint> iterator = points.iterator();
+        Iterator<Vec3> iterator = points.iterator();
         while (iterator.hasNext()) {
-            TrailPoint point = iterator.next();
+            Vec3 point = iterator.next();
             float age = Math.min(1.0F, index / (float) (TRAIL_POINTS - 1));
             float fade = 1.0F - age;
             double swirl = renderTime * 0.20D + index * 1.618D;
             double orbit = 0.16D * fade * TRAIL_SCALE;
-            Vec3 sparkle = point.position
+            Vec3 sparkle = point
                     .add(Math.cos(swirl) * orbit, Math.sin(swirl * 1.3D) * orbit * 0.55D, Math.sin(swirl) * orbit)
                     .subtract(cameraPos);
 
@@ -247,7 +222,5 @@ public final class PlayerHelixTrailRenderer {
     private record TrailFrame(Vec3 center, Vec3 right, Vec3 up) {
     }
 
-    private record TrailPoint(Vec3 position, float time) {
-    }
 }
 

@@ -13,6 +13,10 @@ public interface ITickRate {
 
     void goetydelight$setTickRate(float rate);
 
+    long goetydelight$getRateExpiry();
+
+    void goetydelight$setRateExpiry(long expiry);
+
     float goetydelight$getTickBudget();
 
     void goetydelight$setTickBudget(float budget);

@@ -4,6 +4,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayDeque;
 
 public class ActiveEntityVisualEffect {
     /** 效果开始时的游戏时间（由 {@code EntityVisualEffectSystem#addEffect} 写入）。 */
@@ -18,6 +21,22 @@ public class ActiveEntityVisualEffect {
      */
     private int remainingTicks;
     private CompoundTag data;
+
+    // 仅客户端渲染时创建，不写入 NBT 或同步包，随特效实例一起释放。
+    private ArrayDeque<Vec3> trail;
+
+    public ArrayDeque<Vec3> recordTrail(Vec3 center, double minStepSqr, int limit) {
+        if (trail == null) trail = new ArrayDeque<>(limit);
+        if (trail.isEmpty() || trail.peekFirst().distanceToSqr(center) > minStepSqr) {
+            trail.addFirst(center);
+            if (trail.size() > limit) trail.removeLast();
+        }
+        return trail;
+    }
+
+    public void clearTrail() {
+        trail = null;
+    }
 
     public ActiveEntityVisualEffect(ResourceLocation id, int durationTicks, CompoundTag data) {
         this.id = id;
@@ -67,7 +86,7 @@ public class ActiveEntityVisualEffect {
         return data.contains(START_GAME_TIME, Tag.TAG_LONG) ? data.getLong(START_GAME_TIME) : -1L;
     }
 
-    /** 服务端全局 tick 时间，用于跨维度稳定判定到期。 */
+    /** 相对本次服务器启动的起始 tick，恢复旧存档时可以为负。 */
     public long startServerTick() {
         return data.contains("StartServerTick", Tag.TAG_LONG) ? data.getLong("StartServerTick") : -1L;
     }

@@ -3,74 +3,39 @@ package net.v_black_cat.goetydelight.effect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.v_black_cat.goetydelight.GoetyDelight;
+import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.init.ModEffects;
 import net.v_black_cat.goetydelight.util.BuffUtil;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.UUID;
 
 import static net.v_black_cat.goetydelight.GoetyDelight.LOGGER;
 
+@EventBusSubscriber(modid = GoetyDelight.MODID)
 public class WardenEffect extends MobEffect {
-    private final Map<UUID, VibrationSystem.Data> activeData = new HashMap<>();
-    private final Map<UUID, VibrationSystem.User> activeUsers = new HashMap<>();
-    private final Map<UUID, DynamicGameEventListener<VibrationSystem.Listener>> activeListeners = new HashMap<>();
-    private final Map<UUID, VibrationTargetData> vibrationTargets = new HashMap<>();
-
-    // 缓存 WardenEffect 的 Holder，避免重复查找
-    private static Holder<MobEffect> cachedHolder = null;
-
     public WardenEffect() {
         super(MobEffectCategory.BENEFICIAL, 0x000000);
-    }
-
-    /**
-     * 获取 WardenEffect 的 Holder（带缓存）
-     */
-    private static Holder<MobEffect> getWardenHolder() {
-        if (cachedHolder == null) {
-            // 使用 Optional.map 转换类型
-            Optional<Holder<MobEffect>> optional = BuiltInRegistries.MOB_EFFECT
-                    .getHolder(ModEffects.WARDEN.getId())
-                    .map(holder -> (Holder<MobEffect>) holder);
-            if (optional.isPresent()) {
-                cachedHolder = optional.get();
-            } else {
-                throw new IllegalStateException("WardenEffect not registered!");
-            }
-        }
-        return cachedHolder;
-    }
-
-    /**
-     * 获取实体身上的 WardenEffect 实例
-     */
-    @Nullable
-    private static WardenEffect getWardenEffectInstance(LivingEntity entity) {
-        if (entity == null) return null;
-        Holder<MobEffect> holder = getWardenHolder();
-        MobEffectInstance instance = entity.getEffect(holder);
-        if (instance != null && instance.getEffect().value() instanceof WardenEffect effect) {
-            return effect;
-        }
-        return null;
     }
 
     @Override
@@ -82,116 +47,85 @@ public class WardenEffect extends MobEffect {
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (!(entity.level() instanceof ServerLevel serverLevel)) return true;
 
-        UUID id = entity.getUUID();
-
-        // 更新振动目标计时器
-        updateVibrationTargets(entity);
-
-        VibrationSystem.Data data = activeData.computeIfAbsent(id, k -> new VibrationSystem.Data());
-        VibrationSystem.User user = activeUsers.computeIfAbsent(id, k -> new EffectVibrationUser(entity));
-
-        DynamicGameEventListener<VibrationSystem.Listener> listener = activeListeners.computeIfAbsent(id, k -> {
-            DynamicGameEventListener<VibrationSystem.Listener> newListener = new DynamicGameEventListener<>(
-                    new VibrationSystem.Listener(new VibrationSystem() {
-                        @Override
-                        public Data getVibrationData() {
-                            return data;
-                        }
-
-                        @Override
-                        public User getVibrationUser() {
-                            return user;
-                        }
-                    })
-            );
-            newListener.add(serverLevel);
-            LOGGER.debug("[WardenEffect] Registered new vibration listener for {}", entity.getName().getString());
-            return newListener;
-        });
-
-        VibrationSystem.Ticker.tick(serverLevel, data, user);
+        VibrationState state = entity.getData(ModAttachments.WARDEN_VIBRATIONS);
+        if (state.remainingTicks > 0 && --state.remainingTicks == 0) {
+            state.targetId = null;
+        }
+        // 首次注册和跨区段移动都由 DynamicGameEventListener 处理。
+        state.listener.move(serverLevel);
+        VibrationSystem.Ticker.tick(serverLevel, state.data, state);
         return true;
+    }
+
+    private static void detach(Entity entity, ServerLevel level) {
+        VibrationState state = entity.removeData(ModAttachments.WARDEN_VIBRATIONS);
+        if (state != null) state.listener.remove(level);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onEffectRemoved(MobEffectEvent.Remove event) {
+        if (event.getEffect().value() instanceof WardenEffect && event.getEntity().level() instanceof ServerLevel level) {
+            detach(event.getEntity(), level);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onEffectExpired(MobEffectEvent.Expired event) {
+        var instance = event.getEffectInstance();
+        if (instance != null && instance.getEffect().value() instanceof WardenEffect
+                && event.getEntity().level() instanceof ServerLevel level) {
+            detach(event.getEntity(), level);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLeave(EntityLeaveLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && event.getEntity().hasData(ModAttachments.WARDEN_VIBRATIONS)) {
+            detach(event.getEntity(), level);
+        }
     }
 
     @Override
     public void onMobRemoved(LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
         super.onMobRemoved(entity, amplifier, reason);
-
-        if (!(entity.level() instanceof ServerLevel serverLevel)) return;
-        UUID id = entity.getUUID();
-
-        // 清理监听器
-        DynamicGameEventListener<VibrationSystem.Listener> listener = activeListeners.remove(id);
-        if (listener != null) {
-            listener.remove(serverLevel);
-        }
-
-        activeData.remove(id);
-        activeUsers.remove(id);
-        vibrationTargets.remove(id);
-
-        LOGGER.debug("[WardenEffect] Removed vibration listener for {}", entity.getName().getString());
-    }
-
-    private void updateVibrationTargets(LivingEntity entity) {
-        UUID id = entity.getUUID();
-        VibrationTargetData targetData = vibrationTargets.get(id);
-        if (targetData != null) {
-            targetData.remainingTicks--;
-            if (targetData.remainingTicks <= 0) {
-                vibrationTargets.remove(id);
-                LOGGER.debug("[WardenEffect] Damage boost effect for {} against {} has ended",
-                        entity.getName().getString(),
-                        targetData.targetName != null ? targetData.targetName : "Unknown entity");
-            }
-        }
+        if (entity.level() instanceof ServerLevel level) detach(entity, level);
     }
 
     public static boolean hasDamageBoostAgainst(LivingEntity attacker, LivingEntity target) {
-        if (attacker == null || target == null) return false;
-
-        WardenEffect effect = getWardenEffectInstance(attacker);
-        if (effect != null) {
-            // 检查 Buff
-            if (BuffUtil.hasBuff(target, ModBuffTypes.WARDEN_DETECTED.getId())) {
-                return true;
-            }
-
-            // 检查振动目标
-            UUID attackerId = attacker.getUUID();
-            UUID targetId = target.getUUID();
-
-            VibrationTargetData targetData = effect.vibrationTargets.get(attackerId);
-            if (targetData != null && targetData.targetId != null && targetData.targetId.equals(targetId)) {
-                return targetData.remainingTicks > 0;
-            }
-        }
-        return false;
+        if (attacker == null || target == null || !attacker.hasEffect(ModEffects.WARDEN)) return false;
+        if (BuffUtil.hasBuff(target, ModBuffTypes.WARDEN_DETECTED.getId())) return true;
+        VibrationState state = attacker.getExistingDataOrNull(ModAttachments.WARDEN_VIBRATIONS);
+        return state != null && state.remainingTicks > 0 && target.getUUID().equals(state.targetId);
     }
 
     public static float getDamageBoostMultiplier() {
         return 1.5f;
     }
 
-    private static class VibrationTargetData {
-        public UUID targetId;
-        public String targetName;
-        public int remainingTicks;
+    /** 只随当前实体存在，重新载入或换维度后由效果的下一次 tick 重建。 */
+    public static final class VibrationState implements VibrationSystem, VibrationSystem.User {
+        private final VibrationSystem.Data data = new VibrationSystem.Data();
+        private final DynamicGameEventListener<VibrationSystem.Listener> listener =
+                new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
+        private UUID targetId;
+        private int remainingTicks;
 
-        public VibrationTargetData(UUID targetId, String targetName, int durationTicks) {
-            this.targetId = targetId;
-            this.targetName = targetName;
-            this.remainingTicks = durationTicks;
+        @Override
+        public VibrationSystem.Data getVibrationData() {
+            return data;
         }
-    }
 
-    private static class EffectVibrationUser implements VibrationSystem.User {
+        @Override
+        public VibrationSystem.User getVibrationUser() {
+            return this;
+        }
+
         private static final int LISTENER_RANGE = 16;
         private static final int DAMAGE_BOOST_DURATION = 100;
         private final EntityPositionSource positionSource;
         private final LivingEntity owner;
 
-        public EffectVibrationUser(LivingEntity owner) {
+        public VibrationState(LivingEntity owner) {
             this.owner = owner;
             this.positionSource = new EntityPositionSource(owner, owner.getEyeHeight());
         }
@@ -223,20 +157,10 @@ public class WardenEffect extends MobEffect {
             String srcName = (source != null ? source.getName().getString() : "Environment");
             LOGGER.debug("[WardenEffect] {} sensed vibration event from {}", owner.getName().getString(), srcName);
 
-            if (source instanceof LivingEntity target) {
-                WardenEffect effect = getWardenEffectInstance(owner);
-                if (effect != null) {
-                    UUID ownerId = owner.getUUID();
-                    UUID targetId = target.getUUID();
-
-                    VibrationTargetData targetData = new VibrationTargetData(targetId, target.getName().getString(), DAMAGE_BOOST_DURATION);
-                    effect.vibrationTargets.put(ownerId, targetData);
-
-                    BuffUtil.applyBuff(target, ModBuffTypes.WARDEN_DETECTED.getId(), 100, 0);
-
-                    LOGGER.debug("[WardenEffect] {} gained damage boost against {} for 5 seconds",
-                            owner.getName().getString(), target.getName().getString());
-                }
+            if (source instanceof LivingEntity target && owner.hasEffect(ModEffects.WARDEN)) {
+                targetId = target.getUUID();
+                remainingTicks = DAMAGE_BOOST_DURATION;
+                BuffUtil.applyBuff(target, ModBuffTypes.WARDEN_DETECTED.getId(), DAMAGE_BOOST_DURATION, 0);
             }
 
             // 粒子效果

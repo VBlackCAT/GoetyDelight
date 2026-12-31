@@ -10,12 +10,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.v_black_cat.goetydelight.GoetyDelight;
+import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.util.BuffUtil;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 客户端双击空格 -> 服务端执行一次冲刺（需要「远地点」buff）。
@@ -25,7 +22,6 @@ public record DashPayload() implements CustomPacketPayload {
             ResourceLocation.fromNamespaceAndPath(GoetyDelight.MODID, "dash"));
     public static final StreamCodec<ByteBuf, DashPayload> STREAM_CODEC = StreamCodec.unit(new DashPayload());
 
-    private static final Map<UUID, Long> COOLDOWN = new ConcurrentHashMap<>();
     private static final int COOLDOWN_TICKS = 12;
 
     @Override
@@ -42,11 +38,11 @@ public record DashPayload() implements CustomPacketPayload {
                 return;
             }
             long now = player.level().getGameTime();
-            Long last = COOLDOWN.get(player.getUUID());
+            Long last = player.getExistingDataOrNull(ModAttachments.DASH_COOLDOWN);
             if (last != null && now - last < COOLDOWN_TICKS) {
                 return;
             }
-            COOLDOWN.put(player.getUUID(), now);
+            player.setData(ModAttachments.DASH_COOLDOWN, now);
             Vec3 look = player.getLookAngle();
             player.setDeltaMovement(look.x * 2.0D, 0.32D, look.z * 2.0D);
             player.hurtMarked = true;

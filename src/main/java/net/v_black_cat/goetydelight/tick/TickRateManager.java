@@ -1,14 +1,6 @@
 package net.v_black_cat.goetydelight.tick;
 
 import net.minecraft.world.entity.Entity;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.v_black_cat.goetydelight.GoetyDelight;
-
-import java.util.IdentityHashMap;
-import java.util.Iterator;
-import java.util.Map;
 
 /**
  * 实体独立 tick 速率的公共接口与调度器。
@@ -22,12 +14,10 @@ import java.util.Map;
  * 只读两个字段，不查 map、不加锁。单次 game tick 最多执行
  * {@link #MAX_TICKS_PER_GAME_TICK} 次 tick，避免异常速率放大主线程开销。
  */
-@EventBusSubscriber(modid = GoetyDelight.MODID)
 public final class TickRateManager {
     private static final float RATE_EPSILON = 1.0E-4F;
     /** 单个实体在一个 game tick 内最多执行的真实 tick 次数（与 setRate 的上限一致）。 */
     private static final int MAX_TICKS_PER_GAME_TICK = 4;
-    private static final Map<Entity, Long> EXPIRY = new IdentityHashMap<>();
     private static final ThreadLocal<Boolean> RUNNING_EXTRA = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private TickRateManager() {
@@ -38,17 +28,20 @@ public final class TickRateManager {
             return;
         }
         tickRate.goetydelight$setTickRate(Math.max(0.0F, Math.min(MAX_TICKS_PER_GAME_TICK, rate)));
-        synchronized (EXPIRY) {
-            if (durationTicks > 0) {
-                EXPIRY.put(entity, entity.level().getGameTime() + durationTicks);
-            } else {
-                EXPIRY.remove(entity);
-            }
-        }
+        tickRate.goetydelight$setRateExpiry(durationTicks > 0 ? entity.level().getGameTime() + durationTicks : 0L);
     }
 
     public static float getRate(Entity entity) {
-        return entity instanceof ITickRate tickRate ? tickRate.goetydelight$getTickRate() : 1.0F;
+        if (!(entity instanceof ITickRate tickRate)) return 1.0F;
+        float rate = tickRate.goetydelight$getTickRate();
+        if (rate != 1.0F) {
+            long expiry = tickRate.goetydelight$getRateExpiry();
+            if (expiry != 0 && entity.level().getGameTime() > expiry) {
+                clear(entity);
+                return 1.0F;
+            }
+        }
+        return rate;
     }
 
     public static void clear(Entity entity) {
@@ -69,23 +62,12 @@ public final class TickRateManager {
         if (!(entity instanceof ITickRate tickRate)) {
             return 1;
         }
-        float rate = tickRate.goetydelight$getTickRate();
-        // 快速路径：绝大多数实体从未设置过速率，不需要访问 EXPIRY 或加锁。
+        float rate = getRate(entity);
         if (Math.abs(rate - 1.0F) < RATE_EPSILON) {
             if (tickRate.goetydelight$getTickBudget() != 0.0F) {
                 tickRate.goetydelight$setTickBudget(0.0F);
             }
             return 1;
-        }
-        long now = entity.level().getGameTime();
-        synchronized (EXPIRY) {
-            Long expiry = EXPIRY.get(entity);
-            if (expiry != null && now > expiry) {
-                EXPIRY.remove(entity);
-                tickRate.goetydelight$setTickRate(1.0F);
-                tickRate.goetydelight$setTickBudget(0.0F);
-                return 1;
-            }
         }
         float budget = tickRate.goetydelight$getTickBudget() + rate;
         int ticks = (int) Math.floor(budget);
@@ -119,32 +101,6 @@ public final class TickRateManager {
             }
         } finally {
             RUNNING_EXTRA.set(Boolean.FALSE);
-        }
-    }
-
-    /**
-     * 清理已经消失/卸载的实体，避免 map 越积越多。
-     */
-    @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
-        synchronized (EXPIRY) {
-            if (EXPIRY.isEmpty()) {
-                return;
-            }
-            Iterator<Map.Entry<Entity, Long>> iterator = EXPIRY.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Map.Entry<Entity, Long> entry = iterator.next();
-                Entity entity = entry.getKey();
-                if (entity.isRemoved() || entity.level() == null) {
-                    iterator.remove();
-                } else if (entity.level().getGameTime() > entry.getValue()) {
-                    if (entity instanceof ITickRate tickRate) {
-                        tickRate.goetydelight$setTickRate(1.0F);
-                        tickRate.goetydelight$setTickBudget(0.0F);
-                    }
-                    iterator.remove();
-                }
-            }
         }
     }
 }

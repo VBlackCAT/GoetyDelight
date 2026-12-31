@@ -8,6 +8,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.v_black_cat.goetydelight.advancements.ModAdvancementsTrigger;
 import net.v_black_cat.goetydelight.events.*;
 import net.v_black_cat.goetydelight.init.*;
+import net.v_black_cat.goetydelight.spell.LoveCloudTracker;
 import net.v_black_cat.goetydelight.visual.GDVisualEffects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -105,12 +106,12 @@ public class GoetyDelight {
         NeoForge.EVENT_BUS.addListener(LivingIncomingDamageEventHandler::onLivingIncomingDamage);
         NeoForge.EVENT_BUS.addListener(LivingChangeTargetEventHandler::onLivingChangeTarget);
         // 爱与丰饶药云的存活管理（按时长回收 + 被 Goety 提前判废时补回）
-        NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.spell.LoveCloudTracker::onServerTick);
+        NeoForge.EVENT_BUS.addListener(LoveCloudTracker::onServerTick);
+        NeoForge.EVENT_BUS.addListener(LoveCloudTracker::onServerStopped);
         NeoForge.EVENT_BUS.addListener(PlayerTickEventHandler::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PlayerTickEventHandler::onBreakSpeed);
         NeoForge.EVENT_BUS.addListener(PlayerTickEventHandler::onPlayerDeath);
         NeoForge.EVENT_BUS.addListener(PlayerTickEventHandler::onPlayerRespawn);
-        NeoForge.EVENT_BUS.addListener(VisualEffectEventHandler::onLevelTick);
         NeoForge.EVENT_BUS.addListener(GhostFarmerBlockBreakHandler::onBlockBreak);
         NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onAttackEntity);
         NeoForge.EVENT_BUS.addListener(net.v_black_cat.goetydelight.events.SoulCageEvents::onEntityInteract);

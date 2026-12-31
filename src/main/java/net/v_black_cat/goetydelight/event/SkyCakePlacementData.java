@@ -6,6 +6,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
@@ -18,13 +21,25 @@ import java.util.UUID;
 public class SkyCakePlacementData extends SavedData {
     private static final String DATA_NAME = "goetydelight_sky_cake_placements";
 
-    private final Map<BlockPos, UUID> placers = new HashMap<>();
+    private static final Factory<SkyCakePlacementData> FACTORY =
+            new Factory<>(SkyCakePlacementData::new, SkyCakePlacementData::load);
+    private final Map<Long, Map<BlockPos, UUID>> byChunk = new HashMap<>();
 
     public static SkyCakePlacementData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                new SavedData.Factory<SkyCakePlacementData>(
-                        SkyCakePlacementData::new, SkyCakePlacementData::load),
-                DATA_NAME);
+        return level.getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+    }
+
+    /** 旧存档中已被破坏的蛋糕不会再收到计划 tick。只检查当前区块，避免额外加载。 */
+    static void pruneLoadedChunk(ServerLevel level, ChunkAccess chunk) {
+        SkyCakePlacementData data = level.getDataStorage().get(FACTORY, DATA_NAME);
+        if (data == null || data.byChunk.isEmpty()) return;
+        long key = chunk.getPos().toLong();
+        Map<BlockPos, UUID> entries = data.byChunk.get(key);
+        if (entries == null) return;
+        if (entries.keySet().removeIf(pos -> !chunk.getBlockState(pos).is(Blocks.CAKE))) {
+            if (entries.isEmpty()) data.byChunk.remove(key);
+            data.setDirty();
+        }
     }
 
     public static SkyCakePlacementData load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -33,7 +48,8 @@ public class SkyCakePlacementData extends SavedData {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
             if (entry.hasUUID("Player")) {
-                data.placers.put(BlockPos.of(entry.getLong("Pos")), entry.getUUID("Player"));
+                BlockPos pos = BlockPos.of(entry.getLong("Pos"));
+                data.entriesFor(pos).put(pos, entry.getUUID("Player"));
             }
         }
         return data;
@@ -42,27 +58,37 @@ public class SkyCakePlacementData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
-        for (Map.Entry<BlockPos, UUID> entry : this.placers.entrySet()) {
-            CompoundTag compound = new CompoundTag();
-            compound.putLong("Pos", entry.getKey().asLong());
-            compound.putUUID("Player", entry.getValue());
-            list.add(compound);
+        for (var entries : byChunk.values()) {
+            entries.forEach((pos, player) -> {
+                CompoundTag compound = new CompoundTag();
+                compound.putLong("Pos", pos.asLong());
+                compound.putUUID("Player", player);
+                list.add(compound);
+            });
         }
         tag.put("Entries", list);
         return tag;
     }
 
+    private Map<BlockPos, UUID> entriesFor(BlockPos pos) {
+        return byChunk.computeIfAbsent(ChunkPos.asLong(pos), key -> new HashMap<>());
+    }
+
     public void put(BlockPos pos, UUID player) {
-        this.placers.put(pos.immutable(), player);
+        entriesFor(pos).put(pos.immutable(), player);
         this.setDirty();
     }
 
     public UUID get(BlockPos pos) {
-        return this.placers.get(pos);
+        var entries = byChunk.get(ChunkPos.asLong(pos));
+        return entries == null ? null : entries.get(pos);
     }
 
     public void remove(BlockPos pos) {
-        if (this.placers.remove(pos) != null) {
+        long key = ChunkPos.asLong(pos);
+        var entries = byChunk.get(key);
+        if (entries != null && entries.remove(pos) != null) {
+            if (entries.isEmpty()) byChunk.remove(key);
             this.setDirty();
         }
     }

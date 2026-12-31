@@ -20,10 +20,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.v_black_cat.goetydelight.GoetyDelight;
+import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModEnchantments;
 import net.v_black_cat.goetydelight.util.SearchServant;
 import net.v_black_cat.goetydelight.util.SoulEnchantUtil;
@@ -31,11 +31,9 @@ import net.v_black_cat.goetydelight.util.SoulEnchantUtil;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = GoetyDelight.MODID)
 public class EnchantmentEffectHandlers {
-    private static final Map<UUID, Map<UUID, Integer>> playerDrainTracker = new ConcurrentHashMap<>();
 
     /**
      * 读取物品上指定附魔的等级。
@@ -143,10 +141,6 @@ public class EnchantmentEffectHandlers {
 
         LivingEntity target = event.getEntity();
 
-        // 初始化追踪器
-        UUID playerId = player.getUUID();
-        playerDrainTracker.computeIfAbsent(playerId, k -> new ConcurrentHashMap<>());
-
         // 计算基础伤害（与1.20.1逻辑一致，基于武器的基础攻击力）
         float baseDamage = calculateBaseWeaponDamage(weapon);
         if (baseDamage <= 0) {
@@ -161,27 +155,18 @@ public class EnchantmentEffectHandlers {
         event.setAmount(event.getAmount() + damageBonus);
 
         // 处理灵魂吸取逻辑
-        UUID targetId = target.getUUID();
-        Map<UUID, Integer> targetMap = playerDrainTracker.get(playerId);
-        if (targetMap == null) return;
-
-        int currentDrainCount = targetMap.getOrDefault(targetId, 0);
+        if (targetSouls <= 0 || target.level().isClientSide()) return;
+        Map<Player, Integer> counts = target.getData(ModAttachments.SOUL_DRAIN_COUNTS);
+        int currentDrainCount = counts.getOrDefault(player, 0);
         int maxDrainCount = (int) (0.5 + 1.5 * enchantmentLevel);
 
-        if (currentDrainCount < maxDrainCount && targetSouls > 0) {
+        if (currentDrainCount < maxDrainCount) {
             double soulDrainPercent = 0.10 + 0.05 * enchantmentLevel;
             int drainAmount = (int) Math.ceil(targetSouls * soulDrainPercent);
             SEHelper.increaseSouls(player, drainAmount);
 
-            targetMap.put(targetId, currentDrainCount + 1);
+            counts.put(player, currentDrainCount + 1);
         }
-    }
-
-    // 清理死亡实体的追踪数据
-    @SubscribeEvent
-    public static void onLivingDeath(LivingDeathEvent event) {
-        UUID targetId = event.getEntity().getUUID();
-        playerDrainTracker.forEach((playerId, targetMap) -> targetMap.remove(targetId));
     }
 
     private static float calculateBaseWeaponDamage(ItemStack weapon) {

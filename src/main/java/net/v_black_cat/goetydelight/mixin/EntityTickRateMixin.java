@@ -16,6 +16,19 @@ public abstract class EntityTickRateMixin implements ITickRate {
     @Unique
     private float goetydelight$tickBudget = 0.0F;
 
+    @Unique
+    private long goetydelight$rateExpiry;
+
+    @Override
+    public long goetydelight$getRateExpiry() {
+        return this.goetydelight$rateExpiry;
+    }
+
+    @Override
+    public void goetydelight$setRateExpiry(long expiry) {
+        this.goetydelight$rateExpiry = expiry;
+    }
+
     @Override
     public float goetydelight$getTickRate() {
         return this.goetydelight$tickRate;

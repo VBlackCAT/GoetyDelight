@@ -141,11 +141,7 @@ public class DollInteractEventHandler {
                 }
             } else {
                 for (Entity nearby : target.level().getEntities(target, target.getBoundingBox().inflate(1.5, 1.5, 1.5))) {
-                    var effects = EntityVisualEffectSystem.getEffects(nearby);
-                    if (effects != null) {
-                        effects.clear();
-                        EntityVisualEffectSystem.sync(nearby);
-                    }
+                    EntityVisualEffectSystem.clearEffects(nearby);
                 }
             }
             consumeFlint(event, player, flintStack);

@@ -37,6 +37,9 @@ public class CustomDollResourceLoader {
     public static void init(ResourceManager manager) throws IOException {
         MODELS.clear();
         LANGUAGES.clear();
+        // TextureManager 只自动关闭同 ID 的替换项，资源包移除的纹理也要释放。
+        var textureManager = Minecraft.getInstance().getTextureManager();
+        TEXTURES.values().forEach(textureManager::release);
         TEXTURES.clear();
 
         // 只扫描 goetydelight 命名空间自己的资源，避免误读其它模组（如森罗玩偶）放在相同路径下的资源
@@ -114,13 +117,18 @@ public class CustomDollResourceLoader {
                 GoetyDelight.MODID,
                 "textures/block/doll/" + md5Name + ".png"
         );
+        NativeImage image = null;
+        DynamicTexture texture = null;
         try {
-            NativeImage image = NativeImage.read(stream);
-            DynamicTexture texture = new DynamicTexture(image);
+            image = NativeImage.read(stream);
+            texture = new DynamicTexture(image);
             Minecraft.getInstance().getTextureManager().register(id, texture);
-            TEXTURES.put(name, id);
         } catch (Exception e) {
+            if (texture != null) texture.close();
+            else if (image != null) image.close();
             GoetyDelight.LOGGER.error("Failed to read texture: {}", name, e);
+            return;
         }
+        TEXTURES.put(name, id);
     }
 }

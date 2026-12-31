@@ -9,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.v_black_cat.goetydelight.GoetyDelight;
 
@@ -70,6 +71,11 @@ public final class LoveCloudTracker {
         // → 回收逻辑一次都不跑，药云只能等 Goety 自己的随机判废
         // （area=0 时寿命在 0~内部时长内均匀分布，内部时长 10 分钟 → 平均约 5 分钟）。
         nextWakeTick = Math.min(nextWakeTick, now + Math.min(durationTicks, CHECK_INTERVAL_TICKS));
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) {
+        CLOUDS.clear();
+        nextWakeTick = Long.MAX_VALUE;
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {

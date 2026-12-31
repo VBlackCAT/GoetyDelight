@@ -6,6 +6,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import com.mojang.serialization.Codec;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -16,11 +18,15 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.buff.ActiveBuffs;
 import net.v_black_cat.goetydelight.buff.BuffInstance;
+import net.v_black_cat.goetydelight.effect.WardenEffect;
+import net.v_black_cat.goetydelight.util.EntityTimers;
 import net.v_black_cat.goetydelight.util.FoodState;
 import net.v_black_cat.goetydelight.visual.EntityVisualEffects;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Supplier;
 
 /** 统一管理所有附件类型的注册。 附件用于为实体等对象附加临时或持久化数据。 */
@@ -80,6 +86,23 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build()
     );
+
+    // 运行时状态不序列化，不随死亡复制。
+    public static final Supplier<AttachmentType<WardenEffect.VibrationState>> WARDEN_VIBRATIONS =
+            ATTACHMENT_TYPES.register("warden_vibrations", () -> AttachmentType.builder(
+                    holder -> new WardenEffect.VibrationState((LivingEntity) holder)).build());
+
+    public static final Supplier<AttachmentType<EntityTimers>> VISUAL_TIMERS =
+            ATTACHMENT_TYPES.register("visual_timers", () -> AttachmentType.builder(EntityTimers::new).build());
+    public static final Supplier<AttachmentType<EntityTimers>> BISCAT_TIMERS =
+            ATTACHMENT_TYPES.register("biscat_timers", () -> AttachmentType.builder(EntityTimers::new).build());
+    public static final Supplier<AttachmentType<Long>> DASH_COOLDOWN =
+            ATTACHMENT_TYPES.register("dash_cooldown", () -> AttachmentType.builder(() -> 0L).build());
+
+    // 次数由受击实体持有，离线玩家不会被长期存活的目标引用。
+    public static final Supplier<AttachmentType<Map<Player, Integer>>> SOUL_DRAIN_COUNTS =
+            ATTACHMENT_TYPES.register("soul_drain_counts",
+                    () -> AttachmentType.<Map<Player, Integer>>builder(() -> new WeakHashMap<>()).build());
 
     // ==================== MinionBoost 层数附件（循环注册） ====================
 

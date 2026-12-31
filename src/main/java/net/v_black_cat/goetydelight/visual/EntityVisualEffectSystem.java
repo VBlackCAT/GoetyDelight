@@ -3,42 +3,13 @@ package net.v_black_cat.goetydelight.visual;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.attachment.AttachmentSync;
 import net.v_black_cat.goetydelight.init.ModAttachments;
 
-import java.util.Comparator;
-import java.util.PriorityQueue;
-
 public final class EntityVisualEffectSystem {
-    /**
-     * 按服务器全局 tick 排序的到期队列。
-     * <p>
-     * 演进过程：最初每 tick 对 {@code level.getAllEntities()} 全维度遍历（采样显示耗时 100% 落在
-     * {@code Iterators$1.hasNext/next}）；随后改成「活跃实体索引」，空载零成本但仍要
-     * <b>每个带特效的实体每 tick</b> 调一次 {@code tick()}。
-     * <p>
-     * 现在只为有限时长的效果登记一条到期记录，tick 时只处理已到期的条目 —— 代价与实际到期数成正比，
-     * 而不是与「正在播放特效的实体数」成正比。全局时钟避免维度游戏时间不同影响到期时间。
-     */
-    private static final PriorityQueue<Expiry> EXPIRIES =
-            new PriorityQueue<>(Comparator.comparingLong(Expiry::dueTick));
-    private static MinecraftServer trackingServer;
-
-    /** 一条到期记录。持有实体引用，最迟到该效果到期时释放。 */
-    private record Expiry(long dueTick, Entity entity, ResourceLocation effectId) {
-    }
-
     private EntityVisualEffectSystem() {
-    }
-
-    private static void ensureServer(MinecraftServer server) {
-        if (trackingServer != server) {
-            EXPIRIES.clear();
-            trackingServer = server;
-        }
     }
 
     /**
@@ -89,16 +60,8 @@ public final class EntityVisualEffectSystem {
         if (!effectData.contains("StartGameTime")) {
             effectData.putLong("StartGameTime", entity.level().getGameTime());
         }
-        MinecraftServer server = entity.level().getServer();
-        ensureServer(server);
-        long serverTick = server.getTickCount();
-        effectData.putLong("StartServerTick", serverTick);
+        effectData.putLong("StartServerTick", (long) entity.getServer().getTickCount());
         effects.add(type, effectId, durationTicks, effectData);
-        // 登记到期时间；INFINITE(-1) 或未给时长且类型默认也是无限时不登记（只能显式移除）
-        ActiveEntityVisualEffect added = effects.get(effectId);
-        if (added != null && added.initialDuration() > 0) {
-            EXPIRIES.add(new Expiry(serverTick + added.initialDuration(), entity, effectId));
-        }
         sync(entity);
         return true;
     }
@@ -129,42 +92,49 @@ public final class EntityVisualEffectSystem {
         return true;
     }
 
-    /**
-     * 只处理「本 tick 到期」的效果（此前是每 tick 遍历所有带特效的实体）。
-     * <p>
-     * 队列里可能有失效条目：效果被显式移除、被重新添加（刷新）、或是被复制的实体 ——
-     * 这些都在到期时按实体当前状态核对一遍再决定要不要真移除，因此不需要在增删时清理队列。
-     */
     public static void tick(ServerLevel level) {
-        ensureServer(level.getServer());
-        if (EXPIRIES.isEmpty()) {
-            return; // 没有待到期效果：零成本
-        }
+        var timers = level.getExistingDataOrNull(ModAttachments.VISUAL_TIMERS);
+        if (timers != null) timers.tick(level, level.getServer().getTickCount(), EntityVisualEffectSystem::expire);
+    }
 
-        long serverTick = level.getServer().getTickCount();
-        while (!EXPIRIES.isEmpty() && EXPIRIES.peek().dueTick() <= serverTick) {
-            Expiry expiry = EXPIRIES.poll();
-            Entity entity = expiry.entity();
-            if (entity.isRemoved()) {
-                continue;
-            }
-            EntityVisualEffects effects = getEffects(entity);
-            if (effects == null || !effects.has(expiry.effectId())) {
-                continue; // 已被显式移除
-            }
-            ActiveEntityVisualEffect active = effects.get(expiry.effectId());
-            long start = active.startServerTick();
-            if (start >= 0 && start + active.initialDuration() > serverTick) {
-                continue; // 被刷新过：等新登记的那条到期记录
-            }
-            effects.remove(expiry.effectId());
-            sync(entity);
-        }
+    private static void expire(Entity entity) {
+        EntityVisualEffects effects = entity.getExistingDataOrNull(ModAttachments.VISUAL_EFFECTS);
+        if (effects == null) return;
+        long now = entity.getServer().getTickCount();
+        if (effects.removeExpired(now)) sync(entity);
+        else schedule(entity, effects);
+    }
 
+    /** 区块重载、跨维度或服务器重启后，按存档时间换算回当前服务器的 tick。 */
+    public static void restore(Entity entity) {
+        EntityVisualEffects effects = entity.getExistingDataOrNull(ModAttachments.VISUAL_EFFECTS);
+        if (effects == null || effects.isEmpty()) return;
+        long now = entity.getServer().getTickCount();
+        long gameTime = entity.level().getGameTime();
+        for (var effect : effects.effects()) {
+            if (effect.initialDuration() <= 0) continue;
+            long start = effect.startGameTime();
+            long elapsed = start < 0 ? 0 : Math.max(0, gameTime - start);
+            if (start < 0) effect.data().putLong(ActiveEntityVisualEffect.START_GAME_TIME, gameTime);
+            effect.data().putLong("StartServerTick", now - elapsed);
+        }
+        effects.removeExpired(now);
+        schedule(entity, effects);
+    }
+
+    private static void schedule(Entity entity, EntityVisualEffects effects) {
+        long next = effects == null ? Long.MAX_VALUE : effects.nextExpiry();
+        if (next == Long.MAX_VALUE || entity.isRemoved()) {
+            var timers = entity.level().getExistingDataOrNull(ModAttachments.VISUAL_TIMERS);
+            if (timers != null) timers.cancel(entity.getId());
+        } else {
+            entity.level().getData(ModAttachments.VISUAL_TIMERS).schedule(entity.getId(), next);
+        }
     }
 
     public static void sync(Entity entity) {
         if (entity.level().isClientSide) return;
+        schedule(entity, entity.getExistingDataOrNull(ModAttachments.VISUAL_EFFECTS));
         AttachmentSync.syncEntityUpdate(entity, ModAttachments.VISUAL_EFFECTS.get());
     }
 }

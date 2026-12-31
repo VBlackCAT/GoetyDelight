@@ -1,7 +1,6 @@
 package net.v_black_cat.goetydelight.item.food;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,12 +9,14 @@ import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -24,11 +25,9 @@ import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModItems;
 import net.v_black_cat.goetydelight.util.FoodState;
 
-import java.util.Comparator;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.PriorityQueue;
 import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 @EventBusSubscriber(modid = GoetyDelight.MODID)
@@ -47,7 +46,6 @@ public class BiscatItem extends ConsumableItem {
             state.setBiscatEffectEndTime(level.getGameTime() + EFFECT_DURATION_TICKS);
             markAffectedMobs(player, state.getBiscatEffectEndTime());
         }
-    
     }
 
     private void markAffectedMobs(Player player, long effectEndTime) {
@@ -57,18 +55,9 @@ public class BiscatItem extends ConsumableItem {
             Map<String, Long> affectedPlayers = creeper.getData(ModAttachments.FOOD_STATE)
                     .getBiscatAffectedPlayers();
             affectedPlayers.put(player.getStringUUID(), effectEndTime);
-            // 【优化】原先靠「每个苦力怕每 tick 自检」来挂/摘避让 AI；现在标记时就挂上，
-            // 到期由队列处理 —— 苦力怕不再承担每 tick 的检查开销。
-            addAvoidGoal(creeper, affectedPlayers);
-            scheduleExpiry(creeper, effectEndTime);
+            updateAvoidance(creeper);
         }
-
-        List<Phantom> phantoms = player.level().getEntitiesOfClass(Phantom.class,
-                player.getBoundingBox().inflate(50), entity -> true);
-        for (Phantom phantom : phantoms) {
-            phantom.getData(ModAttachments.FOOD_STATE).getBiscatAffectedPlayers()
-                    .put(player.getStringUUID(), effectEndTime);
-        }
+        // 幻翼只读取玩家身上的结束时间，无需在每只幻翼上重复记录玩家。
     }
 
     // 使用 LivingChangeTargetEvent 拦截目标变更
@@ -88,7 +77,8 @@ public class BiscatItem extends ConsumableItem {
             return;
         }
 
-        FoodState playerState = player.getData(ModAttachments.FOOD_STATE);
+        FoodState playerState = player.getExistingDataOrNull(ModAttachments.FOOD_STATE);
+        if (playerState == null) return;
         long effectEndTime = playerState.getBiscatEffectEndTime();
         long currentTime = player.level().getGameTime();
         if (effectEndTime > 0 && currentTime < effectEndTime) {
@@ -98,74 +88,57 @@ public class BiscatItem extends ConsumableItem {
         }
     }
 
-    // ==================== 苦力怕避让 AI：到期驱动 ====================
-    // 旧实现订阅 EntityTickEvent，对每个苦力怕每 tick 做一次「map 剪枝 + goal 扫描（stream + removeIf）」，
-    // 无论它附近有没有受影响的玩家。现在改成：标记时挂 goal、到期队列到点时摘 goal + 剪枝。
-
-    /** 到期记录（按维度分桶）：只在到期那一刻才需要碰这个苦力怕。 */
-    private static final Map<ResourceKey<Level>, PriorityQueue<Expiry>> EXPIRIES = new HashMap<>();
-
-    private record Expiry(long dueTick, int creeperId) {
+    private static final class BiscatAvoidGoal extends AvoidEntityGoal<Player> {
+        BiscatAvoidGoal(Creeper creeper, Map<String, Long> players) {
+            super(creeper, Player.class, 8.0F, 1.5D, 1.5D,
+                    entity -> entity != null && entity.isAlive()
+                            && players.getOrDefault(entity.getStringUUID(), 0L) > creeper.level().getGameTime());
+        }
     }
 
-    private static void addAvoidGoal(Creeper creeper, Map<String, Long> affectedPlayers) {
-        boolean hasAvoidGoal = creeper.goalSelector.getAvailableGoals().stream()
-                .anyMatch(goal -> goal.getPriority() == 1 && goal.getGoal() instanceof AvoidEntityGoal<?>);
-        if (hasAvoidGoal) return;
-
-        creeper.goalSelector.addGoal(1, new AvoidEntityGoal<>(
-                creeper,
-                Player.class,
-                8.0F,
-                1.5D,
-                1.5D,
-                // 判定带上时效：即使实体在未加载区块里错过了到期处理，goal 也不会一直生效
-                entity -> entity != null && entity.isAlive()
-                        && affectedPlayers.getOrDefault(entity.getStringUUID(), 0L)
-                                > creeper.level().getGameTime()
-        ));
+    private static void updateAvoidance(Entity entity) {
+        if (!(entity instanceof Creeper creeper)) return;
+        FoodState state = creeper.getExistingDataOrNull(ModAttachments.FOOD_STATE);
+        if (state == null) return;
+        Map<String, Long> players = state.getBiscatAffectedPlayers();
+        long now = creeper.level().getGameTime();
+        players.values().removeIf(end -> end <= now);
+        var goal = creeper.goalSelector.getAvailableGoals().stream()
+                .map(wrapped -> wrapped.getGoal()).filter(BiscatAvoidGoal.class::isInstance).findFirst();
+        if (players.isEmpty()) {
+            goal.ifPresent(creeper.goalSelector::removeGoal);
+            return;
+        }
+        if (goal.isEmpty()) creeper.goalSelector.addGoal(1, new BiscatAvoidGoal(creeper, players));
+        long next = Collections.min(players.values());
+        creeper.level().getData(ModAttachments.BISCAT_TIMERS).schedule(creeper.getId(), next);
     }
 
-    private static void removeAvoidGoal(Creeper creeper) {
-        creeper.goalSelector.getAvailableGoals().removeIf(goal ->
-                goal.getPriority() == 1 && goal.getGoal() instanceof AvoidEntityGoal<?>);
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel)) return;
+        Entity entity = event.getEntity();
+        if (entity instanceof Phantom) {
+            FoodState state = entity.getExistingDataOrNull(ModAttachments.FOOD_STATE);
+            if (state != null) state.getBiscatAffectedPlayers().clear();
+        } else if (entity instanceof Creeper) {
+            updateAvoidance(entity);
+        }
     }
 
-    private static void scheduleExpiry(Creeper creeper, long dueTick) {
-        if (!(creeper.level() instanceof ServerLevel serverLevel)) return;
-        EXPIRIES.computeIfAbsent(serverLevel.dimension(),
-                        key -> new PriorityQueue<>(Comparator.comparingLong(Expiry::dueTick)))
-                .add(new Expiry(dueTick, creeper.getId()));
+    @SubscribeEvent
+    public static void onLeave(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof Creeper && event.getLevel() instanceof ServerLevel level) {
+            var timers = level.getExistingDataOrNull(ModAttachments.BISCAT_TIMERS);
+            if (timers != null) timers.cancel(event.getEntity().getId());
+        }
     }
 
-    /** 只处理本 tick 到期的苦力怕：摘掉避让 AI 并清掉过期条目。 */
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
-
-        PriorityQueue<Expiry> queue = EXPIRIES.get(level.dimension());
-        if (queue == null || queue.isEmpty()) {
-            return; // 没有任何待到期记录：零成本
-        }
-
-        long gameTime = level.getGameTime();
-        while (!queue.isEmpty() && queue.peek().dueTick() <= gameTime) {
-            Expiry expiry = queue.poll();
-            Entity entity = level.getEntity(expiry.creeperId());
-            if (!(entity instanceof Creeper creeper)) {
-                continue;
-            }
-            Map<String, Long> affectedPlayers = creeper.getData(ModAttachments.FOOD_STATE)
-                    .getBiscatAffectedPlayers();
-            affectedPlayers.entrySet().removeIf(entry -> gameTime >= entry.getValue());
-            if (affectedPlayers.isEmpty()) {
-                removeAvoidGoal(creeper);
-            }
-        }
-
-        if (queue.isEmpty()) {
-            EXPIRIES.remove(level.dimension());
-        }
+        var timers = level.getExistingDataOrNull(ModAttachments.BISCAT_TIMERS);
+        if (timers != null) timers.tick(level, level.getGameTime(), BiscatItem::updateAvoidance);
     }
 
     @SubscribeEvent
