@@ -8,193 +8,248 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.v_black_cat.goetydelight.buff.effect.BuffEffect;
+import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-public class ActiveBuffs implements INBTSerializable<CompoundTag> {
+/** 一个实体的 Buff 附件。外部通过 BuffUtil 读写，生命周期回调允许同步增删 Buff。 */
+public final class ActiveBuffs implements INBTSerializable<CompoundTag> {
+    private static final class Group {
+        final List<BuffInstance> instances = new ArrayList<>(1);
+        final List<BuffInstance> view = Collections.unmodifiableList(instances);
+        int amplifier;
 
-    // ==================== 数据容器 ====================
-    private final Map<ResourceLocation, List<BuffInstance>> buffs = new LinkedHashMap<>();
-    // 放大器缓存：避免每次计算时 stream 遍历
-    private final Map<ResourceLocation, Integer> amplifierCache = new HashMap<>();
+        void add(BuffInstance instance) {
+            instances.add(instance);
+            amplifier += instance.getAmplifier();
+        }
 
-    // ==================== 缓存更新辅助 ====================
-    private void updateCache(ResourceLocation typeId) {
-        List<BuffInstance> list = buffs.get(typeId);
-        int total = (list == null || list.isEmpty()) ? 0 : list.stream().mapToInt(BuffInstance
-                        ::getAmplifier).sum();
-        if (total == 0) {
-            amplifierCache.remove(typeId);
-        } else {
-            amplifierCache.put(typeId, total);
+        /** 本轮中新加的层位于末尾，从下轮开始计时。 */
+        boolean advance(int count) {
+            boolean expired = false;
+            for (int i = 0; i < count; i++) {
+                BuffInstance instance = instances.get(i);
+                instance.tick();
+                if (instance.isExpired()) {
+                    amplifier -= instance.getAmplifier();
+                    expired = true;
+                }
+            }
+            if (expired) instances.removeIf(BuffInstance::isExpired);
+            return expired;
         }
     }
 
-    private void rebuildCache() {
-        amplifierCache.clear();
-        for (ResourceLocation typeId : buffs.keySet()) {
-            updateCache(typeId);
-        }
-    }
+    // 仅成员变化时重建执行列表。刷新非叠加类型会换组，旧回调不能扣掉新实例的时间。
+    private record TickEntry(ResourceLocation id, Group group, int count, int amplifier, BuffEffect effect) {}
 
-    // ==================== 核心 API ====================
-
-    /** 添加 Buff 实例。若类型不可叠加，则覆盖原有实例。 */
-    public void addBuff(ResourceLocation typeId, int duration, int amplifier) {
-        // 先用 containsKey 排除未知 id（旧存档残留、客户端/服务端版本不一致等），
-        // 不能直接 get() —— 注册表对未知 id 会走默认值回落，默认值配置出错时会直接 NPE。
-        if (typeId == null || !ModBuffTypes.BUFF_REGISTRY.containsKey(typeId)) return;
-        BuffType type = ModBuffTypes.BUFF_REGISTRY.get(typeId);
-        if (type == null) return;
-
-        if (!type.stackable()) {
-            buffs.remove(typeId);
-            buffs.put(typeId, new ArrayList<>(List.of(new BuffInstance(typeId, duration, amplifier))));
-        } else {
-            buffs.computeIfAbsent(typeId, k -> new ArrayList<>())
-                    .add(new BuffInstance(typeId, duration, amplifier));
-        }
-
-        updateCache(typeId);
-
-    }
-
-    /** 移除指定类型的所有 Buff 实例。 */
-    public void removeBuff(ResourceLocation typeId) {
-        if (buffs.containsKey(typeId) && !buffs.get(typeId).isEmpty()) {
-            buffs.remove(typeId);
-            amplifierCache.remove(typeId);
-        }
-    }
-
-    /** 检查是否存在指定类型的 Buff。 */
-    public boolean hasBuff(ResourceLocation typeId) {
-        List<BuffInstance> list = buffs.get(typeId);
-        return list != null && !list.isEmpty();
-    }
-
-    /** 获取指定类型所有实例的总放大器（从缓存读取，O(1)）。 */
-    public int getTotalAmplifier(ResourceLocation typeId) {
-        return amplifierCache.getOrDefault(typeId, 0);
-    }
-
-    /** 返回当前所有活跃的 Buff 类型集合（不可修改）。 */
-    public Set<ResourceLocation> getActiveTypes() {
-        return Collections.unmodifiableSet(buffs.keySet());
-    }
-
-    /**
-     * 每 tick 遍历用：直接给出 {@code keySet()} 的实时视图，<b>不分配</b>任何包装对象
-     * （{@link #getActiveTypes()} 每次都会新建一个 unmodifiableSet 包装器，
-     * 而 {@code BuffEventHandler} 是每 tick 每实体都要遍历一次的）。
-     *
-     * <p>只读用，不要在遍历中改这个 Buff 集合。
-     */
-    public Set<ResourceLocation> activeTypesView() {
-        return this.buffs.keySet();
-    }
-
-    /** 返回指定类型的所有 Buff 实例列表（不可修改）。 */
-    public List<BuffInstance> getInstances(ResourceLocation typeId) {
-        return Collections.unmodifiableList(buffs.getOrDefault(typeId, Collections.emptyList()));
-    }
+    private final Map<ResourceLocation, Group> groups = new LinkedHashMap<>();
+    private final Set<ResourceLocation> types = Collections.unmodifiableSet(groups.keySet());
+    private TickEntry[] schedule;
+    private TickEntry[] pendingRestore;
+    private boolean ticking;
+    private boolean dirty;
 
     public boolean isEmpty() {
-        return buffs.isEmpty();
+        return groups.isEmpty();
     }
 
-    /** 清除所有 Buff。 */
-    public void clear() {
-        if (!buffs.isEmpty()) {
-            buffs.clear();
-            amplifierCache.clear();
+    public boolean hasBuff(ResourceLocation typeId) {
+        return groups.containsKey(typeId);
+    }
+
+    public int getTotalAmplifier(ResourceLocation typeId) {
+        Group group = groups.get(typeId);
+        return group == null ? 0 : group.amplifier;
+    }
+
+    public Set<ResourceLocation> getActiveTypes() {
+        return types;
+    }
+
+    public List<BuffInstance> getInstances(ResourceLocation typeId) {
+        Group group = groups.get(typeId);
+        return group == null ? List.of() : group.view;
+    }
+
+    private Group insert(BuffInstance instance, BuffType type) {
+        ResourceLocation id = instance.getTypeId();
+        Group group = type.stackable() ? groups.get(id) : null;
+        if (group == null) {
+            group = new Group();
+            groups.put(id, group);
+        }
+        group.add(instance);
+        schedule = null;
+        return group;
+    }
+
+    public static void applyTo(LivingEntity entity, ResourceLocation id, int duration, int amplifier) {
+        if (entity.level().isClientSide || id == null || (duration != -1 && duration <= 0)) return;
+        BuffInstance instance = new BuffInstance(id, duration, amplifier);
+        BuffType type = instance.getType();
+        if (type == null) return;
+
+        ActiveBuffs buffs = entity.getExistingDataOrNull(ModAttachments.ACTIVE_BUFFS);
+        boolean first = buffs == null;
+        if (first) buffs = new ActiveBuffs();
+        Group old = buffs.groups.get(id);
+        int previous = old == null ? 0 : old.amplifier;
+        Group current = buffs.insert(instance, type);
+
+        // 先发布已填充的附件，再执行回调。避免 getData 自动创建并同步空附件。
+        if (first) {
+            entity.setData(ModAttachments.ACTIVE_BUFFS, buffs);
+        } else {
+            buffs.changed(entity);
+        }
+
+        BuffEffect effect = ModBuffTypes.getEffect(id);
+        if (effect == null) return;
+        if (old == null) {
+            effect.onApply(entity, current.amplifier);
+        } else if (type.stackable()) {
+            effect.onStackChanged(entity, previous, current.amplifier);
+        } else {
+            effect.onRefresh(entity, previous, current.amplifier);
         }
     }
 
-    // ==================== Tick 更新 ====================
-    public boolean tickAllAndRemove(LivingEntity entity) {
-        boolean changed = false;
+    public static void removeFrom(LivingEntity entity, ResourceLocation id) {
+        if (entity.level().isClientSide) return;
+        ActiveBuffs buffs = entity.getExistingDataOrNull(ModAttachments.ACTIVE_BUFFS);
+        if (buffs == null) return;
+        Group removed = buffs.groups.remove(id);
+        if (removed == null) return;
+        buffs.changed(entity);
+        BuffEffect effect = ModBuffTypes.getEffect(id);
+        if (effect != null) effect.onRemove(entity, removed.amplifier);
+    }
 
-        Iterator<Map.Entry<ResourceLocation, List<BuffInstance>>> it = buffs.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<ResourceLocation, List<BuffInstance>> entry = it.next();
-            ResourceLocation typeId = entry.getKey();
-            List<BuffInstance> list = entry.getValue();
+    private void changed(LivingEntity entity) {
+        schedule = null;
+        dirty = true;
+        if (!ticking) flush(entity);
+    }
 
-            Iterator<BuffInstance> listIt = list.iterator();
-            boolean listChanged = false;
-            while (listIt.hasNext()) {
-                BuffInstance inst = listIt.next();
-                inst.tick();
-                if (inst.isExpired()) {
-                    listIt.remove();
-                    changed = true;
-                    listChanged = true;
-                    BuffEffect effect = ModBuffTypes.getEffect(typeId);
-                    if (effect != null) {
-                        effect.onRemove(entity, inst.getAmplifier());
+    /** 仅同步成员变化，同一轮回调中的多次变化合并为一份附件更新。 */
+    private void flush(LivingEntity entity) {
+        if (!dirty) return;
+        dirty = false;
+        if (groups.isEmpty()) {
+            entity.removeData(ModAttachments.ACTIVE_BUFFS);
+        } else {
+            entity.syncData(ModAttachments.ACTIVE_BUFFS);
+        }
+    }
+
+    private TickEntry[] schedule() {
+        if (schedule == null) {
+            schedule = new TickEntry[groups.size()];
+            int i = 0;
+            for (var entry : groups.entrySet()) {
+                ResourceLocation id = entry.getKey();
+                Group group = entry.getValue();
+                schedule[i++] = new TickEntry(id, group, group.instances.size(), group.amplifier, ModBuffTypes.getEffect(id));
+            }
+        }
+        return schedule;
+    }
+
+    void tick(LivingEntity entity) {
+        if (ticking || groups.isEmpty()) return;
+        ticking = true;
+        try {
+            TickEntry[] entries = schedule();
+            if (pendingRestore != null) {
+                TickEntry[] restored = pendingRestore;
+                pendingRestore = null;
+                for (TickEntry entry : restored) {
+                    if (entry.effect != null && groups.get(entry.id) == entry.group) {
+                        entry.effect.onRestore(entity, entry.group.amplifier);
                     }
                 }
             }
-            if (list.isEmpty()) {
-                it.remove();
-                amplifierCache.remove(typeId);
-                changed = true;
-            } else if (listChanged) {
-                // 有移除且列表未空，更新该类型的缓存
-                updateCache(typeId);
+            // 所有本轮有效的效果先执行，再统一扣时，避免最后一 tick 受注册顺序影响。
+            for (TickEntry entry : entries) {
+                if (entry.effect != null && groups.get(entry.id) == entry.group) {
+                    entry.effect.apply(entity, entry.amplifier);
+                }
             }
-        }
+            for (TickEntry entry : entries) {
+                Group group = entry.group;
+                if (groups.get(entry.id) != group) continue;
+                int previous = group.amplifier;
+                if (!group.advance(entry.count)) continue;
 
-        return changed;
+                boolean ended = group.instances.isEmpty();
+                if (ended) groups.remove(entry.id);
+                changed(entity);
+                if (entry.effect == null) continue;
+                if (ended) {
+                    entry.effect.onRemove(entity, previous);
+                    entry.effect.onExpire(entity, previous);
+                } else {
+                    entry.effect.onStackChanged(entity, previous, group.amplifier);
+                }
+            }
+        } finally {
+            ticking = false;
+            flush(entity);
+        }
     }
 
-    // ==================== NBT 持久化 ====================
+    /** 网络解码只恢复数据，不执行服务端回调。 */
+    public static ActiveBuffs fromNetwork(List<BuffInstance> instances) {
+        ActiveBuffs buffs = new ActiveBuffs();
+        for (BuffInstance instance : instances) {
+            BuffType type = instance.getType();
+            if (type != null && !instance.isExpired()) buffs.insert(instance, type);
+        }
+        return buffs;
+    }
 
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
-        ListTag listTag = new ListTag();
-        for (Map.Entry<ResourceLocation, List<BuffInstance>> entry : buffs.entrySet()) {
-            for (BuffInstance inst : entry.getValue()) {
-                CompoundTag instTag = new CompoundTag();
-                instTag.putString("type", entry.getKey().toString());
-                instTag.putInt("duration", inst.getDuration());
-                instTag.putInt("amplifier", inst.getAmplifier());
-                listTag.add(instTag);
+        ListTag list = new ListTag();
+        for (Group group : groups.values()) {
+            for (BuffInstance instance : group.instances) {
+                CompoundTag saved = new CompoundTag();
+                saved.putString("type", instance.getTypeId().toString());
+                saved.putInt("duration", instance.getDuration());
+                saved.putInt("amplifier", instance.getAmplifier());
+                list.add(saved);
             }
         }
-        tag.put("buffs", listTag);
+        tag.put("buffs", list);
         return tag;
     }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
-        buffs.clear();
-        amplifierCache.clear();
-        ListTag listTag = tag.getList("buffs", Tag.TAG_COMPOUND);
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag instTag = listTag.getCompound(i);
-            ResourceLocation typeId = ResourceLocation.tryParse(instTag.getString("type"));
-            if (typeId == null) continue;
-            int duration = instTag.getInt("duration");
-            int amplifier = instTag.getInt("amplifier");
-            // 直接添加，但 addBuff 会更新缓存和计数器，我们希望在反序列化完后统一处理
-            // 先添加到 buffs 列表（绕过 addBuff，以免计数器被错误修改）
-            // 同样先 containsKey：读档时可能残留已被删除的 buff 类型 id
-            if (!ModBuffTypes.BUFF_REGISTRY.containsKey(typeId)) continue;
-            BuffType type = ModBuffTypes.BUFF_REGISTRY.get(typeId);
-            if (type == null) continue;
-            List<BuffInstance> list = buffs.computeIfAbsent(typeId, k -> new ArrayList<>());
-            list.add(new BuffInstance(typeId, duration, amplifier));
+        groups.clear();
+        schedule = null;
+        dirty = false;
+        ListTag list = tag.getList("buffs", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag saved = list.getCompound(i);
+            ResourceLocation id = ResourceLocation.tryParse(saved.getString("type"));
+            if (id == null) continue;
+            BuffInstance instance = new BuffInstance(id, saved.getInt("duration"), saved.getInt("amplifier"));
+            BuffType type = instance.getType();
+            if (type == null || instance.isExpired()) continue;
+            // 旧版远古附魔金苹果耗尽后留下了永久零次记录。
+            if (id.equals(ModBuffTypes.ANCIENT_ENCHANTED_GOLDEN_APPLE.getId()) && instance.getAmplifier() <= 0) continue;
+            insert(instance, type);
         }
-        // 重建缓存
-        rebuildCache();
-    }
-
-    /** 用于网络同步的快照，与完整 NBT 相同（但可重写以裁剪数据）。 */
-    public CompoundTag serializeNBTForSync() {
-        return serializeNBT(null);
+        // 复用执行列表，只对读档时的组恢复一次，跳过首次 tick 前已被移除或刷新的组。
+        pendingRestore = groups.isEmpty() ? null : schedule();
     }
 }

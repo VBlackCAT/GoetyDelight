@@ -22,10 +22,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.buff.effect.BuffEffect;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import net.v_black_cat.goetydelight.init.ModBuffTypes;
+import net.v_black_cat.goetydelight.util.BuffUtil;
 
 /**
  * 天空蛋糕的雷雨上浮阶段（5 秒 = 100 tick）：每 2 tick 一道雷，共 50 道。
@@ -40,27 +38,21 @@ public class SkyCakeStormBuffEffect implements BuffEffect {
     private static final ResourceKey<DamageType> DAMAGE_TYPE =
             ResourceKey.create(Registries.DAMAGE_TYPE,
                     ResourceLocation.fromNamespaceAndPath(GoetyDelight.MODID, "sky_cake_lightning"));
-    private static final Map<UUID, Integer> TICKS = new HashMap<>();
-
-    @Override
-    public void onApply(LivingEntity entity, int amplifier) {
-        TICKS.put(entity.getUUID(), 0);
-    }
 
     @Override
     public void apply(LivingEntity entity, int amplifier) {
         if (!(entity.level() instanceof ServerLevel level)) {
             return;
         }
-        int tick = TICKS.merge(entity.getUUID(), 1, Integer::sum);
-        if (tick % STRIKE_INTERVAL == 0 && tick / STRIKE_INTERVAL <= MAX_STRIKES) {
+        // 计时在 apply 后扣减，剩余 99、97、…、1 时落雷。读档后仍沿用同一进度。
+        int remaining = BuffUtil.getRemainingTicks(entity, ModBuffTypes.SKY_CAKE_STORM_LIFT.getId());
+        if (remaining > 0 && remaining <= MAX_STRIKES * STRIKE_INTERVAL && (remaining - 1) % STRIKE_INTERVAL == 0) {
             strike(level, entity);
         }
     }
 
     @Override
-    public void onRemove(LivingEntity entity, int amplifier) {
-        TICKS.remove(entity.getUUID());
+    public void onExpire(LivingEntity entity, int amplifier) {
         if (entity.isAlive()) {
             upgradeEnchantments(entity);
         }

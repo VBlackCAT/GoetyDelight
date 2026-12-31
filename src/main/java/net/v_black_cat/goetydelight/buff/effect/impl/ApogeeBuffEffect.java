@@ -5,18 +5,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.v_black_cat.goetydelight.GoetyDelight;
 import net.v_black_cat.goetydelight.buff.effect.BuffEffect;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.tick.TickRateManager;
 import net.v_black_cat.goetydelight.util.BuffUtil;
 import org.joml.Vector3f;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 远地点（Apogee）：30 秒的「斯安威斯坦」。
@@ -30,7 +23,6 @@ import java.util.List;
  * 单次最多处理 {@value #MAX_SLOWED_ENTITIES} 个目标；持续时长略大于扫描间隔，
  * 保证离开范围或效果结束后会自然恢复。
  */
-@EventBusSubscriber(modid = GoetyDelight.MODID)
 public class ApogeeBuffEffect implements BuffEffect {
     private static final double SLOW_RADIUS = 32.0D;
     private static final float PLAYER_RATE = 1.5F;
@@ -40,11 +32,6 @@ public class ApogeeBuffEffect implements BuffEffect {
     private static final int MAX_SLOWED_ENTITIES = 64;
     private static final DustParticleOptions TRAIL =
             new DustParticleOptions(new Vector3f(0.35F, 0.88F, 1.0F), 1.1F);
-    /**
-     * 在 Buff 过期回调里不能直接改 ActiveBuffs 的 map（此时 BuffEventHandler 还在遍历它），
-     * 所以把「远地点结束 -> 赛博精神病」延迟到本 tick 的实体 tick 全部结束后统一施加。
-     */
-    private static final List<LivingEntity> PENDING_CYBERPSYCHOSIS = new ArrayList<>();
 
     @Override
     public void onApply(LivingEntity entity, int amplifier) {
@@ -88,35 +75,18 @@ public class ApogeeBuffEffect implements BuffEffect {
     @Override
     public void onRemove(LivingEntity entity, int amplifier) {
         TickRateManager.clear(entity);
-        if (!entity.level().isClientSide) {
-            synchronized (PENDING_CYBERPSYCHOSIS) {
-                PENDING_CYBERPSYCHOSIS.add(entity);
-            }
-        }
     }
 
     @Override
-    public void onReplace(LivingEntity entity, int amplifier) {
-        TickRateManager.clear(entity);
+    public void onRestore(LivingEntity entity, int amplifier) {
+        onApply(entity, amplifier);
     }
 
-    /**
-     * 远地点结束 -> 赛博精神病（30 秒）。延迟到 tick 末尾，避免在 Buff 遍历期间修改 map。
-     */
-    @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
-        List<LivingEntity> pending;
-        synchronized (PENDING_CYBERPSYCHOSIS) {
-            if (PENDING_CYBERPSYCHOSIS.isEmpty()) {
-                return;
-            }
-            pending = new ArrayList<>(PENDING_CYBERPSYCHOSIS);
-            PENDING_CYBERPSYCHOSIS.clear();
-        }
-        for (LivingEntity entity : pending) {
-            if (entity != null && !entity.isRemoved() && !entity.level().isClientSide) {
-                BuffUtil.applyBuff(entity, ModBuffTypes.CYBERPSYCHOSIS, 20 * 30, 0);
-            }
+    @Override
+    public void onExpire(LivingEntity entity, int amplifier) {
+        // 逐刻调度只处理本轮开始时的实例，新效果从下一轮开始计时。
+        if (!entity.isRemoved()) {
+            BuffUtil.applyBuff(entity, ModBuffTypes.CYBERPSYCHOSIS, 20 * 30, 0);
         }
     }
 }

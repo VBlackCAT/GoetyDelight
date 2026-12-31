@@ -14,26 +14,24 @@ import net.v_black_cat.goetydelight.init.ModBuffTypes;
 public class BuffInstance {
     private final ResourceLocation typeId;  // 指向注册表中的 BuffType
     private int duration;
-    private int amplifier;
-    private boolean infinite;
+    private final int amplifier;
 
     public BuffInstance(ResourceLocation typeId, int duration, int amplifier) {
         this.typeId = typeId;
         this.duration = duration;
         this.amplifier = amplifier;
-        this.infinite = (duration == -1);
     }
 
     public ResourceLocation getTypeId() { return typeId; }
     public int getDuration() { return duration; }
     public int getAmplifier() { return amplifier; }
 
-    public void tick() {
-        if (!infinite && duration > 0) duration--;
+    void tick() {
+        if (duration > 0) duration--;
     }
 
     public boolean isExpired() {
-        return !infinite && duration <= 0;
+        return duration != -1 && duration <= 0;
     }
 
     // 通过注册表获取 BuffType（未知 id 返回 null，不再依赖注册表默认值回落）

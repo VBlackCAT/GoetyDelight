@@ -37,11 +37,17 @@ public class CyberpsychosisBuffEffect implements BuffEffect {
 
     @Override
     public void onApply(LivingEntity entity, int amplifier) {
+        onRestore(entity, amplifier);
+    }
+
+    @Override
+    public void onRestore(LivingEntity entity, int amplifier) {
         if (entity instanceof Player player) {
             setModifier(player, Attributes.ATTACK_DAMAGE, DAMAGE_ID, 0.25D);
             setModifier(player, Attributes.ATTACK_SPEED, ATTACK_SPEED_ID, 0.5D);
         }
-        entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 20 * 30, 0, false, false, false));
+        int remaining = BuffUtil.getRemainingTicks(entity, ModBuffTypes.CYBERPSYCHOSIS.getId());
+        entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, remaining, 0, false, false, false));
     }
 
     @Override
@@ -53,8 +59,8 @@ public class CyberpsychosisBuffEffect implements BuffEffect {
         if (entity instanceof Player player) {
             removeModifier(player, Attributes.ATTACK_DAMAGE, DAMAGE_ID);
             removeModifier(player, Attributes.ATTACK_SPEED, ATTACK_SPEED_ID);
-            player.removeEffect(MobEffects.CONFUSION);
         }
+        entity.removeEffect(MobEffects.CONFUSION);
     }
 
     /**
@@ -81,7 +87,7 @@ public class CyberpsychosisBuffEffect implements BuffEffect {
             return;
         }
         instance.removeModifier(id);
-        instance.addPermanentModifier(new AttributeModifier(id, amount,
+        instance.addTransientModifier(new AttributeModifier(id, amount,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 

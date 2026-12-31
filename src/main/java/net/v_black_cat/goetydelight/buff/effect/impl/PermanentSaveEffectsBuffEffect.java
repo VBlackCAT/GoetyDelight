@@ -21,5 +21,7 @@ public class PermanentSaveEffectsBuffEffect implements BuffEffect {
     }
 
     @Override
-    public void onRemove(LivingEntity entity, int amplifier) {}
+    public void onRestore(LivingEntity entity, int amplifier) {
+        onApply(entity, amplifier);
+    }
 }

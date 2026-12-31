@@ -13,15 +13,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.v_black_cat.goetydelight.buff.ActiveBuffs;
-import net.v_black_cat.goetydelight.buff.BuffInstance;
-import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.util.BuffUtil;
 import net.v_black_cat.goetydelight.util.TickConverterUtil;
 import vectorwing.farmersdelight.common.registry.ModEffects;
 
-import java.util.List;
 import vectorwing.farmersdelight.common.item.ConsumableItem;
 
 public class BaklavaItem extends ConsumableItem {
@@ -43,15 +39,7 @@ public class BaklavaItem extends ConsumableItem {
 
             // 检查冷却状态
             if (BuffUtil.hasBuff(player, cooldownId)) {
-                // 获取剩余时间（从 ActiveBuffs 附件中读取）
-                ActiveBuffs activeBuffs = player.getData(ModAttachments.ACTIVE_BUFFS);
-                long remainingTicks = 0;
-                if (activeBuffs != null) {
-                    List<BuffInstance> instances = activeBuffs.getInstances(cooldownId);
-                    if (!instances.isEmpty()) {
-                        remainingTicks = instances.get(0).getDuration();
-                    }
-                }
+                int remainingTicks = BuffUtil.getRemainingTicks(player, cooldownId);
                 long remainingSeconds = remainingTicks / 20;
                 player.displayClientMessage(
                         Component.translatable("message.goetydelight.baklava.cooldown", remainingSeconds),

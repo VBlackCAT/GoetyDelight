@@ -17,12 +17,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.v_black_cat.goetydelight.buff.ActiveBuffs;
-import net.v_black_cat.goetydelight.init.ModAttachments;
 import net.v_black_cat.goetydelight.init.ModBuffTypes;
 import net.v_black_cat.goetydelight.util.BuffUtil;
 
 import java.util.Collection;
-import java.util.Set;
+import java.util.StringJoiner;
 
 public class BuffCommand {
 
@@ -30,7 +29,7 @@ public class BuffCommand {
             (context, builder) -> SharedSuggestionProvider.suggestResource(ModBuffTypes.getRegisteredIds(), builder);
 
     private static final DynamicCommandExceptionType UNKNOWN_EFFECT =
-            new DynamicCommandExceptionType(id -> Component.literal("Unknown buff type: " + id));
+            new DynamicCommandExceptionType(id -> Component.translatable("commands.goetydelight.buff.unknown", id.toString()));
 
     private static final SimpleCommandExceptionType ERROR_GIVE_FAILED =
             new SimpleCommandExceptionType(Component.translatable("commands.goetydelight.buff.give.failed"));
@@ -111,14 +110,14 @@ public class BuffCommand {
                     Component.translatable("commands.goetydelight.buff.give.success.single",
                             typeId.toString(),
                             targets.iterator().next().getDisplayName(),
-                            duration / 20,
+                            duration,
                             amplifier), true);
         } else {
             ctx.getSource().sendSuccess(() ->
                     Component.translatable("commands.goetydelight.buff.give.success.multiple",
                             typeId.toString(),
                             targets.size(),
-                            duration / 20,
+                            duration,
                             amplifier), true);
         }
 
@@ -142,6 +141,7 @@ public class BuffCommand {
             throw ERROR_REMOVE_FAILED.create();
         }
 
+        final int removed = successCount;
         if (targets.size() == 1) {
             ctx.getSource().sendSuccess(() ->
                     Component.translatable("commands.goetydelight.buff.remove.success.single",
@@ -151,7 +151,7 @@ public class BuffCommand {
             ctx.getSource().sendSuccess(() ->
                     Component.translatable("commands.goetydelight.buff.remove.success.multiple",
                             typeId.toString(),
-                            targets.size()), true);
+                            removed), true);
         }
 
         return successCount;
@@ -159,7 +159,7 @@ public class BuffCommand {
 
     private static int listBuffs(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(context, "target");
-        ActiveBuffs activeBuffs = target.getData(ModAttachments.ACTIVE_BUFFS);
+        ActiveBuffs activeBuffs = BuffUtil.getExistingBuffs(target);
 
         if (activeBuffs == null || activeBuffs.getActiveTypes().isEmpty()) {
             context.getSource().sendSuccess(() ->
@@ -167,17 +167,18 @@ public class BuffCommand {
             return 0;
         }
 
-        StringBuilder sb = new StringBuilder();
-        Set<ResourceLocation> types = activeBuffs.getActiveTypes();
-        for (ResourceLocation typeId : types) {
-            int totalAmp = activeBuffs.getTotalAmplifier(typeId);
-            sb.append(typeId.toString()).append(" (amp: ").append(totalAmp).append("), ");
+        StringJoiner result = new StringJoiner(", ");
+        for (ResourceLocation id : activeBuffs.getActiveTypes()) {
+            StringJoiner layers = new StringJoiner(", ", "[", "]");
+            for (var instance : activeBuffs.getInstances(id)) {
+                int ticks = instance.getDuration();
+                layers.add(instance.getAmplifier() + " × " + (ticks == -1 ? "∞" : ticks + "t"));
+            }
+            result.add(id + " " + layers);
         }
-        String result = sb.length() > 0 ? sb.substring(0, sb.length() - 2) : "";
-
         context.getSource().sendSuccess(() ->
-                Component.translatable("commands.goetydelight.buff.list.success", target.getName(), result), false);
-        return types.size();
+                Component.translatable("commands.goetydelight.buff.list.success", target.getName(), result.toString()), false);
+        return activeBuffs.getActiveTypes().size();
     }
 
     private static void checkRegistered(ResourceLocation effectId) throws CommandSyntaxException {

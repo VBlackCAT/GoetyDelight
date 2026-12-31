@@ -2,130 +2,72 @@ package net.v_black_cat.goetydelight.util;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.attachment.AttachmentSync;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.v_black_cat.goetydelight.buff.ActiveBuffs;
 import net.v_black_cat.goetydelight.buff.BuffInstance;
 import net.v_black_cat.goetydelight.buff.BuffType;
-import net.v_black_cat.goetydelight.buff.IBuffHolder;
-import net.v_black_cat.goetydelight.buff.effect.BuffEffect;
 import net.v_black_cat.goetydelight.init.ModAttachments;
-import net.v_black_cat.goetydelight.init.ModBuffTypes;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class BuffUtil {
+/** Buff 的公共入口。写操作只在服务端生效，查询永远读取当前附件，不创建空附件。 */
+public final class BuffUtil {
+    private BuffUtil() {}
 
-    // ========== 公开的同步方法（供 BuffEventHandler 等调用） ==========
-
-    public static ActiveBuffs getBuffs(LivingEntity entity) {
-        ActiveBuffs buffs = ((IBuffHolder) entity).goetydelight$getActiveBuffs();
-        if (buffs == null) {
-            buffs = entity.getData(ModAttachments.ACTIVE_BUFFS.get());
-            if (buffs == null) {
-                buffs = new ActiveBuffs();
-                entity.setData(ModAttachments.ACTIVE_BUFFS.get(), buffs);
-            }
-            ((IBuffHolder) entity).goetydelight$setActiveBuffs(buffs);
-        }
-        return buffs;
+    @Nullable
+    public static ActiveBuffs getExistingBuffs(LivingEntity entity) {
+        return entity.getExistingDataOrNull(ModAttachments.ACTIVE_BUFFS);
     }
 
-    public static void setBuffs(LivingEntity entity, ActiveBuffs buffs) {
-        ((IBuffHolder) entity).goetydelight$setActiveBuffs(buffs);
-        entity.setData(ModAttachments.ACTIVE_BUFFS.get(), buffs);
+    public static void applyBuff(LivingEntity entity, DeferredHolder<BuffType, BuffType> type, int duration, int amplifier) {
+        applyBuff(entity, type.getId(), duration, amplifier);
     }
 
-    // ========== 公共 API ==========
-
-    public static void applyBuff(LivingEntity entity, DeferredHolder<BuffType, BuffType> deferredHolder, int duration, int amplifier) {
-        applyBuff(entity, deferredHolder.getId(), duration, amplifier);
+    public static void applyBuff(LivingEntity entity, ResourceLocation id, int duration, int amplifier) {
+        ActiveBuffs.applyTo(entity, id, duration, amplifier);
     }
 
-    public static void removeBuff(LivingEntity entity, DeferredHolder<BuffType, BuffType> deferredHolder) {
-        removeBuff(entity, deferredHolder.getId());
+    public static void removeBuff(LivingEntity entity, DeferredHolder<BuffType, BuffType> type) {
+        removeBuff(entity, type.getId());
     }
 
-    public static boolean hasBuff(LivingEntity entity, DeferredHolder<BuffType, BuffType> deferredHolder) {
-        return hasBuff(entity, deferredHolder.getId());
+    public static void removeBuff(LivingEntity entity, ResourceLocation id) {
+        ActiveBuffs.removeFrom(entity, id);
     }
 
-    public static int getTotalAmplifier(LivingEntity entity, DeferredHolder<BuffType, BuffType> deferredHolder) {
-        return getTotalAmplifier(entity, deferredHolder.getId());
+    public static boolean hasBuff(LivingEntity entity, DeferredHolder<BuffType, BuffType> type) {
+        return hasBuff(entity, type.getId());
     }
 
-    public static void applyBuff(LivingEntity entity, ResourceLocation typeId, int duration, int amplifier) {
-        ActiveBuffs buffs = getBuffs(entity);
-
-        if (buffs.hasBuff(typeId)) {
-            int oldAmplifier = buffs.getTotalAmplifier(typeId);
-            BuffEffect oldEffect = ModBuffTypes.getEffect(typeId);
-            if (oldEffect != null) {
-                oldEffect.onReplace(entity, oldAmplifier);
-            }
-        }
-
-        buffs.addBuff(typeId, duration, amplifier);
-
-        BuffEffect newEffect = ModBuffTypes.getEffect(typeId);
-        if (newEffect != null) {
-            newEffect.onApply(entity, amplifier);
-        }
-
-        setBuffs(entity, buffs);
-        syncToClients(entity);
+    public static boolean hasBuff(LivingEntity entity, ResourceLocation id) {
+        ActiveBuffs buffs = getExistingBuffs(entity);
+        return buffs != null && buffs.hasBuff(id);
     }
 
-    public static void removeBuff(LivingEntity entity, ResourceLocation typeId) {
-        ActiveBuffs buffs = getBuffs(entity);
-        if (buffs == null || !buffs.hasBuff(typeId)) return;
-
-        int amplifier = buffs.getTotalAmplifier(typeId);
-        buffs.removeBuff(typeId);
-
-        BuffEffect effect = ModBuffTypes.getEffect(typeId);
-        if (effect != null) {
-            effect.onRemove(entity, amplifier);
-        }
-
-        setBuffs(entity, buffs);
-        syncToClients(entity);
+    public static int getTotalAmplifier(LivingEntity entity, DeferredHolder<BuffType, BuffType> type) {
+        return getTotalAmplifier(entity, type.getId());
     }
 
-    public static boolean hasBuff(LivingEntity entity, ResourceLocation typeId) {
-        ActiveBuffs buffs = ((IBuffHolder) entity).goetydelight$getActiveBuffs();
-        if (buffs == null) {
-            buffs = entity.getData(ModAttachments.ACTIVE_BUFFS.get());
-            if (buffs == null) return false;
-            ((IBuffHolder) entity).goetydelight$setActiveBuffs(buffs);
-        }
-        return buffs.hasBuff(typeId);
+    public static int getTotalAmplifier(LivingEntity entity, ResourceLocation id) {
+        ActiveBuffs buffs = getExistingBuffs(entity);
+        return buffs == null ? 0 : buffs.getTotalAmplifier(id);
     }
 
-    public static int getTotalAmplifier(LivingEntity entity, ResourceLocation typeId) {
-        ActiveBuffs buffs = ((IBuffHolder) entity).goetydelight$getActiveBuffs();
-        if (buffs == null) {
-            buffs = entity.getData(ModAttachments.ACTIVE_BUFFS.get());
-            if (buffs == null) return 0;
-            ((IBuffHolder) entity).goetydelight$setActiveBuffs(buffs);
-        }
-        return buffs.getTotalAmplifier(typeId);
+    private static List<BuffInstance> instances(LivingEntity entity, ResourceLocation id) {
+        ActiveBuffs buffs = getExistingBuffs(entity);
+        return buffs == null ? List.of() : buffs.getInstances(id);
     }
 
-    public static int getBuffAmplifier(LivingEntity entity, ResourceLocation buffId) {
-        ActiveBuffs buffs = ((IBuffHolder) entity).goetydelight$getActiveBuffs();
-        if (buffs == null) {
-            buffs = entity.getData(ModAttachments.ACTIVE_BUFFS.get());
-            if (buffs == null) return 0;
-            ((IBuffHolder) entity).goetydelight$setActiveBuffs(buffs);
-        }
-        List<BuffInstance> instances = buffs.getInstances(buffId);
-        if (instances.isEmpty()) return 0;
-        return instances.get(instances.size() - 1).getAmplifier();
+    /** 最后加入且仍有效的一层的等级。 */
+    public static int getBuffAmplifier(LivingEntity entity, ResourceLocation id) {
+        List<BuffInstance> instances = instances(entity, id);
+        return instances.isEmpty() ? 0 : instances.getLast().getAmplifier();
     }
 
-    private static void syncToClients(LivingEntity entity) {
-        if (entity.level().isClientSide) return;
-        AttachmentSync.syncEntityUpdate(entity, ModAttachments.ACTIVE_BUFFS.get());
+    /** 最后加入且仍有效的一层的剩余 tick，永久为 -1，不存在为 0。 */
+    public static int getRemainingTicks(LivingEntity entity, ResourceLocation id) {
+        List<BuffInstance> instances = instances(entity, id);
+        return instances.isEmpty() ? 0 : instances.getLast().getDuration();
     }
 }

@@ -1,4 +1,13 @@
 {
+  "commands.goetydelight.buff.unknown": "Unknown buff type %s",
+  "commands.goetydelight.buff.give.failed": "Could not apply buff",
+  "commands.goetydelight.buff.remove.failed": "No target had this buff",
+  "commands.goetydelight.buff.give.success.single": "Applied %s to %s for %s ticks at level %s",
+  "commands.goetydelight.buff.give.success.multiple": "Applied %s to %s players for %s ticks at level %s",
+  "commands.goetydelight.buff.remove.success.single": "Removed %s from %s",
+  "commands.goetydelight.buff.remove.success.multiple": "Removed %s from %s players",
+  "commands.goetydelight.buff.list.empty": "%s has no active buffs",
+  "commands.goetydelight.buff.list.success": "Active buffs on %s (level × remaining time) — %s",
   "tooltip.goetydelight.night_heart_pea_soup.shadow_walk": "When eaten: %s III (1:00)",
   "tooltip.goetydelight.cursed_ingot_pot.necrotic_infused": "Necrotic Infusion: Allows you to use Necrotic Brazier recipes",
   "jei.goetydelight.apocalyptium_cooking": "Divine Cooking",

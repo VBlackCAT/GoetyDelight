@@ -15,7 +15,6 @@
         "MobMixin",
         "SummonSpellMixin",
         "WightSpawnerMixin",
-        "LivingEntityBuffMixin",
         "ServerGamePacketListenerImplMixin",
         "EntityTickRateMixin",
         "ServerLevelTickRateMixin",

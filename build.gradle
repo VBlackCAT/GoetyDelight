@@ -85,6 +85,7 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
+            gameDirectory = project.file('build/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -206,6 +207,12 @@ publishing {
             url "file://${project.projectDir}/repo"
         }
     }
+}
+
+// GameTest runs load the main source set directly. Keep fixtures out of the published mod.
+tasks.named('jar', Jar) {
+    exclude 'net/v_black_cat/goetydelight/gametest/**'
+    exclude 'data/goetydelight/structure/gametest/**'
 }
 
 tasks.withType(JavaCompile).configureEach {

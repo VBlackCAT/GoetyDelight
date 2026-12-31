@@ -29,7 +29,7 @@ public class ModAttachments {
     private static final StreamCodec<
             ByteBuf,
             ActiveBuffs> ACTIVE_BUFFS_STREAM_CODEC = BuffInstance.STREAM_CODEC.apply(ByteBufCodecs.list())
-            .map(ModAttachments::toActiveBuffs, ModAttachments::toInstanceList);
+            .map(ActiveBuffs::fromNetwork, ModAttachments::toInstanceList);
 
     private static final StreamCodec<
             ByteBuf,
@@ -41,14 +41,6 @@ public class ModAttachments {
             },
             EntityVisualEffects::serializeNBTForSync
     );
-
-    private static ActiveBuffs toActiveBuffs(List<BuffInstance> instances) {
-        ActiveBuffs buffs = new ActiveBuffs();
-        for (BuffInstance inst : instances) {
-            buffs.addBuff(inst.getTypeId(), inst.getDuration(), inst.getAmplifier());
-        }
-        return buffs;
-    }
 
     private static List<BuffInstance> toInstanceList(ActiveBuffs buffs) {
         List<BuffInstance> all = new ArrayList<>();

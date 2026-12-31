@@ -22,7 +22,7 @@ public class PermanentFireResistanceBuffEffect implements BuffEffect {
     }
 
     @Override
-    public void onRemove(LivingEntity entity, int amplifier) {
-        // 移除时不清除原版效果（让原版自然消失）
+    public void onRestore(LivingEntity entity, int amplifier) {
+        onApply(entity, amplifier);
     }
 }

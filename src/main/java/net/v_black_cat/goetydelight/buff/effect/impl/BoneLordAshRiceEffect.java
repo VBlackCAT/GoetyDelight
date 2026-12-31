@@ -21,11 +21,16 @@ public class BoneLordAshRiceEffect implements BuffEffect {
     }
 
     @Override
+    public void onRestore(LivingEntity entity, int amplifier) {
+        onApply(entity, amplifier);
+    }
+
+    @Override
     public void onApply(LivingEntity entity, int amplifier) {
         // 添加护甲 +15
         AttributeInstance armor = entity.getAttribute(Attributes.ARMOR);
         if (armor != null) {
-            armor.addTransientModifier(new AttributeModifier(
+            armor.addOrUpdateTransientModifier(new AttributeModifier(
                     ARMOR_BONUS_ID,
                     15.0,
                     AttributeModifier.Operation.ADD_VALUE
@@ -35,7 +40,7 @@ public class BoneLordAshRiceEffect implements BuffEffect {
         // 添加韧性 +10
         AttributeInstance toughness = entity.getAttribute(Attributes.ARMOR_TOUGHNESS);
         if (toughness != null) {
-            toughness.addTransientModifier(new AttributeModifier(
+            toughness.addOrUpdateTransientModifier(new AttributeModifier(
                     ARMOR_TOUGHNESS_BONUS_ID,
                     10.0,
                     AttributeModifier.Operation.ADD_VALUE
